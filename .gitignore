@@ -11,6 +11,7 @@ export_templates/
 /澳诡实录_*/
 /雷火大赛_最终提交汇总/
 /submission_20261127/
+/finals_pack/05_本地试玩成品包_不入Git/
 
 # ── AI 配音本地环境与模型缓存（体积过大，仅保留脚本）──
 tools/voice_ai/hf_cache/
