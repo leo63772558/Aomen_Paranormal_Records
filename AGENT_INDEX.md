@@ -14,6 +14,8 @@
 3. **`finals_pack/03_精选高清实机图库/MEDIA_MANIFEST.md`**  
    → 41 张精选高清 PNG 的完整相对路径、像素尺寸、内容说明与推荐 PPT 归属模块。**引用图片前务必核对本清单，切勿捏造文件名。**
 
+> **Markdown 源码 vs PDF 阅读版分工**：AI Agent 一律优先读取和编辑 `finals_pack/01_决赛答辩与游戏展/*.md`；同目录下的 [`PDF阅读版/`](finals_pack/01_决赛答辩与游戏展/PDF阅读版/) 为组员手机/微信阅读而同步生成的全套 9 份 PDF。每次修改 `.md` 后可运行 `python tools/render_finals_pdfs.py` 一键重渲染同步。
+
 ---
 
 ## 二、真相源 vs 历史档案（极重要！防止新旧版本串戏！）
