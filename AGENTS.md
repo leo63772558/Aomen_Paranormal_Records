@@ -2,7 +2,9 @@
 
 本文件适用于整个项目。用户当前指示优先。
 
-开始开发先读 `master_gdd.md`、`ai_agent_godot4_system_prompt.md` 与 `.cursor/rules/production-quality.mdc`；设计正文与技术规范各维护一份，不另造平行总策划。
+开始开发先读 `master_gdd.md`、`ai_agent_godot4_system_prompt.md`、`.cursor/rules/production-quality.mdc` 与 `.cursor/rules/art-prompt-spec.mdc`；设计正文与技术规范各维护一份，不另造平行总策划。
+
+AI 生成任何美术前，必须先读 `docs/art_prompt_spec.md`，按其六段式写提示词、按其模板留记录、按其清单自检。全套 AI Agent 共用这一套逻辑，不得各自另立写法。
 
 ## 用户已确认的叙事基准（2026-11-11）
 

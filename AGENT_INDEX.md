@@ -37,6 +37,7 @@
 | **写「立项背景 / 为什么弃 3D 转 2D / 调研方法论」** | `finals_pack/04_立项渊源与澳门都市传说调研/README.md`<br>`finals_pack/04_立项渊源与澳门都市传说调研/01_游戏开发全流程与雷火往届调研_纯文本版.md`<br>`finals_pack/04_立项渊源与澳门都市传说调研/02_澳门都市传说调研与3D转2D立项初稿_纯文本版.md` |
 | **查证 33 路末班车早期玩法孵化过程** | `finals_pack/04_立项渊源与澳门都市传说调研/03_早期巴士衍生企划_Macau_Bus/`（含 V2–V6 与两张概念图）<br>`levels/ch4_bus/bus_loop.gd` |
 | **核对 16 枚澳门见闻图鉴原文与文化考据** | `core/data/macau_guide.gd`（唯一代码源）<br>`finals_pack/01_决赛答辩与游戏展/01_从0到1项目全景知识库.md`（第三节） |
+| **要生成或重绘任何 2D 美术（场景/精灵/立绘/道具/UI）** | **先读 `docs/art_prompt_spec.md`（强制）**，按其六段式写 prompt、按其模板留 `docs/美术生成_NNN.md` 记录、按第 4 节自检；画风基准见 `master_gdd.md` §6，成果标准见 `.cursor/rules/production-quality.mdc` |
 | **核对 29 条粤语配音、四语报站与音频版权许可** | `docs/overhaul_v6/audio_credits_v6.md`<br>`finals_pack/02_初赛提交全套原件/06_版权与开源许可台账/`<br>`finals_pack/04_立项渊源与澳门都市传说调研/04_团队原始音频与作品介绍录音/`<br>`assets/audio/v6/voice/` |
 | **核对七章主线剧本、人物设定与设计红线** | `master_gdd.md`（顶部 2026-11-26 V6 决议 + 正文）<br>`AGENTS.md` |
 | **核对 Godot 4.7.2 技术架构、打包与自动化 QA** | `ai_agent_godot4_system_prompt.md`<br>`project.godot`<br>`tools/package_v6_web.py`、`tools/prepare_web_assets.py`、`tools/verify_web_playwright.py`、`tools/package_v5_playtest.py`<br>`tests/`（76 份测试脚本） |
