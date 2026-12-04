@@ -22,7 +22,7 @@
 
 | 类别 | 对应路径 | 使用规则 |
 | --- | --- | --- |
-| **✅ 终版权威真相源（V6 实装状态）** | `finals_pack/01_决赛答辩与游戏展/01_从0到1项目全景知识库.md`<br>`docs/overhaul_v6/改版进度与审批清单.md`<br>`docs/overhaul_v6/audio_credits_v6.md`<br>`finals_pack/02_初赛提交全套原件/01_澳诡实录_正式游戏策划案_菜農子弟.pdf`<br>`project.godot`、`core/`、`entities/`、`levels/`、`ui/` | **所有对外口径、玩法机制、机关解法、结局条件、技术数据一律以此为准。** |
+| **✅ 终版权威真相源（V6 实装状态）** | `finals_pack/01_决赛答辩与游戏展/01_从0到1项目全景知识库.md`<br>`finals_pack/01_决赛答辩与游戏展/08_全七章V6完整剧情长篇与因果解析.md`<br>`docs/overhaul_v6/改版进度与审批清单.md`<br>`docs/overhaul_v6/audio_credits_v6.md`<br>`finals_pack/02_初赛提交全套原件/01_澳诡实录_正式游戏策划案_菜農子弟.pdf`<br>`project.godot`、`core/`、`entities/`、`levels/`、`ui/` | **所有对外口径、玩法机制、机关解法、结局条件、技术数据一律以此为准。** |
 | **📜 历史过程与渊源档案（仅作演进佐证）** | `finals_pack/04_立项渊源与澳门都市传说调研/`<br>`docs/source_originals/`（含早期 `策划案2.docx`、旧 `master_gdd.original.md`）<br>`docs/续作进度_*.md`、`docs/美术生成_*.md`、`docs/暂停交接_*.md` | **仅用于讲述「立项初衷、从 3D 止损转向 2D 的决策过程、澳门都市传说原始考据、33 路早期原型孵化、20 天迭代证据」。**<br>⚠️ **严禁把旧文档里已废止的设定（如旧版「老陈交接」「嘉敏一直固定受困」「第五章鞋印叠影比对」「手札术语」「跨性别 Seed-VC 男声」）写成当前终版内容！** |
 
 ---
@@ -43,7 +43,7 @@
 | **核对 16 枚澳门见闻图鉴原文与文化考据** | `core/data/macau_guide.gd`（唯一代码源）<br>`finals_pack/01_决赛答辩与游戏展/01_从0到1项目全景知识库.md`（第三节） |
 | **要生成或重绘任何 2D 美术（场景/精灵/立绘/道具/UI）** | **先读 `docs/art_prompt_spec.md`（强制）**，按其六段式写 prompt、按其模板留 `docs/美术生成_NNN.md` 记录、按第 4 节自检；画风基准见 `master_gdd.md` §6，成果标准见 `.cursor/rules/production-quality.mdc` |
 | **核对 29 条粤语配音、四语报站与音频版权许可** | `docs/overhaul_v6/audio_credits_v6.md`<br>`finals_pack/02_初赛提交全套原件/06_版权与开源许可台账/`<br>`finals_pack/04_立项渊源与澳门都市传说调研/04_团队原始音频与作品介绍录音/`<br>`assets/audio/v6/voice/` |
-| **核对七章主线剧本、人物设定与设计红线** | `master_gdd.md`（顶部 2026-11-26 V6 决议 + 正文）<br>`AGENTS.md` |
+| **核对七章主线剧本、人物设定与设计红线** | `finals_pack/01_决赛答辩与游戏展/08_全七章V6完整剧情长篇与因果解析.md`（V6 实装完整小说版与七大因果链解析）<br>`master_gdd.md`（顶部 2026-11-26 V6 决议 + 正文）<br>`AGENTS.md` |
 | **核对 Godot 4.7.2 技术架构、打包与自动化 QA** | `ai_agent_godot4_system_prompt.md`<br>`project.godot`<br>`tools/package_v6_web.py`、`tools/prepare_web_assets.py`、`tools/verify_web_playwright.py`、`tools/package_v5_playtest.py`<br>`tests/`（76 份测试脚本） |
 | **核对官方初赛提交文案、开发时间证明与团队分工** | `finals_pack/02_初赛提交全套原件/00_文字填写说明（官网提交文案）.txt`<br>`finals_pack/02_初赛提交全套原件/03_开发记录与时间人员证明_菜農子弟.pdf`<br>`tools/build_submission_docs.py`（策划案与证明 PDF 的源码生成脚本） |
 
