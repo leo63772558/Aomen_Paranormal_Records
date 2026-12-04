@@ -53,3 +53,12 @@
 | `jiamin_ch6_where_ahhao_v6.wav` | 黄嘉敏（终章追问阿豪） | `hk-cantonese-female (hk_voice_343)` 纯港粤固定女声 | Apache-2.0 模型生成 | 终章获救后追问「阿豪呢？」 |
 | `granny_chen_01_v6.wav` | 葡挞档陈阿婆（初见传闻） | `hk_voice_343` 纯港粤母带 + `Seed-VC`（阿婆 A 固定声纹） | 项目生成 | 序章葡挞档讲述福荣里黑袍传闻（改纯粤用词修复「樓梯/聲」误读） |
 | `granny_chen_02_v6.wav` | 葡挞档陈阿婆（再访） | `hk_voice_343` 纯港粤母带 + `Seed-VC`（阿婆 A 固定声纹） | 项目生成 | 序章葡挞档重复对话提醒趁热吃 |
+
+## 当前使用范围与署名状态（2026-12-04）
+
+- 本项目现阶段仅用于课程作业与校内比赛展示，不作商业发行、不对外销售。用户明确本轮不新增游戏内致谢界面，维持现状使用。
+- 游戏内目前没有制作人员／致谢画面；上表 CC-BY 素材的署名信息只记录在本台账与 `assets/audio/demo/SOURCE_LICENSE.md`。
+- 因此该状态只在本人设备与指定评审、试玩场合成立。一旦公开发布（itch.io、网盘分发、公开下载链接、正式商业发行）或长期公开展示，**必须先补玩家可见的署名**（片尾字幕或致谢页），写明作者、作品名、许可与来源链接，再行分发。涉及 4 首：`bgm_main_menu_v6`、`chase_stalker_v6`（Rafael Krux，CC BY 4.0）、`chase_family_v6`、`chase_butcher_v6`（Kevin MacLeod，CC BY 3.0/4.0）。
+- CC0 与 Public Domain 素材（唐楼／墓室／防空洞探索 BGM、CC0 追逐曲、78 转粤剧唱片、全部 foley 与生物音）不附署名义务，保留本台账用于证明来源合法。
+- 早期来源不明的 `chase_urgent_026.wav`、`jumpscare_shriek_026.wav` 已移出资产树，仅封存于 `tools/recovery/audio_provenance_unverified_20261117.zip` 供审计，不得再分发。
+- 28 条 AI 粤语配音由 Apache-2.0 模型生成；克隆所用"洁净 V2 参考声纹"若来自团队成员本人录音，需团队内部确认可用范围；若来自外部真人声音，则涉及《民法典》1023 条声音权益，须另行授权或替换。

@@ -31,3 +31,6 @@ __pycache__/
 # ── 临时文件 ──
 *.tmp
 docs/overhaul_v6/voice_audition/refs/_tmp/
+
+# ── 本地工具记忆与工作数据（不入库）──
+.workbuddy/
