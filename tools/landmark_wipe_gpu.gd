@@ -6,8 +6,9 @@ var label_real_path := ""
 var label_game_path := ""
 var out_dir := ""
 var dur_sec := 2.20
-var wipe_start := 0.52
-var wipe_end := 1.42
+var wipe_start := 0.48
+var wipe_end := 1.32
+var dark_sand := false
 var sub_vp: SubViewport = null
 var mat: ShaderMaterial = null
 var total_frames := 132
@@ -43,6 +44,8 @@ func _ready() -> void:
 			out_dir = arg.substr(6)
 		elif arg.begins_with("--dur="):
 			dur_sec = float(arg.substr(6))
+		elif arg == "--darksand":
+			dark_sand = true
 
 	var tex_real := _load_tex(real_path, true)
 	var tex_game := _load_tex(game_path, true)
@@ -74,6 +77,7 @@ uniform float split_x = 1.1;
 uniform float zoom = 1.0;
 uniform float fade_black = 0.0;
 uniform float flash_white = 0.0;
+uniform float dark_sand = 0.0;
 
 vec2 cover_uv(vec2 uv, vec2 tex_sz, float z) {
 	float vp_aspect = 1920.0 / 1080.0;
@@ -92,8 +96,14 @@ void fragment() {
 	vec3 col_real = texture(tex_real, cover_uv(uv, real_size, zoom)).rgb;
 	vec3 col_game = texture(tex_game, cover_uv(uv, game_size, zoom)).rgb;
 
-	// Subtle cinematic contrast grade on real photo so it harmonizes seamlessly with game art
-	col_real = mix(col_real, col_real * vec3(0.97, 0.99, 1.03), 0.25);
+	// Subtle cinematic contrast grade on real photo; when dark_sand > 0.5, deepen sand & twilight contrast for Hac Sa night match!
+	if (dark_sand > 0.5) {
+		float luma = dot(col_real, vec3(0.299, 0.587, 0.114));
+		vec3 desat = mix(vec3(luma), col_real, 0.52);
+		col_real = pow(max(desat, vec3(0.001)), vec3(1.52)) * vec3(0.76, 0.80, 0.86);
+	} else {
+		col_real = mix(col_real, col_real * vec3(0.97, 0.99, 1.03), 0.25);
+	}
 
 	// Smooth 3px anti-aliased transition across the moving gold split line
 	float mask_game = smoothstep(split_x - 0.0018, split_x + 0.0018, uv.x);
@@ -136,6 +146,7 @@ void fragment() {
 	mat.set_shader_parameter("tex_lgame", tex_lgame)
 	mat.set_shader_parameter("real_size", Vector2(tex_real.get_width(), tex_real.get_height()))
 	mat.set_shader_parameter("game_size", Vector2(tex_game.get_width(), tex_game.get_height()))
+	mat.set_shader_parameter("dark_sand", 1.0 if dark_sand else 0.0)
 	rect.material = mat
 	sub_vp.add_child(rect)
 
