@@ -127,16 +127,16 @@ body {
 <!-- PAGE 1: LI CHENGYUAN (P1-P13) -->
 <div class="header">
   <h1>《澳诡实录》终期答辩 · 李丞渊 脱稿提词卡（P1–P13）</h1>
-  <div class="meta">目标 ≤ 5 分 35 秒<br>组件自动入场 · 仅 P10 点音频</div>
+  <div class="meta">目标 ≤ 5 分 30 秒<br>组件自动入场 · 仅 P10 点音频</div>
 </div>
 
 <div class="card climax">
-  <div class="card-top"><span class="pg">P1｜封面破冰 · 菜农子弟</span><span class="time">0:00 – 0:15 (15s)</span></div>
-  <p class="cue"><span class="cant">【粤语】「各位老师大家好——请紧握扶手。」</span>→ 亲口解释队名「菜农子弟」（五位澳门同校老同学）→ 引出 50 秒视频看真实澳门旧城。</p>
+  <div class="card-top"><span class="pg">P1｜封面破冰 · 菜农子弟</span><span class="time">0:00 – 0:12 (12s)</span></div>
+  <p class="cue"><span class="cant">【粤语】「各位老师大家好——请紧握扶手。」</span>→ 亲口解释队名「菜农子弟」（五位澳门同校老同学）→ 引出 1 分钟实机视频看真实澳门旧城。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P2｜50 秒实机宣传片（左 3/4 视频 + 右 1/4 看点）</span><span class="time">0:15 – 1:05 (50s)</span></div>
-  <p class="cue"><strong>全程闭麦不插话！</strong> 评委边看视频边对照右侧 4 个看点。播完「阿豪呢？」与破晓和弦收尾停 0.5 秒 → 翻页。</p>
+  <div class="card-top"><span class="pg">P2｜60 秒实机宣传片（左 3/4 视频 + 右 1/4 看点）</span><span class="time">0:12 – 1:12 (60s)</span></div>
+  <p class="cue"><strong>全程闭麦不插话！</strong> 实测 59.5 秒自动起播，评委边看边对照右侧 4 个看点。播完「菜農子弟」片尾和弦收尾停 0.5 秒 → 翻页。</p>
 </div>
 <div class="card">
   <div class="card-top"><span class="pg">P3｜核心玩法循环（3 个真实循环 GIF）</span><span class="time">1:05 – 1:25 (20s)</span></div>
@@ -190,11 +190,11 @@ body {
 
 <div class="header">
   <h1>《澳诡实录》终期答辩 · 洪鈿琰 脱稿提词卡（P14–P16）</h1>
-  <div class="meta">目标 ≤ 1 分 05 秒<br>最后停在 P16 扫码页</div>
+  <div class="meta">目标 ≤ 1 分 10 秒<br>最后停在 P16 扫码页</div>
 </div>
 
 <div class="hong-card">
-  <div class="card-top"><span class="pg">P14｜团队分工（微笑接麦 · 轻松自然）</span><span class="time">5:35 – 5:55 (20s)</span></div>
+  <div class="card-top"><span class="pg">P14｜团队分工（微笑接麦 · 轻松自然）</span><span class="time">5:30 – 5:50 (20s)</span></div>
   <p class="cue">
     我们五个人分工很务实：李丞渊负责<strong>全栈程序、光影架构和 AI 管线</strong>，短赛期彻底省掉多人合代码内耗；<br>
     另外四位老友分别把住<strong>体验打磨、粤语听审纠偏、画面品控和零攻略全流程盲测</strong>——像我跑 Demo 提过给拍照加取景框、早期参与录粤语试音，大家一起把体感一点点磨出来。
@@ -202,7 +202,7 @@ body {
 </div>
 
 <div class="hong-card climax">
-  <div class="card-top"><span class="pg">P15｜独立澳门 IP 与我们的初心（情感升华重头戏！）</span><span class="time">5:55 – 6:30 (35s)</span></div>
+  <div class="card-top"><span class="pg">P15｜独立澳门 IP 与我们的初心（情感升华重头戏！）</span><span class="time">5:50 – 6:30 (40s)</span></div>
   <p class="cue">
     <strong>① 商业化与独立 IP</strong>：参考校友<strong>「何小涌」</strong>（用一只乌龟做成全澳熟知的原创 IP），我们想把《澳诡实录》孵化成真正由青年打造的<strong>独立澳门文化 IP</strong>，结合 16 枚图鉴融入澳门<strong>「1+4」多元文旅</strong>打卡与文创，后续拓展中葡历史题材续作。<br>
     <strong>② 这部作品对我们 5 个人的意义（放慢语速，走心表达）</strong>：离开澳门来内地求学后，大家都很想念家乡的老街和乡音。这 20 天，五个高中老友从砍掉重来到熬夜磨配音，把记忆里最真实的澳门街巷做成大家玩得到的作品——<strong>它既是我们五个人的青春留念，也是澳门年轻一代迈出原创文化 IP 的第一步。</strong>

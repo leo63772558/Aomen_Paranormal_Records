@@ -406,6 +406,12 @@ def ensure_role_icon(kind: str, bg_rgb: tuple[int, int, int]) -> Path:
 
 def ensure_p2_poster() -> Path:
     out = CACHE_DIR / "p2_poster_v2.png"
+    mp4_open = CACHE_DIR / "mp4_check_03s.png"
+    if mp4_open.exists():
+        im = Image.open(mp4_open).convert("RGB")
+        im = ImageOps.fit(im, (1440, 810), method=Image.Resampling.LANCZOS)
+        im.save(out, "PNG")
+        return out
     src = IMG_ROOT / "01_官方宣传图" / "04_33路末班车与潜行光影.png"
     im = Image.open(src).convert("RGB")
     im = ImageOps.fit(im, (1440, 810), method=Image.Resampling.LANCZOS)
@@ -675,12 +681,12 @@ def build_p1(prs: Presentation, az_bl: Path) -> None:
 
     set_notes(
         slide,
-        """【P1｜封面破冰】主讲：李丞渊 ｜ 10–15 秒（累计 0:15）
+        """【P1｜封面破冰】主讲：李丞渊 ｜ 12 秒（累计 0:12）
 ▶ 开场口播：
   【粤语】「各位老师大家好——请紧握扶手。」（若有双麦，第一句两人齐声粤语问好）
-  我们是「菜农子弟」——五个在澳门同一所高中「菜农子弟学校」长大的老同学。
-  提到澳门，大家第一反应往往是光鲜的赌城；接下来 50 秒，先带各位看一看、听一听真实的澳门旧城。
-  [按翻页 → 进 P2 播放宣传片]""",
+  我们是「菜农子弟」——五个来自澳门同一所高中「菜农子弟学校」的老同学。
+  接下来 1 分钟，先带各位看一看、听一听光鲜赌城背后真实的澳门旧城。
+  [按翻页 → 进 P2 自动播放 60 秒宣传片]""",
     )
 
 
@@ -762,10 +768,10 @@ def build_p2(prs: Presentation, poster_path: Path, embed_media: bool, media_jobs
 
     set_notes(
         slide,
-        """【P2｜50 秒实机宣传片】静音放片 ｜ 50 秒（累计 1:05）
+        """【P2｜60 秒实机宣传片（实测 59.5 秒）】静音放片 ｜ 60 秒（累计 1:12）
 ▶ 舞台提示：
-  • 左侧 3/4 屏自动播片，右侧 1/4 栏帮评委实时对照 4 个核心看点；
-  • 全程闭麦不插话，让原声粤语、实景闪切、粤剧红铃和结尾「阿豪呢？」自然推满情绪；
+  • 左侧 3/4 屏自动起播原声视频，右侧 1/4 栏帮评委实时对照 4 个核心看点；
+  • 全程闭麦不插话，让原声粤语、实景闪切、粤剧红铃和结尾「菜農子弟」片尾字幕自然推满情绪；
   • 播完静停 0.5 秒再 [按翻页] 进 P3。""",
     )
 
@@ -1705,15 +1711,20 @@ SLIDE_TRANSITIONS = {
 
 
 def postprocess_in_powerpoint(
-    pptx_path: Path,
+    raw_pptx_path: Path,
+    final_pptx_path: Path,
     media_jobs: list[dict],
     png_dir: Path | None = None,
     pdf_path: Path | None = None,
 ) -> None:
-    """Apply varied native transitions, staggered auto-animations, real WAV/MP4 embeds, and PNG/PDF exports via PowerPoint COM."""
+    """Apply varied native transitions, staggered auto-animations, real WAV/MP4 embeds, font embedding, and PNG/PDF exports via PowerPoint COM."""
+    if final_pptx_path.exists():
+        final_pptx_path.unlink()
+
     cfg_path = CACHE_DIR / "com_postprocess_cfg.json"
     cfg = {
-        "pptx": str(pptx_path.resolve()),
+        "raw_pptx": str(raw_pptx_path.resolve()),
+        "final_pptx": str(final_pptx_path.resolve()),
         "transitions": {str(k): {"effect": v[0], "dur": v[1]} for k, v in SLIDE_TRANSITIONS.items()},
         "media_jobs": media_jobs,
         "png_dir": str(png_dir.resolve()) if png_dir else "",
@@ -1735,7 +1746,7 @@ $ErrorActionPreference = 'Stop'
 $cfg = Get-Content -Raw -Encoding UTF8 $CfgPath | ConvertFrom-Json
 
 $ppt = New-Object -ComObject PowerPoint.Application
-$pres = $ppt.Presentations.Open($cfg.pptx, $false, $false, $false)
+$pres = $ppt.Presentations.Open($cfg.raw_pptx, $false, $false, $false)
 
 try {
   # 1. Varied slide transitions + staggered auto-sequenced entrance animations
@@ -1830,11 +1841,18 @@ try {
         if ($e.Shape.Id -eq $m.Id) { $e.Delete() }
       }
       $vEff = $seq.AddEffect($m, 83, 0, 2) # Auto-play on entry!
-      $vEff.Timing.TriggerDelayTime = 0.1
+      $vEff.Timing.TriggerDelayTime = 0.05
     }
   }
 
-  $pres.Save()
+  # Save to distinct final_pptx path with TrueType fonts embedded (-1 = msoTrue, 24 = ppSaveAsOpenXMLPresentation)
+  try {
+    $pres.SaveAs($cfg.final_pptx, 24, -1)
+    Write-Output 'EMBED_FONTS_OK'
+  } catch {
+    $pres.SaveAs($cfg.final_pptx, 24)
+    Write-Output ('EMBED_FONTS_FALLBACK: ' + $_.Exception.Message)
+  }
 
   if ($cfg.png_dir -ne '') {
     $pres.Export($cfg.png_dir, 'PNG', 1920, 1080)
@@ -1857,6 +1875,8 @@ try {
     )
     if res.returncode != 0:
         raise RuntimeError(f"PowerPoint COM post-processing failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
+    if res.stdout.strip():
+        print(res.stdout.strip())
 
 
 def main() -> None:
@@ -1906,13 +1926,29 @@ def main() -> None:
         out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_清爽16页版_静态PDF.pdf"
         png_dir = CACHE_DIR / "preview_v2_main"
 
-    prs.save(str(out_pptx))
+    staging_pptx = CACHE_DIR / "_staging_raw.pptx"
+    prs.save(str(staging_pptx))
     postprocess_in_powerpoint(
+        staging_pptx,
         out_pptx,
         media_jobs=media_jobs,
         png_dir=png_dir if args.export_png else None,
         pdf_path=out_pdf if args.export_pdf else None,
     )
+
+    # Hard verification inside PPTX zip archive!
+    import zipfile
+    with zipfile.ZipFile(out_pptx) as zf:
+        names = zf.namelist()
+        mp4s = [n for n in names if n.startswith("ppt/media/") and n.lower().endswith(".mp4")]
+        wavs = [n for n in names if n.startswith("ppt/media/") and n.lower().endswith(".wav")]
+        gifs = [n for n in names if n.startswith("ppt/media/") and n.lower().endswith(".gif")]
+        fnts = [n for n in names if n.startswith("ppt/fonts/")]
+    print(f"VERIFY ZIP: mp4={len(mp4s)}, wav={len(wavs)}, gif={len(gifs)}, embedded_fonts={len(fnts)}")
+    if len(wavs) < 4 or len(gifs) < 6:
+        raise RuntimeError(f"Expected >=4 wavs and >=6 gifs inside PPTX, got wav={len(wavs)}, gif={len(gifs)}")
+    if args.embed_media and len(mp4s) < 1:
+        raise RuntimeError("Expected embedded MP4 inside final PPTX, found 0!")
 
     size_mb = out_pptx.stat().st_size / (1024 * 1024)
     print(f"OK  Built 16-slide V2 PPTX ({size_mb:.2f} MB): {out_pptx}")
