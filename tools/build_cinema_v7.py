@@ -1,14 +1,15 @@
-"""Cinema V7 Final Master (59.50s STRICT < 60s, 1920x1080 @ 60fps, Zero-B-Frame ConstQP-17):
-- User-Selected 100% REAL Human-Composed BGM Architecture (ZERO AI Music, ZERO abrupt genre whiplash!):
-  1. Act I (00.00-12.40): A3 Kevin MacLeod 'Bossa Antigua' (breezy Macau weekend holiday jazz) -> cinema power-cut dip on bar line!
-  2. Act II & IV (14.20-33.65 & 39.70-51.00): B4 Kevin MacLeod 'Darkest Child' CLIMAX sections (58s..77.5s continuous arc across
-     Ah Hao dying -> Room 304 Peephole Auto-Zoom -> 3 Landmark Wipes -> 99-Step Ghost Ah Hao Chase; then returning at PEAK CLIMAX
-     184s..195.3s across Bus 33 -> Handprints -> Red Bell -> Pipe Knock -> High-Voltage Kill!).
-  3. Act III (33.65-39.70): Diegetic AM transistor radio static smoothly dialing into 1930s 78rpm Cantonese Opera《蝴蝶梦》!
-  4. Act V (51.65-59.50): C5 Mixkit 'Silent Descent' NATURAL ENDING CADENCE (146.58s..154.43s) aligned to the millisecond so
-     its final resolving piano chord strikes right on Dawn St. Paul's「澳诡实录」(55.45s) and decays organically to silence at 59.50s!
-- Visual Update: Removed Butcher radio zoom -> replaced with normal wide Butcher Shop + vintage antique-gold Picture-in-Picture (图中图)
-  playing real Hong Kong Cantonese Opera stage performance (CC BY 3.0) in the clear lower-right area (zero dialog/prompt overlap!)."""
+"""Cinema V7.2 Final Master (59.50s STRICT < 60s, 1920x1080 @ 60fps, Zero-B-Frame ConstQP-17):
+- Ultra-Cohesive 2-Song Architecture (ONLY A3 + B4 — both Kevin MacLeod CC-BY 4.0, ZERO AI Music, ZERO Key Clashes!):
+  1. Act I (00.00-10.90): A3 'Bossa Antigua' (breezy Macau weekend jazz) gracefully fades completely to pure silence during
+     Jiamin's knock-code promise (08.60->10.90s), leaving her final warning in eerie pure silence -> 12.40s nightfall boom explodes from quiet!
+  2. Act II (14.25-33.62): B4 'Darkest Child' Climax Arc #1 (58.00s..77.37s) — ONE unbroken dark celesta & cello arc across
+     Ah Hao dying -> Room 304 Cursor Auto-Zoom -> 3 Landmark Wipes -> 99-Step Ghost Ah Hao Chase -> stops cleanly at 33.62s!
+  3. Act III (33.90-39.55): Mechanical radio click (power_switch) + AM tuning static -> pure 1930s 78rpm Cantonese Opera《蝴蝶梦》
+     with antique-gold Cantonese Opera stage Picture-in-Picture (ZERO zoom, ZERO overlap with B4!).
+  4. Act IV (40.00-51.00): 0.30s clean boom palette cleanser -> B4 Peak Climax Return (184.30s..195.30s) across unhurried Bus 33 PA ->
+     Handprints -> Red Bell -> Pipe Knock -> High-Voltage Kill -> 0.62s -91 dB ABSOLUTE DEAD SILENCE!
+  5. Act V (51.65-59.50): Jiamin tearful '阿豪呢？' + B4 'Darkest Child' OWN lone haunted music-box natural ending (228.85s..236.70s),
+     striking its final lingering note on「澳诡实录」and decaying organically to silence right at 59.50s!"""
 
 from __future__ import annotations
 
@@ -235,8 +236,8 @@ def render_butcher_opera_pip_sequence() -> Path:
 
 
 def build_cinema_v7_audio() -> Path:
-    """User-Selected A3 (Bossa Antigua) + B4 (Darkest Child CLIMAX) + C5 (Silent Descent NATURAL ENDING)
-    with surgical musical transitions, ZERO abrupt genre jumps, ZERO AI music!"""
+    """2-Song Master Architecture: A3 (Bossa Antigua) -> Pure Silence Foreshadow -> B4 (Darkest Child Climax)
+    -> Zero-Clash Diegetic Radio Switch《蝴蝶梦》-> B4 Peak Climax -> -91dB Silence -> B4 Lone Music-Box Natural Ending!"""
     v6v = ROOT / "assets" / "audio" / "v6" / "voice"
     v6 = ROOT / "assets" / "audio" / "v6"
     demo = ROOT / "assets" / "audio" / "demo"
@@ -245,85 +246,83 @@ def build_cinema_v7_audio() -> Path:
     jiamin_wav = V6_WORK / "jiamin_promise_455.wav"
     dying_wav = V6_WORK / "teammate_ahhao_dying_540.wav"
     ghost_wav = V6_WORK / "teammate_ahhao_ghost_355.wav"
-    for p in (jiamin_wav, dying_wav, ghost_wav, BGM_A3, BGM_B4, BGM_C5):
+    for p in (jiamin_wav, dying_wav, ghost_wav, BGM_A3, BGM_B4):
         if not p.exists():
             raise FileNotFoundError(f"Missing audio stem: {p}")
 
     audio_tracks = [
-        # === ACT I (00.00 - 12.40): A3 'Bossa Antigua' (Sunny Macau Weekend Jazz!) ===
-        # Natural gentle power-down taper right on the 12.40s nightfall bulb-pop + sub-drop!
+        # === ACT I (00.00 - 10.90): A3 'Bossa Antigua' gracefully fades completely out during Jiamin's promise! ===
+        # Leaves 10.90..12.40s ('敲两下、停一停、再敲一下，记住喎。') in EERIE PURE SILENCE before nightfall explodes!
         (
             BGM_A3,
             0,
             0.34,
-            "atrim=start=0.00:duration=12.42,asetpts=PTS-STARTPTS,"
-            "afade=t=in:st=0:d=0.45,afade=t=out:st=11.90:d=0.52",
+            "atrim=start=0.00:duration=10.90,asetpts=PTS-STARTPTS,"
+            "afade=t=in:st=0:d=0.45,afade=t=out:st=8.55:d=2.35",
         ),
         (v6v / "bus_handrail_4lang_v6.wav", 3080, 1.34, "atrim=0:2.55,afade=t=in:st=0:d=0.05,afade=t=out:st=2.37:d=0.18"),
         (demo / "pickup_coin.wav", 3800, 0.96, ""),
         (rec / "camera_shutter.wav", 7600, 1.12, ""),
         (jiamin_wav, 7820, 1.48, "atrim=0:4.55"),
 
-        # === NIGHTFALL TRANSITION (12.40 - 14.40): Clean Cinema Power-Cut + Boom Bridging A3 -> B4! ===
-        (MIXKIT / "impact_big_1486.mp3", 12400, 0.90, "atrim=0:2.10,afade=t=out:st=1.35:d=0.75"),
-        (demo / "scare_bulb_pop.wav", 12420, 0.86, ""),
+        # === NIGHTFALL SLAM OUT OF PURE SILENCE (12.40 - 14.40) ===
+        (MIXKIT / "impact_big_1486.mp3", 12400, 0.92, "atrim=0:2.10,afade=t=out:st=1.35:d=0.75"),
+        (demo / "scare_bulb_pop.wav", 12420, 0.88, ""),
         (demo / "power_failure_026.wav", 13150, 0.58, "atrim=0:1.25,afade=t=out:st=0.95:d=0.30"),
         (demo / "jumpscare_shriek_122.wav", 13720, 0.76, "atrim=0:0.68,afade=t=out:st=0.44:d=0.24"),
 
-        # === ACT II (14.20 - 33.90): B4 'Darkest Child' CLIMAX ARC #1 (58.0s..77.7s — ONE UNBROKEN CONTINUOUS SCORE!) ===
-        # Gently rises out of nightfall -> tenderly eerie celesta/cello under Teammate Ah Hao Dying ->
-        # swells darkly across Room 304 Auto-Zoom & 3 Landmark Wipes -> hits full orchestral dread on 99-Step Ghost Chase!
-        # Dynamically ducked under voices (Ah Hao dying 0..5.6s, 99-step ghost 15.8..19.5s) and fuller during Wipes (8.0..15.8s)!
+        # === ACT II (14.25 - 33.62): B4 'Darkest Child' CLIMAX ARC #1 (58.00s..77.37s — ZERO overlap with Opera!) ===
+        # Smooth continuous dark celesta & cello across Ah Hao Dying -> Room 304 Auto-Zoom -> 3 Wipes -> 99-Step Ghost Chase!
+        # Ends cleanly at 33.62s RIGHT ON the 33.65s boom so ZERO milliseconds clash with《蝴蝶梦》!
         (
             BGM_B4,
-            14200,
+            14250,
             1.00,
-            "atrim=start=58.00:duration=19.75,asetpts=PTS-STARTPTS,"
-            "volume='if(lt(t,5.65),0.34,if(lt(t,8.00),0.44,if(lt(t,15.85),0.64,0.46)))':eval=frame,"
-            "afade=t=in:st=0:d=0.85,afade=t=out:st=18.85:d=0.90",
+            "atrim=start=58.00:duration=19.37,asetpts=PTS-STARTPTS,"
+            "volume='if(lt(t,5.60),0.34,if(lt(t,7.95),0.44,if(lt(t,15.80),0.64,0.46)))':eval=frame,"
+            "afade=t=in:st=0:d=0.95,afade=t=out:st=18.82:d=0.55",
         ),
-        # REAL Teammate Ah Hao Dying voice (14.45 - 19.85)
         (dying_wav, 14450, 1.54, "atrim=0:5.40"),
-        # Room 304 Cursor Auto-Zoom (19.85 - 21.00): Heartbeat Drum + Shrill Riser -> Instant Click Boom + Grudge Croak!
+        # Room 304 Cursor Auto-Zoom (19.85 - 21.00) -> Instant Click Snap Eyeball (21.00)
         (MIXKIT / "horror_drum_hit_490.mp3", 19850, 1.00, "atrim=0:1.10"),
         (MIXKIT / "riser_trailer_2350.mp3", 19880, 0.72, "atrim=start=2.20:duration=1.12,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.18"),
         (MIXKIT / "impact_big_1486.mp3", 21000, 1.02, "atrim=0:1.10,afade=t=out:st=0.80:d=0.30"),
         (v6 / "peephole_grudge_croak_v6.wav", 21000, 1.38, "atrim=0:1.08,afade=t=out:st=0.90:d=0.18"),
 
-        # 3 Landmark Wipes subtle whoosh accents + Hac Sa waves (same B4 unbroken underneath!)
+        # 3 Landmark Wipes subtle whooshes + Hac Sa waves
         (MIXKIT / "whoosh_impact_488.mp3", 22080, 0.62, "atrim=0:1.40,afade=t=out:st=0.95:d=0.45"),
         (MIXKIT / "whoosh_impact_488.mp3", 23800, 0.28, "lowpass=f=1800,atrim=0:1.05,afade=t=out:st=0.70:d=0.35"),
         (MIXKIT / "whoosh_impact_488.mp3", 26100, 0.28, "lowpass=f=1800,atrim=0:1.05,afade=t=out:st=0.70:d=0.35"),
         (demo / "beach_waves_ambience.wav", 27850, 0.34, "atrim=0:2.15,afade=t=in:st=0:d=0.22,afade=t=out:st=1.80:d=0.35"),
 
-        # 99-Step Ghost Ah Hao Chase (30.05 - 33.65): Heavy Boom + Heartbeat + REAL Teammate Ghost Voice over B4 swell!
+        # 99-Step Ghost Ah Hao Chase (30.05 - 33.65)
         (MIXKIT / "impact_big_1486.mp3", 30050, 0.92, "atrim=0:1.50,afade=t=out:st=1.00:d=0.50"),
         (MIXKIT / "horror_drum_hit_490.mp3", 31650, 0.62, "atrim=0:1.10"),
         (ghost_wav, 30100, 1.56, "atrim=0:3.55"),
 
-        # === ACT III (33.65 - 39.70): Diegetic AM Radio Crossfade into 78rpm Cantonese Opera《蝴蝶梦》! ===
-        (MIXKIT / "whoosh_impact_488.mp3", 33650, 0.65, "atrim=0:1.20,afade=t=out:st=0.85:d=0.35"),
-        (MIXKIT / "terror_radio_1157.mp3", 34050, 0.38, "atrim=0:1.45,afade=t=in:st=0:d=0.18,afade=t=out:st=1.00:d=0.45"),
-        (v6 / "cantonese_opera_butterfly_v6.wav", 34400, 0.90, "atrim=0:5.35,afade=t=in:st=0:d=0.35,afade=t=out:st=4.85:d=0.50"),
+        # === ACT III (33.65 - 39.55): ZERO-CLASH DIEGETIC RADIO SWITCH -> PURE 78RPM《蝴蝶梦》! ===
+        # 33.65s low boom clears B4 completely -> 33.92s crisp radio switch click + AM tuning static -> pure 78rpm《蝴蝶梦》!
+        # Opera ends cleanly at 39.55s (0.45s BEFORE B4 returns at 40.00s — ZERO key clash!)
+        (MIXKIT / "impact_big_1486.mp3", 33650, 0.72, "lowpass=f=320,atrim=0:0.95,afade=t=out:st=0.55:d=0.40"),
+        (rec / "power_switch.wav", 33920, 1.15, ""),
+        (MIXKIT / "terror_radio_1157.mp3", 33980, 0.42, "atrim=0:0.95,afade=t=in:st=0:d=0.06,afade=t=out:st=0.60:d=0.35"),
+        (v6 / "cantonese_opera_butterfly_v6.wav", 34350, 0.90, "atrim=0:5.20,afade=t=in:st=0:d=0.28,afade=t=out:st=4.82:d=0.38"),
         (rec / "ch3_balance_weight.wav", 36550, 0.92, ""),
         (rec / "ch3_balance_settle.wav", 37150, 0.95, ""),
         (rec / "lock_mechanism.wav", 37480, 0.88, "atrim=0:0.42,afade=t=out:st=0.30:d=0.12"),
         (MIXKIT / "horror_drum_hit_490.mp3", 37900, 0.84, "atrim=0:1.10"),
-        (v6 / "jumpscare_butcher_v6.wav", 37920, 0.86, "atrim=0:1.78,afade=t=out:st=1.45:d=0.33"),
+        (v6 / "jumpscare_butcher_v6.wav", 37920, 0.86, "atrim=0:1.68,afade=t=out:st=1.38:d=0.30"),
 
-        # === ACT IV (39.55 - 51.00): B4 'Darkest Child' PEAK CLIMAX RETURN (184.0s..195.45s)! ===
-        # Smooth 0.45s crossfade out of 78rpm opera -> stealthy eerie celesta under Bus 33 Cantonese PA (0.28),
-        # then SWELLING FULL DARK ORCHESTRAL CLIMAX (0.70 -> 0.88) across Handprints -> Red Bell -> Pipe Knock -> Electric Arc!
-        (MIXKIT / "impact_big_1486.mp3", 39700, 0.88, "atrim=0:1.45,afade=t=out:st=1.00:d=0.45"),
+        # === ACT IV (39.70 - 51.00): 0.30s Clean Boom Palette Cleanser -> B4 PEAK CLIMAX RETURN (184.30s..195.30s)! ===
+        (MIXKIT / "impact_big_1486.mp3", 39700, 0.90, "atrim=0:1.45,afade=t=out:st=1.00:d=0.45"),
         (
             BGM_B4,
-            39550,
+            40000,
             1.00,
-            "atrim=start=184.00:duration=11.45,asetpts=PTS-STARTPTS,"
-            "volume='if(lt(t,4.95),0.26,if(lt(t,5.60),0.26+(t-4.95)*0.68,min(0.88,0.70+(t-5.60)*0.035)))':eval=frame,"
-            "afade=t=in:st=0:d=0.55,afade=t=out:st=11.30:d=0.15",
+            "atrim=start=184.30:duration=11.00,asetpts=PTS-STARTPTS,"
+            "volume='if(lt(t,4.50),0.26,if(lt(t,5.15),0.26+(t-4.50)*0.68,min(0.88,0.70+(t-5.15)*0.036)))':eval=frame,"
+            "afade=t=in:st=0:d=0.45,afade=t=out:st=10.85:d=0.15",
         ),
-        # UNHURRIED FULL Bus 33 Cantonese PA ('下一站……枉死坡……千祈唔好落车……')
         (v6v / "bus_anomaly_pa_v6.wav", 40420, 1.50, "atrim=0:4.15,afade=t=out:st=3.92:d=0.23"),
         (demo / "window_slap.wav", 44620, 1.24, ""),
         (MIXKIT / "horror_drum_hit_490.mp3", 44640, 0.86, "atrim=0:1.10"),
@@ -331,23 +330,22 @@ def build_cinema_v7_audio() -> Path:
         (demo / "step_metal_0.wav", 47850, 1.30, ""),
         (demo / "step_metal_0.wav", 48220, 1.30, ""),
         (demo / "step_metal_1.wav", 48720, 1.38, ""),
-        # Climax Riser -> High-Voltage Cyan Arc Blast + Hollywood Sub-Drop -> HARD CUT TO -91 dB DEAD SILENCE AT 51.00!
         (MIXKIT / "riser_trailer_2350.mp3", 49100, 0.72, "atrim=start=2.30:duration=0.98,asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.15"),
         (demo / "electric_arc_blast.wav", 50060, 1.12, "atrim=0:0.93,afade=t=out:st=0.79:d=0.14"),
         (MIXKIT / "impact_big_1486.mp3", 50080, 1.00, "atrim=0:0.91,afade=t=out:st=0.77:d=0.14"),
 
         # === [51.00 - 51.62: 0.62s ABSOLUTE -91 dB DEAD SILENCE BREATH!] ===
-        # === ACT V (51.62 - 59.50):「阿豪呢？」+ C5 'Silent Descent' EXACT NATURAL ENDING CADENCE! ===
-        # C5 starts at 146.58s (at t=51.65s): descending tender notes under '阿豪呢？' ->
-        # EXACT FINAL RESOLVING PIANO CHORD (150.38s) STRIKES AT 55.45s RIGHT AS「澳诡实录」APPEARS ->
-        # NATURALLY RINGS OUT AND RESOLVES INTO ORGANIC SILENCE RIGHT AT 59.50s (154.43s)!
+        # === ACT V (51.62 - 59.50):「阿豪呢？」+ B4 'Darkest Child' OWN LONE MUSIC-BOX NATURAL ENDING (228.85s..236.70s)! ===
+        # Same key, same haunting celesta, same acoustic room as the entire trailer!
+        # Final lone music-box note (233.25s) strikes at 56.05s on「澳诡实录」and rings naturally down to -80 dB at 59.50s!
         (v6v / "jiamin_ch6_where_ahhao_v6.wav", 51620, 1.54, "atrim=0:3.77,afade=t=out:st=3.62:d=0.15"),
         (
-            BGM_C5,
+            BGM_B4,
             51650,
-            1.15,
-            "atrim=start=146.58:duration=7.85,asetpts=PTS-STARTPTS,"
-            "afade=t=in:st=0:d=0.65,afade=t=out:st=7.25:d=0.60",
+            0.78,
+            "atrim=start=228.85:duration=7.85,asetpts=PTS-STARTPTS,"
+            "volume='if(lt(t,3.45),0.68,min(1.00,0.68+(t-3.45)*0.40))':eval=frame,"
+            "afade=t=in:st=0:d=0.80,afade=t=out:st=7.55:d=0.30",
         ),
     ]
 
