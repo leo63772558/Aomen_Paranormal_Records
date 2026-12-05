@@ -145,6 +145,8 @@ func _run() -> void:
 			await _shot_s10_pressure_valve()
 		"s11_bus33_anomaly":
 			await _shot_s11_bus33_anomaly()
+		"s11_handprint_hd":
+			await _shot_s11_handprint_hd()
 		"s12a_pipe_knock":
 			await _shot_s12a_pipe_knock()
 		"s12b_electric_arc":
@@ -491,6 +493,55 @@ func _shot_s11_bus33_anomaly() -> void:
 	scene._handle_interaction()
 	await _frames(26)
 	await _walk_dir(scene.player, ["move_left"], Vector2(-1.0, 0.0), 46, true)
+
+
+func _shot_s11_handprint_hd() -> void:
+	var out_dir := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--out="):
+			out_dir = arg.substr(6)
+	DisplayServer.window_set_size(Vector2i(1920, 1080))
+	get_window().size = Vector2i(1920, 1080)
+	GameState.current_room_id = "ch4_bus_loop"
+	GameState.pending_entry_id = "loop_start"
+	var scene := _mount_scene("res://levels/ch4_bus/bus_loop.tscn")
+	await _frames(14)
+	_hide_all_dialogs(scene)
+	scene.current_anomaly = "window_hands"
+	scene._apply_anomaly_visuals()
+	scene.player.position = Vector2(490, 283)
+	scene.player.aim_override = true
+	scene.player.look_dir = Vector2.from_angle(-1.28)
+	scene.player.reset_physics_interpolation()
+	scene.camera.reset_smoothing()
+	scene.hands_sprite.position = Vector2(460, 88)
+	scene.hands_sprite.scale = Vector2.ONE * 0.15
+	scene.hands_sprite.visible = false
+	await _frames(6)
+	await _mark_start()
+	if out_dir != "":
+		DirAccess.make_dir_recursive_absolute(out_dir)
+		for i in range(108):
+			if i < 18:
+				var t := float(i) / 17.0
+				scene.player.look_dir = Vector2.from_angle(lerp_angle(-1.28, -1.60, t))
+			elif i == 18:
+				scene.hands_sprite.visible = true
+				scene.hands_sprite.play("slap")
+			elif i < 66:
+				var t2 := float(i - 18) / 47.0
+				scene.player.look_dir = Vector2.from_angle(lerp_angle(-1.60, -1.72, t2))
+			await get_tree().physics_frame
+			await RenderingServer.frame_post_draw
+			var shot_img := get_viewport().get_texture().get_image()
+			shot_img.save_png(out_dir.path_join("f_%04d.png" % i))
+		print("HANDPRINT_HD_DONE frames=108 size=%dx%d" % [get_viewport().size.x, get_viewport().size.y])
+		return
+	await _smooth_aim(scene.player, -1.28, -1.60, 18)
+	scene.hands_sprite.visible = true
+	scene.hands_sprite.play("slap")
+	await _smooth_aim(scene.player, -1.60, -1.72, 48)
+	await _frames(60)
 
 
 func _shot_s12a_pipe_knock() -> void:
