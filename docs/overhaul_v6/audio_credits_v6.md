@@ -80,3 +80,16 @@
 | `zhihao_04_dying.wav` / `zhihao_03_ghost_reverb.wav` | 团队成员真人粤语配音（阿豪重伤 & 99 级怨灵） | `docs/overhaul_v6/voice_audition/mastered/` | 团队内部原创录音 | 阿豪遇害绝笔与 99 级石阶怨灵追逐真实人声 |
 
 > 公开外发或上传视频平台时，按 CC BY 4.0 在简介栏注明：*Music by Scott Buckley (With These Hands, Moonlight, Simulacra) — www.scottbuckley.com.au (CC BY 4.0)*。
+
+## V7 终版答辩宣传片实装音乐与画中画视频台账（2026-12-06）
+
+用户亲选 **A3 + B4（高潮段）+ C5（自然尾声段）** 全零 AI 真人作曲方案（合成脚本见 `tools/build_cinema_v7.py`）：
+
+| 本地素材 | 作品 / 作者 | 来源 | 许可协议 | 终版宣传片用途 |
+| --- | --- | --- | --- | --- |
+| `A3_轻快港澳假日爵士_KevinMacLeod_BossaAntigua.mp3` | *Bossa Antigua* — Kevin MacLeod | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3 | CC BY 4.0 | 序章轻快港澳周末出游开场（`00.00–12.40s`） |
+| `B4_诡异八音盒与大提琴_KevinMacLeod_DarkestChild.mp3` | *Darkest Child* — Kevin MacLeod | https://incompetech.com/music/royalty-free/mp3-royaltyfree/Darkest%20Child.mp3 | CC BY 4.0 | 入夜→猫眼→三地标→99 级追逐主干（高潮段 `58.0–77.7s`）及 33 路→电弧最高潮（`184.0–195.45s`） |
+| `C5_哀伤缓拍钢琴余韵_Mixkit_SilentDescent.mp3` | *Silent Descent* (Mixkit #614) | https://mixkit.co/free-stock-music/ | Mixkit Free Music License | 「阿豪呢？」至片尾自然终止和弦（尾段 `146.58–154.43s`，精准对齐 `59.50s` 自然落幕） |
+| `cantonese_opera_stage_ccby.webm` | 香港粤剧舞台实拍（阮兆辉 / 王超群，《鳳閣恩仇未了情》） | https://commons.wikimedia.org/wiki/File:%E9%B3%B3%E9%96%A3%E6%81%A9%E4%BB%87%E6%9C%AA%E4%BA%86%E6%83%85_(%E7%8E%8B%E8%B6%85%E7%BE%A4%E9%98%AE%E5%85%86%E8%BC%9D).webm | CC BY 3.0 | 八仙饭店旧肉铺右下复古画中画（配游戏原声 78 转《蝴蝶梦》唱腔） |
+
+> 公开外发或上传视频平台时，按 CC BY 4.0 / CC BY 3.0 在简介栏注明：*Music: "Bossa Antigua", "Darkest Child" by Kevin MacLeod (incompetech.com, CC BY 4.0); "Silent Descent" (Mixkit Free License); Cantonese Opera stage clip via Wikimedia Commons (CC BY 3.0)*。
