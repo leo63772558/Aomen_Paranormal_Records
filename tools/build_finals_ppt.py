@@ -1,39 +1,36 @@
-"""Build the 11-slide MAKERS Finals Presentation PPTX for 《澳诡实录》.
+"""Build the V2 16-slide Macau Azulejo-Ivory Finals Presentation PPTX for 《澳诡实录》.
 
-Design baseline:
-- 16:9 widescreen (13.333 in x 7.5 in)
-- Classic Macau dark-emerald & vintage brass editorial palette:
-    BG      #0E1B16  (Deep Macau emerald matte)
-    CARD    #162A22  (Floating slate-emerald card)
-    CARD2   #1D362C  (Highlighted sub-card / pill)
-    TITLE   #F5EEDB  (Warm ivory white, >13:1 contrast)
-    BODY    #D2DCD5  (Soft celadon off-white)
-    MUTED   #97ABA0  (Subtle metadata / footer)
-    GOLD    #D9A84E  (Vintage brass gold accent)
-    BORDER  #8C7242  (Muted brass 1pt frame stroke)
-    RED     #B83B32  (Cinnabar red dramatic accent)
-    CREAM   #EFE6D0  (Vintage Polaroid photo paper mat)
-- Two build modes:
-    1) Default (placeholder preview): Uses crisp curated HD screenshots with clean
-       media-slot badges on P2 / P4 / P5 so you can inspect & tweak before video review.
-    2) --embed-media: Automatically embeds the finished 50s trailer MP4 (auto-play
-       full-screen on P2) and the 3 looping gameplay GIFs on P4 & P5, and optionally
-       exports a static backup PDF via Microsoft PowerPoint (--export-pdf).
+Design System — 澳门葡式青花瓷暖白风 (Refreshing, gallery-clean, zero AI dark-box clutter):
+- BG          #F7F4EC  (Warm Macau limestone ivory)
+- CARD        #FFFFFF  (Crisp gallery white card + soft drop shadow)
+- TINT_BLUE   #EDF3F8  (Whisper-light porcelain blue accent card)
+- BLUE        #1D4B73  (Macau Azulejo cobalt blue primary accent)
+- RED         #B84233  (Terracotta / red bus bell secondary highlight)
+- INK         #1C2A26  (Rich charcoal ink, >12:1 contrast)
+- SUB         #53635E  (Clean stone gray secondary ink)
+- Minimal top horizontal progress bar across P3-P15 (no bottom footers, no tiny clutter badges)
+- Varied native slide transitions + auto-sequenced component entrance animations via PowerPoint COM
+- 6 embedded real looping GIFs (P3 x3, P5 x1, P6 x2) + 4 embedded clickable real WAV audio players (P10)
+- P2 reserves 3/4 screen video frame + 1/4 clean sightline panel (pass --embed-media to auto-embed MP4)
 
 Usage:
-    python tools/build_finals_ppt.py
+    python tools/build_finals_ppt.py --export-png --export-pdf
     python tools/build_finals_ppt.py --embed-media --export-pdf
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import math
+import struct
+import subprocess
+import wave
 from pathlib import Path
 from typing import Iterable
 
 from lxml import etree
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 import qrcode
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -47,27 +44,23 @@ ROOT = Path(__file__).resolve().parent.parent
 IMG_ROOT = ROOT / "finals_pack" / "03_精选高清实机图库"
 MEDIA_DIR = ROOT / "finals_pack" / "05_本地试玩成品包_不入Git" / "答辩视频与GIF"
 OUT_DIR = ROOT / "finals_pack" / "05_本地试玩成品包_不入Git" / "答辩PPT与讲稿"
-CACHE_DIR = ROOT / "docs" / "build_reports" / "ppt_assets"
+CACHE_DIR = ROOT / "docs" / "build_reports" / "ppt_v2_assets"
 
-# Direct no-VPN playable URL confirmed by user
 PLAY_URL = "https://aomen-paranormal-records.app.workbuddy.host/?sharecode=FGJNREVVPT"
 
-# Palette
-C_BG = RGBColor(0x0E, 0x1B, 0x16)
-C_CINEMA = RGBColor(0x08, 0x10, 0x0D)
-C_CARD = RGBColor(0x16, 0x2A, 0x22)
-C_CARD_HI = RGBColor(0x1E, 0x38, 0x2D)
-C_CARD_DARK = RGBColor(0x11, 0x21, 0x1B)
-C_TITLE = RGBColor(0xF5, 0xEE, 0xDB)
-C_BODY = RGBColor(0xD2, 0xDC, 0xD5)
-C_MUTED = RGBColor(0x95, 0xAA, 0x9F)
-C_GOLD = RGBColor(0xD9, 0xA8, 0x4E)
-C_BORDER = RGBColor(0x8C, 0x72, 0x42)
-C_BORDER_SOFT = RGBColor(0x4F, 0x46, 0x31)
-C_RED = RGBColor(0xB8, 0x3B, 0x32)
-C_RED_DARK = RGBColor(0x47, 0x1A, 0x17)
-C_CREAM = RGBColor(0xED, 0xE3, 0xCC)
-C_INK_DARK = RGBColor(0x14, 0x23, 0x1C)
+# Palette — Macau Azulejo Warm Ivory
+C_BG = RGBColor(0xF7, 0xF4, 0xEC)
+C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+C_TINT_BLUE = RGBColor(0xEC, 0xF2, 0xF7)
+C_TINT_WARM = RGBColor(0xFA, 0xF1, 0xEE)
+C_BLUE = RGBColor(0x1D, 0x4B, 0x73)
+C_BLUE_SOFT = RGBColor(0x6D, 0x8F, 0xAC)
+C_RED = RGBColor(0xB8, 0x42, 0x33)
+C_INK = RGBColor(0x1C, 0x2A, 0x26)
+C_SUB = RGBColor(0x52, 0x62, 0x5D)
+C_MUTED = RGBColor(0x96, 0x9E, 0x9A)
+C_LINE = RGBColor(0xDF, 0xDA, 0xCD)
+C_DARK_MAT = RGBColor(0x16, 0x22, 0x1E)
 
 FONT_SERIF = "Noto Serif SC"
 FONT_SANS = "Noto Sans SC"
@@ -76,9 +69,38 @@ FONT_NUM = "Bahnschrift"
 SLIDE_W = Inches(13.333333)
 SLIDE_H = Inches(7.5)
 
+PROGRESS_STAGES = [
+    "玩法体验",
+    "叙事结局",
+    "视听艺术",
+    "程序技术",
+    "开发历程",
+    "团队展望",
+]
+
+# Complete 16 Macau Almanac items directly mirrored from core/data/macau_guide.gd
+ALMANAC_16 = [
+    ("6 元投币 · 四语报站", "assets/ui/map_landmarks/stop_6_bridge_bus33.png"),
+    ("蓝白葡式街砖牌", "assets/ui/map_landmarks/stop_1_tanglau.png"),
+    ("安德鲁葡挞外卖档", "assets/props/macau_tart_stand_v10.png"),
+    ("廿四味大铜壶凉茶", "assets/props/macau_herbal_cart_v10.png"),
+    ("福荣里骑楼旧唐楼", "assets/tilesets/opening_006.png"),
+    ("CTM 红色电话亭", "assets/props/payphone_booth_v9.png"),
+    ("304 铁床后暗门", "assets/tilesets/room304_011.png"),
+    ("大三巴牌坊墓室", "assets/ui/map_landmarks/stop_2_stpaul_crypt.png"),
+    ("东望洋防空洞", "assets/ui/map_landmarks/stop_3_guia_bunker.png"),
+    ("九十九级石阶", "assets/props/hill_stele_014.png"),
+    ("大关斜巷老招牌", "assets/ui/map_landmarks/stop_4_amparo_alley.png"),
+    ("1985 泛黄账册", "assets/ui/map_landmarks/stop_5_archive_1985.png"),
+    ("收音机粤剧声", "assets/props/butcher_radio_v10.png"),
+    ("路环黑沙海滩", "assets/ui/map_landmarks/stop_7_hacsa_beach.png"),
+    ("沿海防洪调压廊", "assets/props/coastal_console_plate_v10.png"),
+    ("百利新邨夹层", "assets/ui/map_landmarks/stop_8_bleeding_wall.png"),
+]
+
 
 # ---------------------------------------------------------------------------
-# OpenXML helpers (fonts, shadows, transitions, video auto-play)
+# OpenXML Font & Shadow Primitives
 # ---------------------------------------------------------------------------
 
 def set_run_font(
@@ -90,17 +112,14 @@ def set_run_font(
     latin_font: str | None = None,
     letter_spacing_pt: float = 0.0,
 ) -> None:
-    """Apply crisp East-Asian + Latin fonts so PowerPoint never falls back to SimSun/Calibri."""
     lat = latin_font or ea_font
     run.font.size = Pt(size_pt)
     run.font.bold = bold
     run.font.color.rgb = color
     run.font.name = lat
-
     rPr = run._r.get_or_add_rPr()
     if letter_spacing_pt != 0.0:
         rPr.set("spc", str(int(round(letter_spacing_pt * 100))))
-
     for tag, face in (("a:latin", lat), ("a:ea", ea_font), ("a:cs", lat)):
         el = rPr.find(qn(tag))
         if el is None:
@@ -108,8 +127,8 @@ def set_run_font(
         el.set("typeface", face)
 
 
-def set_shape_shadow(shape, blur_pt: float = 8.0, dist_pt: float = 3.0, alpha_pct: int = 42) -> None:
-    """Add subtle soft drop shadow to a shape or picture."""
+def set_shape_shadow(shape, blur_pt: float = 10.0, dist_pt: float = 3.0, alpha_pct: int = 12) -> None:
+    """Subtle gallery paper shadow tailored for warm ivory backgrounds."""
     spPr = shape._element.spPr
     effectLst = spPr.find(qn("a:effectLst"))
     if effectLst is None:
@@ -127,143 +146,8 @@ def set_shape_shadow(shape, blur_pt: float = 8.0, dist_pt: float = 3.0, alpha_pc
             "rotWithShape": "0",
         },
     )
-    clr = etree.SubElement(outerShdw, qn("a:srgbClr"), attrib={"val": "000000"})
+    clr = etree.SubElement(outerShdw, qn("a:srgbClr"), attrib={"val": "1A2835"})
     etree.SubElement(clr, qn("a:alpha"), attrib={"val": str(alpha_pct * 1000)})
-
-
-def set_line_alpha(shape, alpha_pct: int) -> None:
-    """Set transparency on shape stroke (e.g. 65% opacity for #8C7242 borders)."""
-    ln = shape._element.spPr.find(qn("a:ln"))
-    if ln is None:
-        return
-    solidFill = ln.find(qn("a:solidFill"))
-    if solidFill is None:
-        return
-    clr = solidFill.find(qn("a:srgbClr"))
-    if clr is None:
-        return
-    for old in clr.findall(qn("a:alpha")):
-        clr.remove(old)
-    etree.SubElement(clr, qn("a:alpha"), attrib={"val": str(alpha_pct * 1000)})
-
-
-def set_fill_alpha(shape, alpha_pct: int) -> None:
-    """Set opacity on solid fill of a shape."""
-    solidFill = shape._element.spPr.find(qn("a:solidFill"))
-    if solidFill is None:
-        return
-    clr = solidFill.find(qn("a:srgbClr"))
-    if clr is None:
-        return
-    for old in clr.findall(qn("a:alpha")):
-        clr.remove(old)
-    etree.SubElement(clr, qn("a:alpha"), attrib={"val": str(alpha_pct * 1000)})
-
-
-def add_fade_transition(slide, dur_ms: int = 350) -> None:
-    """Attach clean 0.35s fade slide transition (PowerPoint + WPS friendly)."""
-    sld = slide._element
-    for old in sld.findall(qn("p:transition")):
-        sld.remove(old)
-    P14_NS = "http://schemas.microsoft.com/office/powerpoint/2010/main"
-    trans = etree.Element(
-        qn("p:transition"),
-        attrib={"spd": "med", f"{{{P14_NS}}}dur": str(dur_ms)},
-    )
-    etree.SubElement(trans, qn("p:fade"))
-    # Insert right after cSld (and before timing if any)
-    cSld = sld.find(qn("p:cSld"))
-    if cSld is not None:
-        idx = list(sld).index(cSld) + 1
-        sld.insert(idx, trans)
-    else:
-        sld.append(trans)
-
-
-def configure_video_autoplay(slide, movie_shape) -> None:
-    """Modify python-pptx's click-triggered video timing XML so P2 auto-plays on slide entry."""
-    spid = str(movie_shape.shape_id)
-    sld = slide._element
-    for old in sld.findall(qn("p:timing")):
-        sld.remove(old)
-
-    timing_xml = f"""
-    <p:timing xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
-              xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
-      <p:tnLst>
-        <p:par>
-          <p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot">
-            <p:childTnLst>
-              <p:seq concurrent="1" nextAc="seek">
-                <p:cTn id="2" dur="indefinite" nodeType="mainSeq">
-                  <p:childTnLst>
-                    <p:par>
-                      <p:cTn id="3" fill="hold">
-                        <p:stCondLst>
-                          <p:cond delay="0"/>
-                        </p:stCondLst>
-                        <p:childTnLst>
-                          <p:par>
-                            <p:cTn id="4" fill="hold">
-                              <p:stCondLst>
-                                <p:cond delay="0"/>
-                              </p:stCondLst>
-                              <p:childTnLst>
-                                <p:par>
-                                  <p:cTn id="5" presetID="1" presetClass="mediacall" presetSubtype="0"
-                                         fill="hold" nodeType="afterEffect">
-                                    <p:stCondLst>
-                                      <p:cond delay="0"/>
-                                    </p:stCondLst>
-                                    <p:childTnLst>
-                                      <p:cmd type="call" cmd="playFrom(0.0)">
-                                        <p:cBhvr>
-                                          <p:cTn id="6" dur="1" fill="hold"/>
-                                          <p:tgtEl>
-                                            <p:spTgt spid="{spid}"/>
-                                          </p:tgtEl>
-                                        </p:cBhvr>
-                                      </p:cmd>
-                                    </p:childTnLst>
-                                  </p:cTn>
-                                </p:par>
-                              </p:childTnLst>
-                            </p:cTn>
-                          </p:par>
-                        </p:childTnLst>
-                      </p:cTn>
-                    </p:par>
-                  </p:childTnLst>
-                </p:cTn>
-                <p:prevCondLst>
-                  <p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>
-                </p:prevCondLst>
-                <p:nextCondLst>
-                  <p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>
-                </p:nextCondLst>
-              </p:seq>
-              <p:video>
-                <p:cMediaNode vol="100000" mute="0">
-                  <p:cTn id="7" fill="hold" display="0">
-                    <p:stCondLst>
-                      <p:cond delay="indefinite"/>
-                    </p:stCondLst>
-                    <p:endCondLst>
-                      <p:cond evt="onStopAudio" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond>
-                    </p:endCondLst>
-                  </p:cTn>
-                  <p:tgtEl>
-                    <p:spTgt spid="{spid}"/>
-                  </p:tgtEl>
-                </p:cMediaNode>
-              </p:video>
-            </p:childTnLst>
-          </p:cTn>
-        </p:par>
-      </p:tnLst>
-    </p:timing>
-    """
-    sld.append(etree.fromstring(timing_xml.encode("utf-8")))
 
 
 def set_slide_bg(slide, color: RGBColor) -> None:
@@ -273,134 +157,260 @@ def set_slide_bg(slide, color: RGBColor) -> None:
 
 
 def set_notes(slide, text: str) -> None:
-    notes_slide = slide.notes_slide
-    tf = notes_slide.notes_text_frame
-    tf.text = text.strip()
+    slide.notes_slide.notes_text_frame.text = text.strip()
+
+
+def tag_anim(shape, group: int, effect: str = "FADE") -> None:
+    """Mark shape name so PowerPoint COM post-processor attaches clean staggered animations."""
+    shape.name = f"ANIM_{group:02d}_{effect}_{shape.shape_id}"
 
 
 # ---------------------------------------------------------------------------
-# Visual helper asset generation (Pillow + qrcode -> CACHE_DIR)
+# Visual Helper Generators (Pillow + wave + qrcode -> CACHE_DIR)
 # ---------------------------------------------------------------------------
 
 def ensure_qr_image() -> Path:
-    """Generate high-error-correction crisp scannable QR code for the no-VPN URL."""
-    out = CACHE_DIR / "qr_workbuddy_play.png"
-    qr = qrcode.QRCode(
-        version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=14,
-        border=3,
-    )
+    out = CACHE_DIR / "qr_play_v2.png"
+    qr = qrcode.QRCode(version=None, error_correction=qrcode.constants.ERROR_CORRECT_H, box_size=14, border=2)
     qr.add_data(PLAY_URL)
     qr.make(fit=True)
-    img = qr.make_image(fill_color="#0A1410", back_color="#FFFFFF").convert("RGB")
+    img = qr.make_image(fill_color="#1D4B73", back_color="#FFFFFF").convert("RGB")
     img.save(out, "PNG")
     return out
 
 
-def ensure_azulejo_watermark() -> Path:
-    """Generate subtle 8% opacity Portuguese Azulejo geometric corner tile watermark."""
-    out = CACHE_DIR / "azulejo_watermark.png"
-    size = 760
-    tile = 190
+def ensure_azulejo_light_corner(corner: str = "tr") -> Path:
+    """Generate delicate cobalt-blue Azulejo tile filigree watermark for warm ivory slides."""
+    out = CACHE_DIR / f"azulejo_light_{corner}.png"
+    size = 640
+    tile = 160
     canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
-
-    cobalt = (82, 148, 224, 215)
-    ivory = (232, 240, 250, 165)
+    cobalt = (29, 75, 115, 220)
+    soft_blue = (109, 143, 172, 165)
 
     for gx in range(0, size, tile):
         for gy in range(0, size, tile):
             cx, cy = gx + tile // 2, gy + tile // 2
-            r1 = tile * 0.44
-            r2 = tile * 0.24
-            # Outer square & diamond lattice
-            draw.rectangle([gx + 6, gy + 6, gx + tile - 6, gy + tile - 6], outline=ivory, width=2)
+            r1, r2 = tile * 0.42, tile * 0.22
+            draw.rectangle([gx + 6, gy + 6, gx + tile - 6, gy + tile - 6], outline=soft_blue, width=2)
             diamond = [(cx, gy + 12), (gx + tile - 12, cy), (cx, gy + tile - 12), (gx + 12, cy)]
-            draw.polygon(diamond, outline=cobalt, width=3)
-            # 8-pointed Azulejo rosette star
+            draw.polygon(diamond, outline=cobalt, width=2)
             pts = []
             for k in range(16):
                 ang = k * math.pi / 8.0
                 rr = r1 if k % 2 == 0 else r2
                 pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
-            draw.polygon(pts, outline=cobalt, width=3)
-            # Inner medallions & corner petals
-            draw.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], outline=ivory, width=2)
-            draw.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=cobalt)
-            for ox, oy in ((gx, gy), (gx + tile, gy), (gx, gy + tile), (gx + tile, gy + tile)):
-                draw.ellipse([ox - 26, oy - 26, ox + 26, oy + 26], outline=cobalt, width=2)
-
-    # Apply smooth corner radial falloff (strongest at top-right, fading cleanly to 0)
-    alpha_mask = Image.new("L", (size, size), 0)
-    px = alpha_mask.load()
-    for y in range(size):
-        for x in range(size):
-            # Distance from top-right corner (size, 0)
-            dx = (size - x) / size
-            dy = y / size
-            d = math.hypot(dx, dy)
-            fade = max(0.0, 1.0 - d * 1.08) ** 1.65
-            px[x, y] = int(fade * 24)  # ~9.4% peak alpha -> ultra-refined subtle watermark
+            draw.polygon(pts, outline=cobalt, width=2)
+            draw.ellipse([cx - 16, cy - 16, cx + 16, cy + 16], outline=soft_blue, width=2)
+            draw.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=cobalt)
 
     r, g, b, a = canvas.split()
-    # Combine original stroke alpha with radial fade
     out_a = Image.new("L", (size, size), 0)
-    a_px, m_px, oa_px = a.load(), alpha_mask.load(), out_a.load()
+    apx, opx = a.load(), out_a.load()
     for y in range(size):
         for x in range(size):
-            oa_px[x, y] = (a_px[x, y] * m_px[x, y]) // 255
-    result = Image.merge("RGBA", (r, g, b, out_a))
-    result.save(out, "PNG")
+            if corner == "tr":
+                dx, dy = (size - x) / size, y / size
+            else:  # bl
+                dx, dy = x / size, (size - y) / size
+            d = math.hypot(dx, dy)
+            fade = max(0.0, 1.0 - d * 1.12) ** 1.75
+            opx[x, y] = int((apx[x, y] / 255.0) * fade * 26)
+    Image.merge("RGBA", (r, g, b, out_a)).save(out, "PNG")
     return out
 
 
-def ensure_cover_scrim() -> Path:
-    """Create directional left + bottom dark emerald scrim for P1 hero readability."""
-    out = CACHE_DIR / "cover_scrim.png"
-    w, h = 1600, 900
-    left_a = []
-    for x in range(w):
-        nx = x / w
-        if nx <= 0.30:
-            left_a.append(0.86)
-        elif nx <= 0.66:
-            t = min(1.0, max(0.0, (nx - 0.30) / 0.36))
-            left_a.append(0.86 * ((1.0 - t) ** 1.5))
-        else:
-            left_a.append(0.0)
-    bot_a = [0.62 * (max(0.0, (y / h - 0.72) / 0.28) ** 1.3) for y in range(h)]
-
-    img = Image.new("RGBA", (w, h), (14, 27, 22, 0))
-    px = img.load()
-    for y in range(h):
-        ba = bot_a[y]
-        for x in range(w):
-            a = min(0.92, max(left_a[x], ba))
-            px[x, y] = (14, 27, 22, int(a * 255))
+def ensure_play_button_icon(name: str, bg_rgb: tuple[int, int, int], label: str = "") -> Path:
+    """Create a crisp circular Azulejo/Terracotta play button PNG for PowerPoint audio shapes."""
+    out = CACHE_DIR / f"btn_{name}.png"
+    s = 256
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    # Soft outer halo ring
+    d.ellipse([10, 10, s - 10, s - 10], fill=(*bg_rgb, 36))
+    # Main crisp circle
+    d.ellipse([24, 24, s - 24, s - 24], fill=(*bg_rgb, 255))
+    # Clean centered play triangle
+    tri = [(104, 80), (104, 176), (178, 128)]
+    d.polygon(tri, fill=(255, 255, 255, 255))
     img.save(out, "PNG")
     return out
 
 
-def ensure_p2_cinema_poster() -> Path:
-    """Build moody 16:9 poster backdrop for P2 (used both as placeholder and video poster)."""
-    out = CACHE_DIR / "p2_cinema_poster.png"
+def ensure_waveform_png(wav_path: Path, out_name: str, bar_rgb: tuple[int, int, int], w: int = 860, h: int = 120, n_bars: int = 64) -> Path:
+    """Compute a REAL visual waveform bar chart directly from the .wav PCM samples."""
+    out = CACHE_DIR / f"wave_{out_name}.png"
+    with wave.open(str(wav_path), "rb") as wf:
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        nframes = wf.getnframes()
+        raw = wf.readframes(nframes)
+
+    if sw == 2:
+        total = len(raw) // 2
+        samples = struct.unpack(f"<{total}h", raw)
+        mono = [abs(samples[i]) for i in range(0, total, ch)]
+    else:
+        mono = [abs(b - 128) * 256 for b in raw[::ch]]
+
+    step = max(1, len(mono) // n_bars)
+    peaks = []
+    for i in range(n_bars):
+        chunk = mono[i * step : (i + 1) * step]
+        peaks.append(max(chunk) if chunk else 0)
+    mx = max(peaks) or 1
+
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    mid = h // 2
+    slot_w = w / n_bars
+    bar_w = max(4, int(slot_w * 0.56))
+    for i, pk in enumerate(peaks):
+        norm = max(0.10, (pk / mx) ** 0.72)
+        bh = int(norm * (h * 0.86))
+        x0 = int(i * slot_w + (slot_w - bar_w) / 2)
+        y0 = mid - bh // 2
+        y1 = mid + bh // 2
+        alpha = int(130 + 115 * norm)
+        d.rounded_rectangle([x0, y0, x0 + bar_w, y1], radius=bar_w // 2, fill=(*bar_rgb, alpha))
+    img.save(out, "PNG")
+    return out
+
+
+def ensure_circular_portrait(
+    src_path: Path,
+    tag: str,
+    ring_rgb: tuple[int, int, int],
+    crop_box: tuple[float, float, float, float] | None = None,
+    size: int = 440,
+) -> Path:
+    """Create a crisp circular avatar medallion with clean colored border."""
+    out = CACHE_DIR / f"circle_{tag}.png"
+    im = Image.open(src_path).convert("RGBA")
+    if crop_box is not None:
+        w, h = im.size
+        im = im.crop((int(crop_box[0] * w), int(crop_box[1] * h), int(crop_box[2] * w), int(crop_box[3] * h)))
+    # Composite onto soft dark backdrop in case sprite has transparency
+    bg = Image.new("RGBA", im.size, (26, 40, 35, 255))
+    im = Image.alpha_composite(bg, im).convert("RGB")
+    pad = 14
+    inner = size - pad * 2
+    im = ImageOps.fit(im, (inner, inner), method=Image.Resampling.LANCZOS, centering=(0.5, 0.25))
+
+    mask = Image.new("L", (inner, inner), 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, inner - 1, inner - 1], fill=255)
+
+    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(canvas)
+    d.ellipse([2, 2, size - 3, size - 3], fill=(255, 255, 255, 255), outline=(*ring_rgb, 255), width=8)
+    canvas.paste(im.convert("RGBA"), (pad, pad), mask)
+    canvas.save(out, "PNG")
+    return out
+
+
+def ensure_grid_blueprint_304() -> Path:
+    """Draw a clean 20x12 32px engineering coordinate blueprint right over room304_011.png."""
+    out = CACHE_DIR / "blueprint_room304_grid.png"
+    src = ROOT / "assets" / "tilesets" / "room304_011.png"
+    im = Image.open(src).convert("RGB").resize((1280, 720), Image.Resampling.LANCZOS)
+    overlay = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
+    d = ImageDraw.Draw(overlay)
+
+    # 20 columns x 11.25 rows (64px per 32px logical tile at 2x scale)
+    grid_col = (120, 210, 255, 110)
+    for x in range(0, 1281, 64):
+        d.line([(x, 0), (x, 720)], fill=grid_col, width=1)
+    for y in range(0, 721, 64):
+        d.line([(0, y), (1280, y)], fill=grid_col, width=1)
+
+    # Highlight wall/floor boundary and walkable bounding box in crisp engineering colors
+    d.rectangle([128, 320, 1152, 668], outline=(245, 200, 76, 235), width=4)
+    # Bed occluder box highlight
+    d.rectangle([948, 152, 1156, 480], outline=(232, 92, 74, 240), width=4, fill=(232, 92, 74, 38))
+    # Wardrobe occluder box highlight
+    d.rectangle([144, 24, 396, 368], outline=(232, 92, 74, 240), width=4, fill=(232, 92, 74, 38))
+    # Door portal box
+    d.rectangle([576, 616, 704, 718], outline=(100, 235, 170, 245), width=4, fill=(100, 235, 170, 48))
+
+    comp = Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
+    comp.save(out, "PNG")
+    return out
+
+
+def ensure_three_lighting_states() -> tuple[Path, Path, Path]:
+    """Generate clean visual demo of 1 neutral base plate -> 3 CanvasModulate filter states."""
+    src = ROOT / "assets" / "tilesets" / "room304_011.png"
+    base = Image.open(src).convert("RGB").resize((640, 360), Image.Resampling.LANCZOS)
+
+    def tint(im: Image.Image, mult: tuple[float, float, float]) -> Image.Image:
+        r, g, b = im.split()
+        r = r.point(lambda v: min(255, int(v * mult[0])))
+        g = g.point(lambda v: min(255, int(v * mult[1])))
+        b = b.point(lambda v: min(255, int(v * mult[2])))
+        return Image.merge("RGB", (r, g, b))
+
+    p_norm = CACHE_DIR / "lit_state_normal.png"
+    p_dark = CACHE_DIR / "lit_state_powerout.png"
+    p_red = CACHE_DIR / "lit_state_danger.png"
+
+    tint(base, (1.02, 0.98, 0.90)).save(p_norm, "PNG")
+    tint(base, (0.34, 0.44, 0.56)).save(p_dark, "PNG")
+    tint(base, (0.86, 0.34, 0.32)).save(p_red, "PNG")
+    return p_norm, p_dark, p_red
+
+
+def ensure_role_icon(kind: str, bg_rgb: tuple[int, int, int]) -> Path:
+    """Draw clean minimalist vector-style circular role badges for the 5 teammates on P14."""
+    out = CACHE_DIR / f"role_icon_{kind}.png"
+    s = 240
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([8, 8, s - 8, s - 8], fill=(*bg_rgb, 24))
+    d.ellipse([20, 20, s - 20, s - 20], fill=(*bg_rgb, 255))
+    fg = (255, 255, 255, 255)
+    cx, cy = s // 2, s // 2
+
+    if kind == "code":
+        # Crisp < / > code brackets
+        d.line([(86, cy - 26), (58, cy), (86, cy + 26)], fill=fg, width=10, joint="curve")
+        d.line([(154, cy - 26), (182, cy), (154, cy + 26)], fill=fg, width=10, joint="curve")
+        d.line([(132, cy - 34), (108, cy + 34)], fill=fg, width=9)
+    elif kind == "camera":
+        # Viewfinder + lens (celebrating Hong Dianyan's camera viewfinder idea!)
+        d.rounded_rectangle([64, 84, 176, 160], radius=14, outline=fg, width=8)
+        d.rectangle([94, 68, 134, 84], fill=fg)
+        d.ellipse([96, 98, 144, 146], outline=fg, width=8)
+        d.ellipse([112, 114, 128, 130], fill=fg)
+    elif kind == "audio":
+        # Clean equalizer sound waves (Cantonese audio QA)
+        bars = [(76, 36), (98, 68), (120, 92), (142, 62), (164, 40)]
+        for bx, bh in bars:
+            d.rounded_rectangle([bx - 6, cy - bh // 2, bx + 6, cy + bh // 2], radius=6, fill=fg)
+    elif kind == "art":
+        # Clean frame / diamond eye (Art polish)
+        d.arc([58, 78, 182, 162], start=195, end=345, fill=fg, width=9)
+        d.arc([58, 78, 182, 162], start=15, end=165, fill=fg, width=9)
+        d.ellipse([96, 96, 144, 144], outline=fg, width=8)
+        d.ellipse([112, 112, 128, 128], fill=fg)
+    elif kind == "playtest":
+        # Clean minimalist gamepad / compass star (Blind playtest)
+        d.rounded_rectangle([58, 86, 182, 154], radius=28, outline=fg, width=8)
+        d.line([(82, 120), (108, 120)], fill=fg, width=8)
+        d.line([(95, 107), (95, 133)], fill=fg, width=8)
+        d.ellipse([136, 108, 150, 122], fill=fg)
+        d.ellipse([152, 120, 166, 134], fill=fg)
+    img.save(out, "PNG")
+    return out
+
+
+def ensure_p2_poster() -> Path:
+    out = CACHE_DIR / "p2_poster_v2.png"
     src = IMG_ROOT / "01_官方宣传图" / "04_33路末班车与潜行光影.png"
     im = Image.open(src).convert("RGB")
-    im = ImageOps.fit(im, (1600, 900), method=Image.Resampling.LANCZOS)
-    im = ImageEnhance.Brightness(im).enhance(0.38)
-    im = ImageEnhance.Contrast(im).enhance(1.12)
-    # Subtle dark radial vignette
-    vig = Image.new("RGBA", (1600, 900), (8, 16, 13, 0))
-    vpx = vig.load()
-    for y in range(900):
-        dy = (y - 450) / 450
-        for x in range(1600):
-            dx = (x - 800) / 800
-            d = min(1.0, math.hypot(dx * 0.88, dy) ** 1.45)
-            vpx[x, y] = (8, 16, 13, int(d * 185))
-    comp = Image.alpha_composite(im.convert("RGBA"), vig).convert("RGB")
-    comp.save(out, "PNG")
+    im = ImageOps.fit(im, (1440, 810), method=Image.Resampling.LANCZOS)
+    im = ImageEnhance.Brightness(im).enhance(0.55)
+    im.save(out, "PNG")
     return out
 
 
@@ -412,17 +422,23 @@ def fit_image(
     anchor: tuple[float, float] = (0.5, 0.5),
     mode: str = "cover",
     dpi: int = 180,
-    bg_color: tuple[int, int, int] = (11, 20, 16),
+    bg_color: tuple[int, int, int] = (20, 32, 28),
     crop_box: tuple[float, float, float, float] | None = None,
 ) -> Path:
-    """Pre-fit image cleanly to exact frame aspect ratio with zero stretching."""
     out = CACHE_DIR / f"fit_{tag}.png"
-    tw = max(64, int(round(target_w_in * dpi)))
-    th = max(64, int(round(target_h_in * dpi)))
-    im = Image.open(src_path).convert("RGB")
+    tw = max(48, int(round(target_w_in * dpi)))
+    th = max(48, int(round(target_h_in * dpi)))
+    im = Image.open(src_path).convert("RGBA")
     if crop_box is not None:
         w, h = im.size
         im = im.crop((int(crop_box[0] * w), int(crop_box[1] * h), int(crop_box[2] * w), int(crop_box[3] * h)))
+    # Composite onto dark matte if transparent prop PNG
+    if im.mode == "RGBA":
+        bg = Image.new("RGBA", im.size, (*bg_color, 255))
+        im = Image.alpha_composite(bg, im).convert("RGB")
+    else:
+        im = im.convert("RGB")
+
     if mode == "cover":
         fitted = ImageOps.fit(im, (tw, th), method=Image.Resampling.LANCZOS, centering=anchor)
     else:
@@ -434,7 +450,7 @@ def fit_image(
 
 
 # ---------------------------------------------------------------------------
-# Reusable Slide Building Primitives
+# Reusable Slide Layout Primitives
 # ---------------------------------------------------------------------------
 
 def add_rect(
@@ -443,11 +459,10 @@ def add_rect(
     y: float,
     w: float,
     h: float,
-    fill: RGBColor | None = C_CARD,
-    border: RGBColor | None = C_BORDER,
-    border_pt: float = 1.0,
-    border_alpha: int = 68,
-    rounded: bool = False,
+    fill: RGBColor | None = C_WHITE,
+    border: RGBColor | None = C_LINE,
+    border_pt: float = 0.85,
+    rounded: bool = True,
     radius: float = 0.04,
     shadow: bool = False,
 ):
@@ -463,8 +478,6 @@ def add_rect(
     if border is not None and border_pt > 0:
         sh.line.color.rgb = border
         sh.line.width = Pt(border_pt)
-        if border_alpha < 100:
-            set_line_alpha(sh, border_alpha)
     else:
         sh.line.fill.background()
     if shadow:
@@ -480,13 +493,13 @@ def add_textbox(
     h: float,
     text: str,
     size_pt: float = 17.0,
-    color: RGBColor = C_BODY,
+    color: RGBColor = C_INK,
     bold: bool = False,
     ea_font: str = FONT_SANS,
     latin_font: str | None = None,
     align: PP_ALIGN = PP_ALIGN.LEFT,
     valign: MSO_ANCHOR = MSO_ANCHOR.TOP,
-    line_spacing: float = 1.25,
+    line_spacing: float = 1.28,
     letter_spacing_pt: float = 0.0,
 ):
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -497,23 +510,13 @@ def add_textbox(
     tf.margin_right = Inches(0.03)
     tf.margin_top = Inches(0.02)
     tf.margin_bottom = Inches(0.02)
-
-    lines = text.split("\n")
-    for i, line in enumerate(lines):
+    for i, line in enumerate(text.split("\n")):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = align
         p.line_spacing = line_spacing
         r = p.add_run()
         r.text = line
-        set_run_font(
-            r,
-            size_pt=size_pt,
-            color=color,
-            bold=bold,
-            ea_font=ea_font,
-            latin_font=latin_font,
-            letter_spacing_pt=letter_spacing_pt,
-        )
+        set_run_font(r, size_pt=size_pt, color=color, bold=bold, ea_font=ea_font, latin_font=latin_font, letter_spacing_pt=letter_spacing_pt)
     return tb
 
 
@@ -521,11 +524,10 @@ def add_rich_paragraph(
     tf,
     segments: Iterable[tuple[str, float, RGBColor, bool, str, str | None]],
     align: PP_ALIGN = PP_ALIGN.LEFT,
-    line_spacing: float = 1.28,
+    line_spacing: float = 1.30,
     space_after_pt: float = 0.0,
     first: bool = False,
 ):
-    """Add a styled paragraph with mixed color/weight/font segments."""
     p = tf.paragraphs[0] if first else tf.add_paragraph()
     p.alignment = align
     p.line_spacing = line_spacing
@@ -538,1523 +540,1329 @@ def add_rich_paragraph(
     return p
 
 
-def add_pill(
-    slide,
-    x: float,
-    y: float,
-    w: float,
-    h: float,
-    text: str,
-    fill: RGBColor = C_CARD_HI,
-    border: RGBColor | None = C_BORDER,
-    text_color: RGBColor = C_TITLE,
-    size_pt: float = 14.0,
-    bold: bool = True,
-    ea_font: str = FONT_SANS,
-    latin_font: str | None = None,
-    border_alpha: int = 80,
-):
-    sh = add_rect(
-        slide,
-        x,
-        y,
-        w,
-        h,
-        fill=fill,
-        border=border,
-        border_pt=1.0 if border else 0,
-        border_alpha=border_alpha,
-        rounded=True,
-        radius=0.18,
-    )
-    tf = sh.text_frame
-    tf.word_wrap = False
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    tf.margin_left = Inches(0.06)
-    tf.margin_right = Inches(0.06)
-    tf.margin_top = Inches(0.01)
-    tf.margin_bottom = Inches(0.01)
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text = text
-    set_run_font(r, size_pt=size_pt, color=text_color, bold=bold, ea_font=ea_font, latin_font=latin_font)
-    return sh
-
-
-def add_framed_picture(
+def add_gallery_picture(
     slide,
     img_path: Path,
     x: float,
     y: float,
     w: float,
     h: float,
-    border_color: RGBColor = C_BORDER,
-    border_pt: float = 1.1,
-    border_alpha: int = 75,
+    border: RGBColor | None = C_LINE,
+    border_pt: float = 0.85,
     shadow: bool = True,
 ):
     pic = slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), Inches(w), Inches(h))
     if shadow:
-        set_shape_shadow(pic, blur_pt=7.0, dist_pt=2.5, alpha_pct=46)
-    if border_pt > 0:
-        frame = add_rect(
-            slide,
-            x,
-            y,
-            w,
-            h,
-            fill=None,
-            border=border_color,
-            border_pt=border_pt,
-            border_alpha=border_alpha,
-        )
+        set_shape_shadow(pic, blur_pt=10.0, dist_pt=3.0, alpha_pct=15)
+    if border is not None and border_pt > 0:
+        frame = add_rect(slide, x, y, w, h, fill=None, border=border, border_pt=border_pt, rounded=False)
         return pic, frame
     return pic, None
 
 
-def add_header_and_footer(
+def add_top_progress_and_title(
     slide,
     page_num: int,
-    kicker: str,
+    active_stage: int,
     title: str,
-    title_size: float = 28.0,
-    speaker_badge: str | None = None,
+    title_size: float = 30.0,
 ) -> None:
-    """Apply consistent high-contrast header, brass accent bar, hairline, and subtle page footer."""
+    """Ultra-slim top horizontal progress bar + short crisp headline. Zero bottom footer clutter."""
     set_slide_bg(slide, C_BG)
-    add_fade_transition(slide, 350)
 
-    # Left brass vertical accent bar
-    add_rect(slide, 0.65, 0.36, 0.065, 0.80, fill=C_GOLD, border=None)
+    # Top progress rail (y = 0.28" track, occupies < 6% height!)
+    n = len(PROGRESS_STAGES)
+    left_x = 0.72
+    right_x = 12.60
+    span = right_x - left_x
+    xs = [left_x + span * (i / (n - 1)) for i in range(n)]
+    track_y = 0.30
 
-    # Module kicker
-    add_textbox(
-        slide,
-        0.84,
-        0.31,
-        9.4,
-        0.32,
-        kicker,
-        size_pt=13.5,
-        color=C_GOLD,
-        bold=True,
-        ea_font=FONT_SANS,
-        latin_font=FONT_NUM,
-        letter_spacing_pt=0.6,
-    )
+    # Full muted base rail
+    add_rect(slide, left_x, track_y, span, 0.025, fill=C_LINE, border=None, rounded=False)
+    # Filled progress segment up to active_stage
+    if active_stage > 0:
+        add_rect(slide, left_x, track_y, xs[active_stage] - left_x, 0.025, fill=C_BLUE, border=None, rounded=False)
 
-    # Single-line conclusion headline
-    add_textbox(
-        slide,
-        0.84,
-        0.60,
-        11.8,
-        0.58,
-        title,
-        size_pt=title_size,
-        color=C_TITLE,
-        bold=True,
-        ea_font=FONT_SERIF,
-        latin_font=FONT_SERIF,
-    )
+    for i, label in enumerate(PROGRESS_STAGES):
+        cx = xs[i]
+        is_active = i == active_stage
+        is_past = i < active_stage
+        dot_d = 0.13 if is_active else 0.085
+        dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - dot_d / 2), Inches(track_y + 0.012 - dot_d / 2), Inches(dot_d), Inches(dot_d))
+        dot.fill.solid()
+        dot.fill.fore_color.rgb = C_BLUE if is_active else (C_BLUE_SOFT if is_past else C_BG)
+        dot.line.color.rgb = C_BLUE if (is_active or is_past) else C_MUTED
+        dot.line.width = Pt(1.8 if is_active else 1.1)
 
-    # Optional subtle speaker indicator pill at top right
-    if speaker_badge:
-        add_pill(
-            slide,
-            11.18,
-            0.34,
-            1.50,
-            0.30,
-            speaker_badge,
-            fill=C_CARD,
-            border=C_BORDER_SOFT,
-            text_color=C_MUTED,
-            size_pt=11.0,
-            bold=False,
-            border_alpha=70,
-        )
-
-    # Subtle full-width header rule
-    add_rect(slide, 0.65, 1.24, 12.03, 0.015, fill=C_BORDER_SOFT, border=None)
-
-    # Footer left & right
-    add_textbox(
-        slide,
-        0.65,
-        7.10,
-        8.5,
-        0.26,
-        "《澳诡实录》 · 菜農子弟 · 第十届 MAKERS 游戏开发大赛终期答辩",
-        size_pt=10.5,
-        color=C_MUTED,
-        ea_font=FONT_SANS,
-        latin_font=FONT_NUM,
-    )
-    add_textbox(
-        slide,
-        11.68,
-        7.09,
-        1.00,
-        0.28,
-        f"{page_num:02d} / 11",
-        size_pt=11.5,
-        color=C_MUTED,
-        bold=True,
-        ea_font=FONT_NUM,
-        latin_font=FONT_NUM,
-        align=PP_ALIGN.RIGHT,
-    )
-
-
-# ---------------------------------------------------------------------------
-# Slide Builders (P1 - P11)
-# ---------------------------------------------------------------------------
-
-def build_p1(prs: Presentation, azulejo: Path, scrim: Path) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, C_BG)
-    add_fade_transition(slide, 350)
-
-    # Clean full-bleed St. Paul's rainy night hero artwork (NO game menu buttons!)
-    hero_bg = fit_image(ROOT / "assets" / "ui" / "menu_macau_026.png", 13.333333, 7.5, "p1_bg", dpi=150)
-    slide.shapes.add_picture(str(hero_bg), Inches(0), Inches(0), SLIDE_W, SLIDE_H)
-
-    # Smooth directional dark scrim for high-contrast left text
-    slide.shapes.add_picture(str(scrim), Inches(0), Inches(0), SLIDE_W, SLIDE_H)
-
-    # Subtle Portuguese Azulejo corner watermark (top-right)
-    slide.shapes.add_picture(str(azulejo), Inches(10.05), Inches(0.0), Inches(3.28), Inches(3.28))
-
-    # Left hero editorial stack
-    add_rect(slide, 0.85, 1.15, 0.07, 0.34, fill=C_GOLD, border=None)
-    add_textbox(
-        slide,
-        1.04,
-        1.13,
-        5.8,
-        0.38,
-        "第十届 MAKERS 游戏开发大赛 · 决赛 12 强",
-        size_pt=14.5,
-        color=C_GOLD,
-        bold=True,
-        ea_font=FONT_SANS,
-        latin_font=FONT_NUM,
-        letter_spacing_pt=0.8,
-    )
-
-    # Official calligraphic title artwork (assets/ui/title_mark.png)
-    title_art = ROOT / "assets" / "ui" / "title_mark.png"
-    im_t = Image.open(title_art)
-    t_w = 4.95
-    t_h = t_w * (im_t.height / im_t.width)
-    pic_title = slide.shapes.add_picture(str(title_art), Inches(0.80), Inches(1.74), Inches(t_w), Inches(t_h))
-    set_shape_shadow(pic_title, blur_pt=10.0, dist_pt=3.0, alpha_pct=65)
-
-    # English subtitle
-    add_textbox(
-        slide,
-        0.88,
-        3.50,
-        5.6,
-        0.34,
-        "A O M E N   P A R A N O R M A L   R E C O R D S",
-        size_pt=12.5,
-        color=RGBColor(0xC9, 0xB9, 0x91),
-        bold=True,
-        ea_font=FONT_NUM,
-        latin_font=FONT_NUM,
-        letter_spacing_pt=1.2,
-    )
-
-    # 3 refined pills
-    pills = ["澳门实景", "纯正粤语", "2D 微恐解谜"]
-    px = 0.86
-    for idx, label in enumerate(pills):
-        pw = 1.48 if idx < 2 else 1.84
-        add_pill(
-            slide,
-            px,
-            4.06,
-            pw,
-            0.44,
-            label,
-            fill=C_CARD,
-            border=C_BORDER,
-            text_color=C_TITLE,
-            size_pt=15.0,
-            bold=True,
-            border_alpha=80,
-        )
-        px += pw + 0.16
-
-    # Brass divider hairline
-    add_rect(slide, 0.86, 4.86, 4.95, 0.018, fill=C_GOLD, border=None)
-
-    # Hero hook quote
-    add_textbox(
-        slide,
-        0.86,
-        5.08,
-        6.2,
-        0.56,
-        "光鲜亮丽的赌城背后，真正的澳门",
-        size_pt=22.0,
-        color=C_TITLE,
-        bold=True,
-        ea_font=FONT_SERIF,
-        latin_font=FONT_SERIF,
-    )
-
-    # Team credit block
-    add_textbox(
-        slide,
-        0.86,
-        5.82,
-        6.0,
-        0.72,
-        "参赛队伍：菜農子弟（澳门菜农子弟学校五位同窗）\n终期答辩主讲：李丞渊 · 洪鈿琰   ｜   2026.12.07 · 南京大学",
-        size_pt=14.0,
-        color=C_BODY,
-        ea_font=FONT_SANS,
-        latin_font=FONT_NUM,
-        line_spacing=1.42,
-    )
-
-    # Subtle bottom-right page number
-    add_textbox(
-        slide,
-        11.68,
-        7.09,
-        1.00,
-        0.28,
-        "01 / 11",
-        size_pt=11.5,
-        color=C_MUTED,
-        bold=True,
-        ea_font=FONT_NUM,
-        latin_font=FONT_NUM,
-        align=PP_ALIGN.RIGHT,
-    )
-
-    set_notes(
-        slide,
-        """【P1｜开场破冰】主讲：李丞渊 ｜ 时长：15 秒（累计 0:15）｜ [翻页笔第 1 次]
-------------------------------------------------------------
-▶ 舞台提示：
-  • 单麦主方案：李丞渊站定微笑，用纯正粤语念第一句。
-  • 双麦备用：开场第一句「各位老师大家好」两人齐声粤语问好，随后洪鈿琰收麦，李丞渊接「请紧握扶手」。
-
-▶ 大字提词：
-  1) 【粤语】「各位老师大家好——请紧握扶手。」
-  2) 转折金句：光鲜亮丽的赌城背后，真正的澳门
-  3) 直接 [按翻页] 进入 P2 播 50 秒原声预告片
-
-▶ 完整口播：
-  【粤语】「各位老师大家好——请紧握扶手。」（停 0.5s，切普通话）
-  刚刚这句，每个澳门人每天坐巴士都在听。一提到澳门，大家脑海里第一个跳出来的，往往是光鲜亮丽的赌城；接下来 50 秒，先带各位看一看、听一听——光鲜亮丽的赌城背后，真正的澳门。
-  [按翻页 → 进入 P2，视频自动全屏开播]""",
-    )
-
-
-def build_p2(prs: Presentation, poster_path: Path, embed_media: bool) -> None:
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    set_slide_bg(slide, C_CINEMA)
-    add_fade_transition(slide, 350)
-
-    mp4_path = MEDIA_DIR / "《澳诡实录》50秒终期答辩预告片_电影终版.mp4"
-
-    if embed_media and mp4_path.exists():
-        movie = slide.shapes.add_movie(
-            str(mp4_path),
-            Inches(0),
-            Inches(0),
-            SLIDE_W,
-            SLIDE_H,
-            poster_frame_image=str(poster_path),
-            mime_type="video/mp4",
-        )
-        configure_video_autoplay(slide, movie)
-    else:
-        # Elegant cinema placeholder frame (zero clutter, ready for 1-click MP4 embed)
-        add_framed_picture(slide, poster_path, 0.56, 0.36, 12.21, 6.78, border_color=C_BORDER, border_pt=1.4, border_alpha=75)
-
-        # Centered play medallion
-        cx, cy = 6.666, 2.95
-        ring = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - 0.64), Inches(cy - 0.64), Inches(1.28), Inches(1.28))
-        ring.fill.solid()
-        ring.fill.fore_color.rgb = C_CARD
-        set_fill_alpha(ring, 88)
-        ring.line.color.rgb = C_GOLD
-        ring.line.width = Pt(2.2)
-        set_shape_shadow(ring, blur_pt=14.0, dist_pt=3.0, alpha_pct=65)
-
-        tri = slide.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE, Inches(cx - 0.22), Inches(cy - 0.28), Inches(0.52), Inches(0.56))
-        tri.rotation = 90.0
-        tri.fill.solid()
-        tri.fill.fore_color.rgb = C_GOLD
-        tri.line.fill.background()
+        lw = 1.65
+        lx = max(0.35, min(13.333 - lw - 0.35, cx - lw / 2))
+        if i == 0:
+            lx = left_x - 0.08
+            align = PP_ALIGN.LEFT
+        elif i == n - 1:
+            lx = right_x - lw + 0.08
+            align = PP_ALIGN.RIGHT
+        else:
+            align = PP_ALIGN.CENTER
 
         add_textbox(
             slide,
-            1.6,
-            3.86,
-            10.13,
-            0.58,
-            "50 秒实机原声预告片 · 《先暖后冷》",
-            size_pt=30.0,
-            color=C_TITLE,
-            bold=True,
-            ea_font=FONT_SERIF,
-            latin_font=FONT_SERIF,
-            align=PP_ALIGN.CENTER,
-        )
-        add_pill(
-            slide,
-            3.86,
-            4.58,
-            5.60,
-            0.44,
-            "视频占位预览 · 审片确认后一键命令自动嵌入全屏自动播放 MP4",
-            fill=C_CARD_HI,
-            border=C_GOLD,
-            text_color=C_GOLD,
-            size_pt=13.5,
-            bold=True,
-            border_alpha=85,
+            lx,
+            0.40,
+            lw,
+            0.26,
+            label,
+            size_pt=11.5 if is_active else 10.5,
+            color=C_BLUE if is_active else (C_SUB if is_past else C_MUTED),
+            bold=is_active,
+            ea_font=FONT_SANS,
+            align=align,
         )
 
-        # 4-Act visual timeline bar at bottom
-        bar_y = 5.44
-        acts = [
-            ("00:00 – 00:11", "第一幕 · 真澳门烟火", "四语投币 · 大三巴合影"),
-            ("00:11 – 00:25", "第二幕 · 骤然失控", "阿豪遇袭 · 实拍闪切 99 级"),
-            ("00:25 – 00:41", "第三幕 · 实物与红铃", "粤剧杆秤 · 调压台 · 33 路"),
-            ("00:41 – 00:50", "第四幕 · 破晓余韵", "两短一长破门 · 「阿豪呢？」"),
-        ]
-        aw = 2.74
-        gap = 0.17
-        ax = 0.86
-        for tcode, atitle, adesc in acts:
-            add_rect(slide, ax, bar_y, aw, 1.26, fill=C_CARD_DARK, border=C_BORDER, border_pt=0.9, border_alpha=65, rounded=True, radius=0.06)
-            add_textbox(slide, ax + 0.14, bar_y + 0.12, aw - 0.28, 0.26, tcode, size_pt=12.0, color=C_GOLD, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
-            add_textbox(slide, ax + 0.14, bar_y + 0.42, aw - 0.28, 0.34, atitle, size_pt=15.0, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-            add_textbox(slide, ax + 0.14, bar_y + 0.82, aw - 0.28, 0.32, adesc, size_pt=12.0, color=C_BODY, ea_font=FONT_SANS)
-            ax += aw + gap
+    # Subtle separator hairline under progress zone
+    add_rect(slide, 0.65, 0.72, 12.03, 0.012, fill=C_LINE, border=None, rounded=False)
+
+    # Short, punchy gallery title
+    tick = add_rect(slide, 0.65, 0.90, 0.08, 0.48, fill=C_BLUE, border=None, rounded=True, radius=0.4)
+    tb_t = add_textbox(slide, 0.86, 0.84, 11.6, 0.62, title, size_pt=title_size, color=C_INK, bold=True, ea_font=FONT_SERIF, latin_font=FONT_SERIF)
+    tag_anim(tick, 1, "WIPE_D")
+    tag_anim(tb_t, 1, "FADE")
+
+    # Minimal bottom-right page number ONLY (zero left footer!)
+    add_textbox(slide, 11.98, 7.12, 0.72, 0.24, f"{page_num:02d} / 16", size_pt=10.5, color=C_MUTED, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, align=PP_ALIGN.RIGHT)
+
+
+# ---------------------------------------------------------------------------
+# Slide Builders (P1 - P16)
+# ---------------------------------------------------------------------------
+
+def build_p1(prs: Presentation, az_bl: Path) -> None:
+    """P1: Gallery-clean Macau Azulejo Cover (NO '决赛12强', NO '五位同窗')."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_slide_bg(slide, C_BG)
+
+    # Delicate cobalt Azulejo filigree at bottom-left corner
+    slide.shapes.add_picture(str(az_bl), Inches(0.0), Inches(4.25), Inches(3.25), Inches(3.25))
+
+    # Right clean gallery-framed Ruins of St. Paul's (cropped cleanly away from left dark void)
+    hero_card = add_rect(slide, 6.18, 0.52, 6.62, 6.46, fill=C_WHITE, border=C_LINE, border_pt=1.0, rounded=True, radius=0.02, shadow=True)
+    p_hero = fit_image(ROOT / "assets" / "ui" / "menu_macau_026.png", 6.30, 6.14, "p1_stpaul_v2", crop_box=(0.35, 0.0, 1.0, 1.0), dpi=180)
+    pic_hero = slide.shapes.add_picture(str(p_hero), Inches(6.34), Inches(0.68), Inches(6.30), Inches(6.14))
+    tag_anim(hero_card, 1, "FADE")
+    tag_anim(pic_hero, 1, "FADE")
+
+    # Left clean editorial stack
+    bar = add_rect(slide, 0.86, 1.38, 0.72, 0.055, fill=C_BLUE, border=None, rounded=True, radius=0.5)
+    t_comp = add_textbox(slide, 0.86, 1.56, 4.90, 0.42, "第十届 MAKERS 游戏开发大赛", size_pt=16.5, color=C_BLUE, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, letter_spacing_pt=0.6)
+    tag_anim(bar, 1, "WIPE_R")
+    tag_anim(t_comp, 1, "FADE")
+
+    t_main = add_textbox(slide, 0.80, 2.26, 5.10, 1.15, "澳诡实录", size_pt=60.0, color=C_INK, bold=True, ea_font=FONT_SERIF, letter_spacing_pt=3.0)
+    t_en = add_textbox(slide, 0.86, 3.48, 5.00, 0.38, "A O M E N   P A R A N O R M A L   R E C O R D S", size_pt=11.5, color=C_SUB, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, letter_spacing_pt=1.1)
+    tag_anim(t_main, 2, "FLY_UP")
+    tag_anim(t_en, 2, "FADE")
+
+    rule = add_rect(slide, 0.86, 4.16, 4.40, 0.018, fill=C_LINE, border=None, rounded=False)
+    t_sub = add_textbox(slide, 0.86, 4.40, 4.90, 0.56, "澳门旧城 · 全粤语微恐解谜", size_pt=21.5, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+    tag_anim(rule, 3, "WIPE_R")
+    tag_anim(t_sub, 3, "FADE")
+
+    t_team = add_textbox(slide, 0.86, 5.42, 4.80, 0.52, "菜農子弟", size_pt=22.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+    t_date = add_textbox(slide, 0.86, 5.96, 4.80, 0.36, "2026.12.07  ·  南京大学", size_pt=14.0, color=C_SUB, ea_font=FONT_NUM, latin_font=FONT_NUM)
+    tag_anim(t_team, 4, "FADE")
+    tag_anim(t_date, 4, "FADE")
 
     set_notes(
         slide,
-        """【P2｜50 秒实机原声预告片】静音放片 ｜ 时长：50 秒（累计 1:05）｜ [翻页笔第 2 次]
-------------------------------------------------------------
-▶ 舞台铁律：
-  • 切入本页后视频全屏自动播放——全程闭麦、不插话！
-  • 静听四语巴士广播、阿豪合影/遇袭、实拍防空洞闪切 99 级、78 转粤剧杆秤、33 路红铃与嘉敏「阿豪呢？」。
-  • 等结尾片名定格、破晓和弦彻底收尾后，停 0.5 秒留余韵，再从容 [按翻页] 进入 P3！""",
+        """【P1｜封面破冰】主讲：李丞渊 ｜ 10–15 秒（累计 0:15）
+▶ 开场口播：
+  【粤语】「各位老师大家好——请紧握扶手。」（若有双麦，第一句两人齐声粤语问好）
+  我们是「菜农子弟」——五个在澳门同一所高中「菜农子弟学校」长大的老同学。
+  提到澳门，大家第一反应往往是光鲜的赌城；接下来 50 秒，先带各位看一看、听一听真实的澳门旧城。
+  [按翻页 → 进 P2 播放宣传片]""",
+    )
+
+
+def build_p2(prs: Presentation, poster_path: Path, embed_media: bool, media_jobs: list[dict]) -> None:
+    """P2: 3/4 screen Video Frame + 1/4 clean right sightlines panel."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_slide_bg(slide, C_BG)
+
+    # Short clean header (no progress bar on intro trailer)
+    tick = add_rect(slide, 0.65, 0.42, 0.08, 0.44, fill=C_BLUE, border=None, rounded=True, radius=0.4)
+    tb_h = add_textbox(slide, 0.86, 0.36, 9.5, 0.56, "实机宣传片", size_pt=28.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+    tag_anim(tick, 1, "WIPE_D")
+    tag_anim(tb_h, 1, "FADE")
+
+    # Left 3/4 Video Canvas (exact 16:9: 9.12" x 5.13" inside clean white mat)
+    vx, vy, vw, vh = 0.72, 1.24, 9.04, 5.085
+    mat = add_rect(slide, vx - 0.10, vy - 0.10, vw + 0.20, vh + 0.20, fill=C_WHITE, border=C_LINE, border_pt=1.0, rounded=True, radius=0.02, shadow=True)
+    tag_anim(mat, 1, "FADE")
+
+    mp4_path = MEDIA_DIR / "《澳诡实录》50秒终期答辩预告片_电影终版.mp4"
+    if embed_media and mp4_path.exists():
+        # Embedded cleanly via PowerPoint COM inside exact 3/4 coordinates (auto-play on entry!)
+        media_jobs.append({
+            "slide_idx": 2,
+            "kind": "video",
+            "path": str(mp4_path.resolve()),
+            "poster": str(poster_path.resolve()),
+            "x_pt": vx * 72.0,
+            "y_pt": vy * 72.0,
+            "w_pt": vw * 72.0,
+            "h_pt": vh * 72.0,
+            "autoplay": True,
+        })
+    else:
+        slide.shapes.add_picture(str(poster_path), Inches(vx), Inches(vy), Inches(vw), Inches(vh))
+        # Crisp center play badge
+        cx, cy = vx + vw / 2, vy + vh / 2 - 0.20
+        ring = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - 0.56), Inches(cy - 0.56), Inches(1.12), Inches(1.12))
+        ring.fill.solid()
+        ring.fill.fore_color.rgb = C_WHITE
+        ring.line.color.rgb = C_BLUE
+        ring.line.width = Pt(2.5)
+        tri = slide.shapes.add_shape(MSO_SHAPE.ISOSCELES_TRIANGLE, Inches(cx - 0.17), Inches(cy - 0.24), Inches(0.44), Inches(0.48))
+        tri.rotation = 90.0
+        tri.fill.solid()
+        tri.fill.fore_color.rgb = C_BLUE
+        tri.line.fill.background()
+        add_textbox(slide, vx + 1.0, vy + vh - 1.32, vw - 2.0, 0.52, "50 秒实机宣传片（待审片后一键嵌入）", size_pt=20.0, color=C_WHITE, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+
+    # Right 1/4 Sightline Panel (x=10.06, w=2.66, h=5.28)
+    sx, sy, sw, sh = 10.06, 1.14, 2.66, 5.285
+    scard = add_rect(slide, sx, sy, sw, sh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    sbar = add_rect(slide, sx, sy, sw, 0.08, fill=C_BLUE, border=None, rounded=False)
+    shdr = add_textbox(slide, sx + 0.22, sy + 0.26, sw - 0.44, 0.42, "视频看点", size_pt=20.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+    tag_anim(scard, 2, "FADE")
+    tag_anim(sbar, 2, "WIPE_R")
+    tag_anim(shdr, 2, "FADE")
+
+    points = [
+        ("01", "真澳门日常", "四语投币 · 大三巴"),
+        ("02", "骤然失控", "阿豪遇袭 · 防空洞"),
+        ("03", "核心玩法", "杆秤 · 调压 · 33 路"),
+        ("04", "亲情悬念", "破门 · 「阿豪呢？」"),
+    ]
+    py = sy + 0.92
+    for idx, (num, ptitle, psub) in enumerate(points):
+        g = 3 + idx
+        n_tb = add_textbox(slide, sx + 0.20, py, 0.44, 0.36, num, size_pt=17.0, color=C_RED if idx == 1 else C_BLUE, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
+        t_tb = add_textbox(slide, sx + 0.64, py - 0.02, sw - 0.76, 0.36, ptitle, size_pt=17.5, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        d_tb = add_textbox(slide, sx + 0.64, py + 0.38, sw - 0.76, 0.34, psub, size_pt=12.5, color=C_SUB, ea_font=FONT_SANS)
+        tag_anim(n_tb, g, "FADE")
+        tag_anim(t_tb, g, "FLY_UP")
+        tag_anim(d_tb, g, "FADE")
+        if idx < 3:
+            add_rect(slide, sx + 0.22, py + 0.84, sw - 0.44, 0.012, fill=C_LINE, border=None, rounded=False)
+        py += 1.04
+
+    add_textbox(slide, 11.98, 7.12, 0.72, 0.24, "02 / 16", size_pt=10.5, color=C_MUTED, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, align=PP_ALIGN.RIGHT)
+
+    set_notes(
+        slide,
+        """【P2｜50 秒实机宣传片】静音放片 ｜ 50 秒（累计 1:05）
+▶ 舞台提示：
+  • 左侧 3/4 屏自动播片，右侧 1/4 栏帮评委实时对照 4 个核心看点；
+  • 全程闭麦不插话，让原声粤语、实景闪切、粤剧红铃和结尾「阿豪呢？」自然推满情绪；
+  • 播完静停 0.5 秒再 [按翻页] 进 P3。""",
     )
 
 
 def build_p3(prs: Presentation) -> None:
+    """P3: Clean Core Loop (探索 -> 追逐 -> 解谜) with 3 REAL looping GIFs!"""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=3,
-        kicker="03 · 双核定位与核心玩法循环",
-        title="真实澳门全粤语氛围 × 经典「探索 · 追逐 · 解谜」循环",
-        title_size=26.5,
-        speaker_badge="主讲 · 李丞渊",
-    )
+    add_top_progress_and_title(slide, 3, active_stage=0, title="核心玩法循环")
 
-    # Top loop bar card (y=1.42 .. 2.74)
-    add_rect(slide, 0.65, 1.42, 12.03, 1.32, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=68, rounded=True, radius=0.05, shadow=True)
-
-    nodes = [
-        ("01", "手电探索寻证", "360° 实时遮挡手电探路"),
-        ("02", "实物机关解谜", "杆秤 · 调压台 · 33 路实操"),
-        ("03", "智取躲避追逐", "手电定身 · 地形智取脱险"),
+    items = [
+        ("01", "探索", "手电探路 · 搜集线索", CACHE_DIR / "p3_gif_explore.gif", C_BLUE),
+        ("02", "追逐", "地形周旋 · 智取脱险", CACHE_DIR / "p3_gif_chase.gif", C_RED),
+        ("03", "解谜", "实物机关 · 推动主线", CACHE_DIR / "p3_gif_puzzle.gif", C_BLUE),
     ]
-    nx = 0.86
-    nw = 3.56
-    for idx, (num, ntitle, ndesc) in enumerate(nodes):
-        add_rect(slide, nx, 1.54, nw, 0.74, fill=C_CARD_HI, border=C_BORDER, border_pt=0.9, border_alpha=72, rounded=True, radius=0.08)
-        add_textbox(slide, nx + 0.14, 1.60, 0.56, 0.60, num, size_pt=24.0, color=C_GOLD, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, nx + 0.70, 1.58, nw - 0.80, 0.34, ntitle, size_pt=17.0, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, nx + 0.70, 1.94, nw - 0.80, 0.30, ndesc, size_pt=13.0, color=C_BODY, ea_font=FONT_SANS)
+
+    cw = 3.68
+    ch = 4.66
+    gap = 0.50
+    cx = 0.65
+    cy = 1.82
+
+    for idx, (num, title, sub, gif_path, accent) in enumerate(items):
+        g = 2 + idx * 2
+        card = add_rect(slide, cx, cy, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+        top_bar = add_rect(slide, cx, cy, cw, 0.08, fill=accent, border=None, rounded=False)
+
+        # Crisp exact 16:9 looping GIF (3.36" x 1.89")
+        gx, gy, gw, gh = cx + 0.16, cy + 0.24, cw - 0.32, 1.89
+        pic = slide.shapes.add_picture(str(gif_path), Inches(gx), Inches(gy), Inches(gw), Inches(gh))
+
+        tb_n = add_textbox(slide, cx + 0.22, cy + 2.34, 0.72, 0.44, num, size_pt=24.0, color=accent, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
+        tb_t = add_textbox(slide, cx + 0.22, cy + 2.86, cw - 0.44, 0.56, title, size_pt=30.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        tb_s = add_textbox(slide, cx + 0.22, cy + 3.58, cw - 0.44, 0.60, sub, size_pt=17.5, color=C_SUB, ea_font=FONT_SANS)
+
+        for sh in (card, top_bar, pic, tb_n, tb_t, tb_s):
+            tag_anim(sh, g, "FLY_UP" if sh is card else "FADE")
+
         if idx < 2:
-            add_textbox(slide, nx + nw + 0.03, 1.66, 0.42, 0.50, "→", size_pt=24.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        nx += nw + 0.48
+            arr = add_textbox(slide, cx + cw + 0.03, cy + 1.88, gap - 0.06, 0.64, "→", size_pt=32.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+            tag_anim(arr, g + 1, "WIPE_R")
+        cx += cw + gap
 
-    # 7-chapter landmark route strip inside bottom of top card
-    tb_route = slide.shapes.add_textbox(Inches(0.86), Inches(2.36), Inches(11.62), Inches(0.32))
-    tf = tb_route.text_frame
-    tf.word_wrap = False
-    add_rich_paragraph(
-        tf,
-        [
-            ("7 章澳门实景脉络  ｜  ", 13.5, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("大三巴旧街  →  牌坊地宫  →  松山防空洞  →  大关斜巷旧肉铺  →  33 路跨海末班车  →  黑沙海滩  →  百利新邨破晓", 13.5, C_BODY, False, FONT_SANS, FONT_NUM),
-        ],
-        align=PP_ALIGN.CENTER,
-        first=True,
-    )
-
-    # Bottom dual showcase cards (exact symmetric 16:9 image slots -> zero cropping!)
-    cw_p3 = 5.88
-    ch_p3 = 3.96
-    img_w_p3 = cw_p3 - 0.24   # 5.64 in
-    img_h_p3 = 3.17           # exact 16:9 (5.64 / 1.7778)
-
-    lx, ly = 0.65, 2.94
-    add_rect(slide, lx, ly, cw_p3, ch_p3, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=68, rounded=True, radius=0.03, shadow=True)
-    img_left = fit_image(IMG_ROOT / "01_官方宣传图" / "02_大三巴旧街与粤语实景互动.png", img_w_p3, img_h_p3, "p3_street", mode="contain")
-    add_framed_picture(slide, img_left, lx + 0.12, ly + 0.13, img_w_p3, img_h_p3, border_pt=0.9, shadow=False)
-    tb_l = slide.shapes.add_textbox(Inches(lx + 0.16), Inches(ly + 3.42), Inches(cw_p3 - 0.32), Inches(0.42))
-    add_rich_paragraph(
-        tb_l.text_frame,
-        [
-            ("王牌 ①  ", 15.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("全粤语市井实景 · 菜农子弟五位澳门同窗打造", 15.5, C_TITLE, True, FONT_SANS, FONT_NUM),
-        ],
-        first=True,
-    )
-
-    rx, ry = 6.80, 2.94
-    add_rect(slide, rx, ry, cw_p3, ch_p3, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=68, rounded=True, radius=0.03, shadow=True)
-    img_right = fit_image(IMG_ROOT / "01_官方宣传图" / "03_拟真手机与16枚澳门见闻图鉴.png", img_w_p3, img_h_p3, "p3_almanac", mode="contain")
-    add_framed_picture(slide, img_right, rx + 0.12, ry + 0.13, img_w_p3, img_h_p3, border_pt=0.9, shadow=False)
-    tb_r = slide.shapes.add_textbox(Inches(rx + 0.16), Inches(ry + 3.42), Inches(cw_p3 - 0.32), Inches(0.42))
-    add_rich_paragraph(
-        tb_r.text_frame,
-        [
-            ("王牌 ②  ", 15.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("16 枚澳门见闻图鉴 · 摸得着的实物交互", 15.5, C_TITLE, True, FONT_SANS, FONT_NUM),
-        ],
-        first=True,
-    )
+    # Clean loop-back subtle line at bottom
+    loop_txt = add_textbox(slide, 0.65, 6.62, 12.03, 0.36, "参考《港诡实录》经典微恐节奏  ·  探索寻证 → 惊险追逐 → 实物破局", size_pt=16.0, color=C_SUB, bold=True, align=PP_ALIGN.CENTER)
+    tag_anim(loop_txt, 8, "FADE")
 
     set_notes(
         slide,
-        """【P3｜双核定位与核心循环】主讲：李丞渊 ｜ 时长：25 秒（累计 1:30）｜ [翻页笔第 3 次]
-------------------------------------------------------------
+        """【P3｜核心玩法循环】主讲：李丞渊 ｜ 20 秒（累计 1:25）
 ▶ 大字提词：
-  • 菜农子弟 5 位澳门高中老友 · 7 个实景章节 ＋ 16 枚见闻图鉴
-  • 参考《港诡实录》经典「探索 · 追逐 · 解谜」核心循环（360° 手电探路 / 定身与铁桶诱敌 / 实物机关）
-  • 死磕两张王牌：真实澳门全粤语氛围 ＋ 高完成度实物交互 → 引入下面三段核心体验
-
-▶ 完整口播：
-  我们是「菜农子弟」，五个来自澳门同一所高中——菜农子弟学校的老同学。刚才片子里的大三巴、松山防空洞、33 路和黑沙海滩，全都做进了这 7 个实景章节和 16 枚澳门见闻图鉴里。
-  整体玩法参考《港诡实录》，跑的是经典的「探索、追逐、解谜」核心循环：平时靠 360 度实时遮挡手电探路搜证，遇怪就靠手电定身或拉地形机关脱险，再解开实物机关推进主线。
-  整部作品我们死磕两张王牌：真实澳门的全粤语氛围，和摸得着的实物交互。下面直接拆最核心的三段体验。
-  [按翻页 → 进入 P4]""",
+  • 参考《港诡实录》经典的「探索 → 追逐 → 解谜」三段循环
+  • 顺着三个实机 GIF 讲：手电探路寻证 → 地形周旋甩开追击 → 亲手操作实物机关推进主线
+  [按翻页 → 进 P4 展示完整 16 枚澳门图鉴]""",
     )
 
 
-def build_p4(prs: Presentation, embed_media: bool) -> None:
+def build_p4(prs: Presentation) -> None:
+    """P4: Complete 16 Macau Almanac Gallery (all 16 visible!) + Street NPC interaction."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
+    add_top_progress_and_title(slide, 4, active_stage=0, title="16 枚澳门打卡图鉴与街头互动")
+
+    # Left/Main 4x4 Gallery of ALL 16 authentic Macau Almanac items! (x=0.65, y=1.66, w=8.36, h=5.20)
+    gx0, gy0 = 0.65, 1.66
+    cell_w, cell_h = 1.98, 1.21
+    hgap, vgap = 0.14, 0.12
+
+    for idx, (label, rel_img) in enumerate(ALMANAC_16):
+        row, col = divmod(idx, 4)
+        x = gx0 + col * (cell_w + hgap)
+        y = gy0 + row * (cell_h + vgap)
+        g = 2 + row  # Row-by-row gentle wave entrance!
+
+        card = add_rect(slide, x, y, cell_w, cell_h, fill=C_WHITE, border=C_LINE, border_pt=0.75, rounded=True, radius=0.06, shadow=True)
+        fit_mode = "contain" if "assets/props/" in rel_img else "cover"
+        p_thumb = fit_image(ROOT / rel_img, cell_w - 0.14, 0.78, f"p4_alm_{idx:02d}", mode=fit_mode, dpi=140, bg_color=(20, 32, 28))
+        pic = slide.shapes.add_picture(str(p_thumb), Inches(x + 0.07), Inches(y + 0.06), Inches(cell_w - 0.14), Inches(0.78))
+        tb = add_textbox(slide, x + 0.05, y + 0.87, cell_w - 0.10, 0.28, label, size_pt=10.8, color=C_INK, bold=True, align=PP_ALIGN.CENTER)
+
+        tag_anim(card, g, "FADE")
+        tag_anim(pic, g, "FADE")
+        tag_anim(tb, g, "FADE")
+
+    # Right highlight panel: Street NPC interaction (x=9.30, y=1.66, w=3.38, h=5.20)
+    rx, ry, rw, rh = 9.30, 1.66, 3.38, 5.20
+    rcard = add_rect(slide, rx, ry, rw, rh, fill=C_TINT_BLUE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    rbar = add_rect(slide, rx, ry, rw, 0.08, fill=C_BLUE, border=None, rounded=False)
+
+    p_npc = fit_image(IMG_ROOT / "01_官方宣传图" / "02_大三巴旧街与粤语实景互动.png", rw - 0.28, 2.02, "p4_npc", mode="cover", anchor=(0.52, 0.45))
+    pic_npc = slide.shapes.add_picture(str(p_npc), Inches(rx + 0.14), Inches(ry + 0.22), Inches(rw - 0.28), Inches(2.02))
+
+    rt1 = add_textbox(slide, rx + 0.20, ry + 2.46, rw - 0.40, 0.92, "不止微恐\n更是澳门漫游", size_pt=23.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF, line_spacing=1.22)
+    rt2 = add_textbox(slide, rx + 0.20, ry + 3.52, rw - 0.40, 1.40, "•  完整收录 16 处澳门风貌\n•  葡挞档 / 凉茶铺 NPC 互动\n•  边玩边沉浸了解真实澳门", size_pt=14.8, color=C_INK, line_spacing=1.48)
+
+    for sh in (rcard, rbar, pic_npc, rt1, rt2):
+        tag_anim(sh, 6, "FLY_UP" if sh is rcard else "FADE")
+
+    set_notes(
         slide,
-        page_num=4,
-        kicker="04 · 核心体验 ① · 33 路跨海末班车",
-        title="33 路末班车：用耳朵判异象，拉红铃退后门",
-        speaker_badge="主讲 · 李丞渊",
+        """【P4｜16 枚澳门打卡图鉴】主讲：李丞渊 ｜ 20 秒（累计 1:45）
+▶ 大字提词：
+  • 我们不想只做一款吓完就忘的恐怖游戏，而是想做一扇「了解真实澳门的窗口」
+  • 完整设计了这 16 个澳门打卡图鉴（葡式街牌、安德鲁葡挞、廿四味凉茶、大三巴、松山防空洞、黑沙海滩等），并加入街头 NPC 对话互动，让玩家身临其境逛澳门
+  [按翻页 → 进 P5 33 路末班车]""",
     )
 
-    # Left large GIF/Screenshot card (x=0.65, y=1.44, w=6.58, h=4.42)
-    lx, ly, lw, lh = 0.65, 1.44, 6.58, 4.42
-    add_rect(slide, lx, ly, lw, lh, fill=C_CARD, border=C_BORDER, border_pt=1.2, border_alpha=78, rounded=True, radius=0.03, shadow=True)
-    mx, my, mw, mh = lx + 0.14, ly + 0.14, lw - 0.28, 3.55  # exact 16:9!
 
+def build_p5(prs: Presentation) -> None:
+    """P5: Bus 33 — Large GIF on left + 2 zoomed-in detail macro crops on right (NO full-bus duplicates, NO '紧握扶手' rule)."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_top_progress_and_title(slide, 5, active_stage=0, title="33 路跨海末班车")
+
+    # Left large GIF card (x=0.65, y=1.68, w=7.52, h=4.46)
+    lx, ly, lw, lh = 0.65, 1.68, 7.52, 4.46
+    lcard = add_rect(slide, lx, ly, lw, lh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.03, shadow=True)
     gif1 = MEDIA_DIR / "P4_GIF1_33路末班车_枉死坡拉红铃.gif"
-    if embed_media and gif1.exists():
-        add_framed_picture(slide, gif1, mx, my, mw, mh, border_pt=1.0, shadow=False)
-        cap_badge = "实机 4.5s 循环动图 · 站牌红字「枉死坡」→ 拉红铜铃退后门"
-    else:
-        ph1 = fit_image(IMG_ROOT / "03_七章核心场景与机关" / "09_第四章_33路异象3_报站屏枉死坡.png", mw, mh, "p4_main", mode="contain")
-        add_framed_picture(slide, ph1, mx, my, mw, mh, border_pt=1.0, shadow=False)
-        add_pill(
-            slide,
-            mx + mw - 3.12,
-            my + mh - 0.42,
-            2.98,
-            0.34,
-            "↻ 占位图 · 审片后一键嵌 GIF-1",
-            fill=C_CARD_DARK,
-            border=C_GOLD,
-            text_color=C_GOLD,
-            size_pt=11.5,
-            bold=True,
-            border_alpha=90,
-        )
-        cap_badge = "听觉判伪核心：站牌变红「枉死坡」＋ 广播切降调阴森纯粤语"
+    gw, gh = 7.20, 4.05  # exact 16:9!
+    pic_g1 = slide.shapes.add_picture(str(gif1), Inches(lx + 0.16), Inches(ly + 0.20), Inches(gw), Inches(gh))
+    tag_anim(lcard, 2, "FADE")
+    tag_anim(pic_g1, 2, "FADE")
 
-    # Crimson highlight pill on top-left of main card
-    add_pill(
-        slide,
-        mx + 0.14,
-        my + 0.14,
-        2.10,
-        0.34,
-        "异象警报 · 枉死坡",
-        fill=C_RED,
-        border=None,
-        text_color=C_TITLE,
-        size_pt=12.5,
-        bold=True,
-    )
-
-    add_textbox(slide, lx + 0.18, ly + 3.84, lw - 0.36, 0.44, cap_badge, size_pt=15.0, color=C_TITLE, bold=True, ea_font=FONT_SANS, valign=MSO_ANCHOR.MIDDLE)
-
-    # Right stacked editorial evidence cards (x=7.46, w=5.22) — Left exact 16:9 uncropped shot + Right concise callout
-    rx, rw = 7.46, 5.22
-    right_items = [
+    # Right 2 zoomed-in MACRO DETAIL cards (x=8.46, w=4.22)
+    rx, rw = 8.46, 4.22
+    details = [
         (
-            1.44,
-            "03_七章核心场景与机关/10_第四章_33路异象4_车窗苍白手印.png",
-            "p4_hand",
-            "视觉异象",
+            1.68,
+            IMG_ROOT / "03_七章核心场景与机关" / "10_第四章_33路异象4_车窗苍白手印.png",
+            "p5_macro_hand",
+            (0.38, 0.08, 0.62, 0.42),  # tight macro zoom on the pale hands!
             "车窗苍白手印",
-            "夜雾车窗突然拍出\n湿冷掌印，配合五\n类随机异象巡检",
+            "五类随机异象巡检",
+            C_RED,
+            3,
         ),
         (
-            3.74,
-            "03_七章核心场景与机关/11_第四章_33路红色铜铃拉铃退后门操作.png",
-            "p4_bell",
-            "真实仪式",
-            "先拉红色铜铃",
-            "还原老巴士下车仪\n式：拉铃登记异象\n后再退向后门脱险",
+            4.02,
+            IMG_ROOT / "03_七章核心场景与机关" / "09_第四章_33路异象3_报站屏枉死坡.png",
+            "p5_macro_bell",
+            (0.72, 0.38, 0.86, 0.60),  # tight macro zoom on the red bus bell!
+            "老巴士红铜铃",
+            "发现异象拉铃退后门",
+            C_BLUE,
+            4,
         ),
     ]
-    for ry, rel_img, tag, badge, ctitle, cdesc in right_items:
-        rh = 2.12
-        add_rect(slide, rx, ry, rw, rh, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=68, rounded=True, radius=0.04, shadow=True)
-        iw, ih = 3.20, 1.80  # exact 16:9 uncropped!
-        p_img = fit_image(IMG_ROOT / rel_img, iw, ih, tag, mode="contain")
-        add_framed_picture(slide, p_img, rx + 0.14, ry + 0.16, iw, ih, border_pt=0.9, shadow=False)
-        tx = rx + iw + 0.28
-        tw = rw - iw - 0.40
-        add_pill(slide, tx, ry + 0.18, 1.18, 0.30, badge, fill=C_CARD_HI, border=C_GOLD, text_color=C_GOLD, size_pt=11.5, bold=True)
-        add_textbox(slide, tx, ry + 0.56, tw, 0.36, ctitle, size_pt=16.5, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, tx, ry + 0.96, tw, 1.02, cdesc, size_pt=13.5, color=C_BODY, ea_font=FONT_SANS, line_spacing=1.34)
 
-    # Bottom rule gold bar (y=6.04 .. 6.90)
-    add_rect(slide, 0.65, 6.04, 12.03, 0.86, fill=C_CARD_HI, border=C_GOLD, border_pt=1.3, border_alpha=88, rounded=True, radius=0.08, shadow=True)
-    tb_rule = slide.shapes.add_textbox(Inches(0.85), Inches(6.14), Inches(11.63), Inches(0.66))
-    tf = tb_rule.text_frame
-    tf.word_wrap = True
+    for ry, src_p, tag, cbox, dtitle, dsub, col, grp in details:
+        rh = 2.12
+        dcard = add_rect(slide, rx, ry, rw, rh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+        iw, ih = 1.82, 1.82
+        p_mac = fit_image(src_p, iw, ih, tag, crop_box=cbox, dpi=220)
+        pic_m = slide.shapes.add_picture(str(p_mac), Inches(rx + 0.15), Inches(ry + 0.15), Inches(iw), Inches(ih))
+        tx = rx + iw + 0.30
+        tw = rw - iw - 0.42
+        dt = add_textbox(slide, tx, ry + 0.48, tw, 0.56, dtitle, size_pt=19.0, color=col, bold=True, ea_font=FONT_SERIF)
+        ds = add_textbox(slide, tx, ry + 1.10, tw, 0.50, dsub, size_pt=15.0, color=C_SUB, ea_font=FONT_SANS)
+        for sh in (dcard, pic_m, dt, ds):
+            tag_anim(sh, grp, "FLY_UP" if sh is dcard else "FADE")
+
+    # Bottom crisp 1-line gameplay rule (NO mention of memorizing handrail broadcast!)
+    rule_card = add_rect(slide, 0.65, 6.32, 12.03, 0.64, fill=C_TINT_BLUE, border=C_LINE, border_pt=0.8, rounded=True, radius=0.14)
+    tb_r = slide.shapes.add_textbox(Inches(0.85), Inches(6.36), Inches(11.63), Inches(0.56))
+    tf = tb_r.text_frame
     tf.vertical_anchor = MSO_ANCHOR.MIDDLE
     add_rich_paragraph(
         tf,
         [
-            ("① 先记正常四语广播", 16.5, C_TITLE, True, FONT_SANS, FONT_NUM),
-            ("    →    ", 18.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("② 有异象：", 16.5, C_BODY, True, FONT_SANS, FONT_NUM),
-            ("拉红铜铃退后门", 17.5, C_GOLD, True, FONT_SERIF, FONT_SERIF),
-            (" ｜ 无异象：走前门", 16.5, C_BODY, True, FONT_SANS, FONT_NUM),
-            ("    →    ", 18.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("③ 连对 5 次翻车进黑沙", 16.5, C_TITLE, True, FONT_SANS, FONT_NUM),
+            ("异象：", 18.0, C_INK, True, FONT_SANS, FONT_NUM),
+            ("拉红铃退后门", 18.5, C_RED, True, FONT_SERIF, FONT_SERIF),
+            ("     ｜     正常：", 18.0, C_INK, True, FONT_SANS, FONT_NUM),
+            ("直走前门", 18.5, C_BLUE, True, FONT_SERIF, FONT_SERIF),
+            ("     ｜     ", 18.0, C_MUTED, False, FONT_SANS, FONT_NUM),
+            ("连续 5 次正确突围", 18.0, C_INK, True, FONT_SANS, FONT_NUM),
         ],
         align=PP_ALIGN.CENTER,
         first=True,
     )
+    tag_anim(rule_card, 5, "FADE")
+    tag_anim(tb_r, 5, "FADE")
 
     set_notes(
         slide,
-        """【P4｜核心体验 ①：33 路末班车】主讲：李丞渊 ｜ 时长：50 秒（累计 2:20）｜ [翻页笔第 4 次]
-------------------------------------------------------------
-▶ 大字提词（甩开普通车厢推理的三层澳门设计）：
-  ① 耳朵判伪：首趟正常记真人粤/葡/普/英四语广播 → 异象变红「枉死坡」＋降调阴森粤语
-  ② 真实仪式感：发现不对先拉老巴士红色铜铃、再退后门；正常直走前门
-  ③ 嵌在主线里：拿第三章女友留下的 33 路时刻表上车，连对 5 次冲破迷雾翻车跌入黑沙海滩
-
-▶ 完整口播：
-  第一段体验，是大家试玩完最上头的 5 分钟循环——第四章 33 路跨海末班车。上手门槛很低，但我们做了三层只有澳门才成立的本土设计：
-  第一，耳朵本身就是线索。进车先跑一趟完全正常的车厢，让玩家记住真实的粤、葡、普、英四语扶手广播；一旦出现异象，不仅车窗会拍出湿手印、投币箱异变，电子站牌更会直接变红成「枉死坡」，广播也切成了降调阴森的纯粤语；
-  第二，还原老巴士真实的下车仪式感。发现不对不能直接往外跑——必须先拉响车厢里标志性的红色铜铃，再退向后门；确认没问题，才从前门直走；
-  第三，它不是独立小游戏，而是严丝合缝嵌在主线里。玩家是拿着第三章女友留下的 33 路时刻表上的车，连续判断对 5 次，整辆巴士冲破迷雾翻车跌入黑沙海滩，一口气把情绪推向下一章。
-  [按翻页 → 进入 P5]""",
+        """【P5｜33 路跨海末班车】主讲：李丞渊 ｜ 35 秒（累计 2:20）
+▶ 大字提词：
+  • 玩家最上头的 5 分钟循环：在 33 路跨海末班车里排查五类随机异象（红字报站屏「枉死坡」、降调粤语播报、夜窗拍出苍白手印等）
+  • 还原澳门老巴士的真实仪式感：发现不对先拉响红色停车铜铃、再退向后门；完全正常就走前门
+  • 连续判断对 5 次冲破迷雾翻车跌入黑沙海滩，自然衔接到下一章
+  [按翻页 → 进 P6 实物解谜]""",
     )
 
 
-def build_p5(prs: Presentation, embed_media: bool) -> None:
+def build_p6(prs: Presentation) -> None:
+    """P6: Intuitive Physical Puzzles — Real Balance Scale GIF + Pressure Valve GIF (ZERO standing-on-table screenshot, ZERO H-key clutter!)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=5,
-        kicker="05 · 核心体验 ② · 高完成度实物机关",
-        title="把逻辑推理做进真实的物理手感里",
-        speaker_badge="主讲 · 李丞渊",
-    )
+    add_top_progress_and_title(slide, 6, active_stage=0, title="场景内直观实物解谜")
 
     cards = [
         (
             0.65,
             MEDIA_DIR / "P5_GIF2_第三章_十六两杆秤弹锁屠夫.gif",
-            IMG_ROOT / "03_七章核心场景与机关" / "06_第三章_大关斜巷旧肉铺椭圆抠图血盆柜台.png",
-            "p5_scale",
-            "↻ 占位图 · 审片后一键嵌 GIF-2（杆秤倾斜+屠夫）",
-            "第三章 · 十六两旧杆秤",
-            "翻账单推导「饥＋寒＋贪＝8 两」 · 放错真会物理倾斜",
-            "弹锁瞬间刷出拎刀屠夫狂追，把解谜与追逐无缝拧成一股张力",
+            "十六两旧杆秤",
+            "看现场账单配重 · 放错物理倾斜",
+            2,
         ),
         (
             6.86,
             MEDIA_DIR / "P5_GIF3_第五章_防洪调压台归零退水.gif",
-            IMG_ROOT / "02_核心UI与系统展示" / "06_机械调压台归零泄压通关态.png",
-            "p5_valve",
-            "↻ 占位图 · 审片后一键嵌 GIF-3（三阀归零退水）",
-            "第五章 · 沿海防洪调压台",
-            "按真实水工顺序「停进水 → 开旁通 → 泄压」逐级操作",
-            "亲眼看着 kPa 指针三段跳回 0、侧沟积水退去，闸锁弹开",
+            "防洪机械调压台",
+            "按水工顺序拧阀 · 表针归零退水",
+            3,
         ),
     ]
 
     cw = 5.82
     ch = 4.46
-    for cx, gif_p, fb_p, tag, badge_txt, ctitle, sub1, sub2 in cards:
-        add_rect(slide, cx, 1.44, cw, ch, fill=C_CARD, border=C_BORDER, border_pt=1.1, border_alpha=72, rounded=True, radius=0.03, shadow=True)
-        mx, my, mw, mh = cx + 0.14, 1.58, cw - 0.28, 3.12
-        if embed_media and gif_p.exists():
-            add_framed_picture(slide, gif_p, mx, my, mw, mh, border_pt=0.9, shadow=False)
-        else:
-            ph = fit_image(fb_p, mw, mh, tag)
-            add_framed_picture(slide, ph, mx, my, mw, mh, border_pt=0.9, shadow=False)
-            add_pill(
-                slide,
-                mx + mw - 3.92,
-                my + mh - 0.42,
-                3.78,
-                0.32,
-                badge_txt,
-                fill=C_CARD_DARK,
-                border=C_GOLD,
-                text_color=C_GOLD,
-                size_pt=11.0,
-                bold=True,
-                border_alpha=90,
-            )
+    for cx, gif_p, ctitle, csub, grp in cards:
+        card = add_rect(slide, cx, 1.68, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.03, shadow=True)
+        gw, gh = 5.50, 3.09  # exact 16:9!
+        pic = slide.shapes.add_picture(str(gif_p), Inches(cx + 0.16), Inches(1.84), Inches(gw), Inches(gh))
+        tb_t = add_textbox(slide, cx + 0.22, 5.06, cw - 0.44, 0.46, ctitle, size_pt=22.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+        tb_s = add_textbox(slide, cx + 0.22, 5.56, cw - 0.44, 0.42, csub, size_pt=16.5, color=C_SUB, ea_font=FONT_SANS)
+        for sh in (card, pic, tb_t, tb_s):
+            tag_anim(sh, grp, "FLY_UP" if sh is card else "FADE")
 
-        add_textbox(slide, cx + 0.18, 4.80, cw - 0.36, 0.38, ctitle, size_pt=19.0, color=C_GOLD, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, cx + 0.18, 5.18, cw - 0.36, 0.30, sub1, size_pt=15.0, color=C_TITLE, bold=True, ea_font=FONT_SANS)
-        add_textbox(slide, cx + 0.18, 5.49, cw - 0.36, 0.32, sub2, size_pt=13.5, color=C_BODY, ea_font=FONT_SANS)
-
-    # Bottom fairness strip (y=6.08 .. 6.90)
-    add_rect(slide, 0.65, 6.08, 12.03, 0.82, fill=C_CARD_HI, border=C_BORDER, border_pt=1.0, border_alpha=75, rounded=True, radius=0.08, shadow=True)
-    tb_fair = slide.shapes.add_textbox(Inches(0.85), Inches(6.18), Inches(11.63), Inches(0.60))
-    tf = tb_fair.text_frame
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    add_rich_paragraph(
-        tf,
-        [
-            ("公平手感护航   ｜   ", 16.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("现场物证全可推导", 16.0, C_TITLE, True, FONT_SANS, FONT_NUM),
-            ("   ·   ", 16.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("无强闪也能靠地形走位破局", 16.0, C_TITLE, True, FONT_SANS, FONT_NUM),
-            ("   ·   ", 16.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("手电微光保底 · H 键三段渐进提示", 16.0, C_TITLE, True, FONT_SANS, FONT_NUM),
-        ],
-        align=PP_ALIGN.CENTER,
-        first=True,
-    )
+    # Clean minimal summary (NO '公平手感护航', NO 'H键三段提示'!)
+    foot = add_rect(slide, 0.65, 6.32, 12.03, 0.64, fill=C_TINT_BLUE, border=C_LINE, border_pt=0.8, rounded=True, radius=0.14)
+    tb_f = add_textbox(slide, 0.85, 6.44, 11.63, 0.42, "解谜直观好上手   ·   所有线索都在场景中自然呈现   ·   亲手操作不卡关", size_pt=17.5, color=C_INK, bold=True, align=PP_ALIGN.CENTER)
+    tag_anim(foot, 4, "FADE")
+    tag_anim(tb_f, 4, "FADE")
 
     set_notes(
         slide,
-        """【P5｜核心体验 ②：物理手感机关】主讲：李丞渊 ｜ 时长：45 秒（累计 3:05）｜ [翻页笔第 5 次]
-------------------------------------------------------------
+        """【P6｜直观上手的实物解谜】主讲：李丞渊 ｜ 30 秒（累计 2:50）
 ▶ 大字提词：
-  • 左：第三章十六两杆秤（账单推「饥+寒+贪＝8 两」，放错真实倾斜，弹锁立刻刷屠夫狂追）
-  • 右：第五章防洪调压台（真实水工顺序「停进水→开旁通→泄压」，kPa 表针跳回 0 退水）
-  • 底：公平容错（不用强闪凭地形也能甩怪、手电留保底微光、随时按 H 三段渐进提示）
-
-▶ 完整口播：
-  第二段体验，是我们拒绝枯燥的输密码，把解谜做成了摸得着的物理手感。
-  看左边第三章的老肉铺：四枚固定砝码，玩家翻完现场账单，推导出「饥加寒加贪等于八两」。放错重量，秤杆真的会物理偏斜；一旦回正弹锁，拎刀屠夫立刻破影而出狂追；
-  再看右边第五章的沿海防洪调压台：必须按真实水工顺序，依次拧动「停进水、开旁通、泄压」三枚铸铁手轮，亲眼看着 kPa 表针跳回零、侧沟退水，闸门才解锁。
-  同时我们特别在意普通玩家的流畅度：所有追逐不靠手机强闪，凭地形走位也能过关；手电耗尽会留一圈保底微光，卡关了随时按 H 键就能看三段渐进提示。
-  [按翻页 → 进入 P6]""",
-    )
-
-
-def build_p6(prs: Presentation) -> None:
-    """P6: User-locked 4-beat emotional Polaroid arc (大三巴约定 -> 阿豪遇袭 -> 嘉敏敲管 -> 破晓搀扶)."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=6,
-        kicker="06 · 叙事核心 · 亲情与因果闭环",
-        title="一枚细银尾戒，串起全篇的道具因果与亲情分量",
-        speaker_badge="主讲 · 李丞渊",
-    )
-
-    beats = [
-        (
-            "01 · 序章大三巴",
-            "01_官方宣传图/02_大三巴旧街与粤语实景互动.png",
-            "p6_b1",
-            (0.75, 0.52),
-            "晴日买葡挞伏笔",
-            "露出小指细银尾戒\n约定「两短一长」暗号",
-            False,
-        ),
-        (
-            "02 · 2.5F 楼梯口",
-            "03_七章核心场景与机关/02_序章_阿豪二楼半后廊遇袭转折.png",
-            "p6_b2",
-            (0.93, 0.54),
-            "亲控弟弟阿豪遇袭",
-            "上楼合闸触发剧变\n挡住铁门护姐夫倒下",
-            False,
-        ),
-        (
-            "03 · 终章隔离舱",
-            "03_七章核心场景与机关/14_终章_嘉敏双视角切换敲管求救.png",
-            "p6_b3",
-            (0.50, 0.54),
-            "切换嘉敏双视角",
-            "被困隔舱握紧钢管\n亲手敲出「两短一长」",
-            False,
-        ),
-        (
-            "04 · 破晓归途",
-            "03_七章核心场景与机关/17_终章_破晓拱门丝滑搀扶撤离.png",
-            "p6_b4",
-            (0.70, 0.54),
-            "破门搀扶情感兑现",
-            "电击破门并肩走出\n抬头问出「阿豪呢？」",
-            True,
-        ),
-    ]
-
-    cw = 2.77
-    ch = 4.30
-    gap = 0.315
-    cx = 0.65
-    cy = 1.50
-
-    for idx, (step_tag, rel_img, tag, anc, btitle, bdesc, is_climax) in enumerate(beats):
-        border_col = C_GOLD if is_climax else C_BORDER
-        b_pt = 1.5 if is_climax else 1.0
-        add_rect(slide, cx, cy, cw, ch, fill=C_CARD, border=border_col, border_pt=b_pt, border_alpha=85 if is_climax else 68, rounded=True, radius=0.03, shadow=True)
-
-        # Vintage Polaroid cream photo mat
-        mat_x, mat_y, mat_w, mat_h = cx + 0.13, cy + 0.14, cw - 0.26, 2.38
-        add_rect(slide, mat_x, mat_y, mat_w, mat_h, fill=C_CREAM, border=None, shadow=True)
-        p_img = fit_image(IMG_ROOT / rel_img, mat_w - 0.16, 1.90, tag, anchor=anc)
-        slide.shapes.add_picture(str(p_img), Inches(mat_x + 0.08), Inches(mat_y + 0.08), Inches(mat_w - 0.16), Inches(1.90))
-        add_textbox(
-            slide,
-            mat_x + 0.08,
-            mat_y + 2.02,
-            mat_w - 0.16,
-            0.30,
-            step_tag,
-            size_pt=12.0,
-            color=C_INK_DARK,
-            bold=True,
-            ea_font=FONT_SANS,
-            latin_font=FONT_NUM,
-            align=PP_ALIGN.CENTER,
-        )
-
-        # Card caption below Polaroid
-        add_textbox(
-            slide,
-            cx + 0.14,
-            cy + 2.68,
-            cw - 0.28,
-            0.38,
-            btitle,
-            size_pt=17.5,
-            color=C_GOLD if is_climax else C_TITLE,
-            bold=True,
-            ea_font=FONT_SERIF,
-            align=PP_ALIGN.CENTER,
-        )
-        add_textbox(
-            slide,
-            cx + 0.14,
-            cy + 3.12,
-            cw - 0.28,
-            1.02,
-            bdesc,
-            size_pt=15.0,
-            color=C_TITLE if is_climax else C_BODY,
-            bold=is_climax,
-            ea_font=FONT_SANS,
-            align=PP_ALIGN.CENTER,
-            line_spacing=1.42,
-        )
-
-        if idx < 3:
-            add_textbox(slide, cx + cw + 0.01, cy + 1.12, gap - 0.02, 0.50, "→", size_pt=22.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-        cx += cw + gap
-
-    # Bottom causality & 3-ending lock bar (y=6.00 .. 6.90)
-    add_rect(slide, 0.65, 6.00, 12.03, 0.88, fill=C_CARD_HI, border=C_BORDER, border_pt=1.0, border_alpha=75, rounded=True, radius=0.07, shadow=True)
-    tb_c = slide.shapes.add_textbox(Inches(0.86), Inches(6.08), Inches(8.62), Inches(0.72))
-    tf = tb_c.text_frame
-    tf.word_wrap = True
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    add_rich_paragraph(
-        tf,
-        [
-            ("道具严守因果：", 15.5, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("嘉敏手机落 304 后彻底失联，凭粉笔 / 录音机 / 时刻表留痕；\n", 15.0, C_TITLE, False, FONT_SANS, FONT_NUM),
-            ("终极反转铁证：", 15.5, C_GOLD, True, FONT_SANS, FONT_NUM),
-            ("肉铺血盆带细银尾戒断指 → 识破终章假门「十指完好」幻影", 15.0, C_BODY, False, FONT_SANS, FONT_NUM),
-        ],
-        line_spacing=1.30,
-        first=True,
-    )
-
-    add_pill(
-        slide,
-        9.60,
-        6.16,
-        2.88,
-        0.56,
-        "3 结局：迷失 / 残缺 / 破晓真章",
-        fill=C_CARD_DARK,
-        border=C_GOLD,
-        text_color=C_GOLD,
-        size_pt=13.5,
-        bold=True,
-        border_alpha=88,
-    )
-
-    set_notes(
-        slide,
-        """【P6｜叙事核心：亲情因果闭环】主讲：李丞渊 ｜ 时长：35 秒（累计 3:40）｜ [翻页笔第 6 次]
-------------------------------------------------------------
-▶ 大字提词：
-  • 伏笔：序章吃葡挞埋「细银尾戒 ＋ 两短一长」
-  • 控阿豪合闸遇害；嘉敏手机落 304 后彻底失联（全靠粉笔/录音机/时刻表留痕）
-  • 终章：切嘉敏敲响「两短一长」＋ 肉铺带银尾戒断指识破假门 → 破门后问出「阿豪呢？」
-
-▶ 完整口播：
-  撑住整场恐怖体验的，是一条讲逻辑、有温度的亲情线。
-  序章白天在大三巴买葡挞时，我们悄悄埋下两颗伏笔：女友嘉敏左手小指的一枚细银尾戒，和三人随口约定的「两短一长」敲门暗号。入夜失控后，玩家要亲自操控弟弟阿豪上楼合闸，亲眼看着他为挡门护住主角倒在楼梯口；
-  而我们给道具立了死规矩——嘉敏手机落在 304 房后就彻底失联，后面六章她再也没发过消息，全靠粉笔、子弹房的录音机和撕下的时刻表沿途留痕。
-  到了终章，一边是切到嘉敏视角亲手敲响「两短一长」，另一边是凭肉铺血盆里带银尾戒的断指识破假门幻影。电击破门把她扶出来后，她抬头第一句问出——「阿豪呢？」（停 0.5s）前面所有的惊吓，在这一刻全落回亲人的分量上。
-  [按翻页 → 进入 P7]""",
+  • 我们的推理谜题刻意做得直观好上手，不靠枯燥猜密码，所有线索在场景里转一圈就能找到
+  • 左边第三章十六两旧杆秤：翻现场账单就能推配重，放错重量秤杆真的会物理倾斜
+  • 右边第五章防洪调压台：按「进水→旁通→泄压」顺序拧手轮，亲眼看着 kPa 表针归零退水
+  [按翻页 → 进 P7 故事主线]""",
     )
 
 
 def build_p7(prs: Presentation) -> None:
+    """P7: Crystal-clear Story Arc — 3-Character Portrait Relationship Graph + 3 Clean Beats."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=7,
-        kicker="07 · 视听艺术 · 实地采风与地道粤语",
-        title="实地采风还原像素质感，配 29 条地道港澳粤语",
-        speaker_badge="主讲 · 李丞渊",
-    )
+    add_top_progress_and_title(slide, 7, active_stage=1, title="故事主线")
 
-    # LEFT COLUMN (x=0.65, w=6.42): Top = Real Bunker Field Photo vs 1:1 Pixel Gate; Bottom = High-res UI Contrast
-    # Top comparison card (y=1.44, h=2.66)
-    add_rect(slide, 0.65, 1.44, 6.42, 2.66, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=70, rounded=True, radius=0.04, shadow=True)
-    add_textbox(slide, 0.82, 1.52, 6.10, 0.32, "实拍采风 1:1 还原  ·  绝非凭空抽卡", size_pt=14.5, color=C_GOLD, bold=True, ea_font=FONT_SANS)
+    # Left panel: Visual 3-Character Relationship Graph (x=0.65, y=1.68, w=5.75, h=5.12)
+    lx, ly, lw, lh = 0.65, 1.68, 5.75, 5.12
+    lcard = add_rect(slide, lx, ly, lw, lh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    tag_anim(lcard, 2, "FADE")
 
-    p_real = fit_image(ROOT / "docs" / "user_references" / "2026-11-09_bunker" / "user_field_photo_group_at_entrance.jpg", 2.86, 1.78, "p7_bunker_real", anchor=(0.5, 0.55))
-    p_pix = fit_image(ROOT / "assets" / "tilesets" / "bunker_entrance_2d_019.png", 2.86, 1.78, "p7_bunker_pix")
-    add_framed_picture(slide, p_real, 0.80, 1.88, 2.86, 1.78, border_pt=0.9, shadow=False)
-    add_textbox(slide, 3.66, 2.52, 0.40, 0.44, "→", size_pt=20.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_framed_picture(slide, p_pix, 4.06, 1.88, 2.86, 1.78, border_pt=0.9, shadow=False)
+    p_dawen = ensure_circular_portrait(ROOT / "docs" / "overhaul_v6" / "art_preview" / "dawen_portrait_v6.png", "dawen", (29, 75, 115))
+    p_jiamin = ensure_circular_portrait(ROOT / "assets" / "ui" / "jiamin_expressions_v10.png", "jiamin", (29, 75, 115), crop_box=(0.0, 0.0, 0.333, 0.50))
+    p_ahhao = ensure_circular_portrait(ROOT / "docs" / "overhaul_v6" / "art_preview" / "ahhao_portrait_v6.png", "ahhao", (184, 66, 51))
 
-    add_textbox(slide, 0.80, 3.72, 2.86, 0.30, "团队实拍 · 夜探松山防空洞铁门", size_pt=13.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
-    add_textbox(slide, 4.06, 3.72, 2.86, 0.30, "游戏内 · 640×360 像素实景还原", size_pt=13.0, color=C_TITLE, bold=True, align=PP_ALIGN.CENTER)
+    # Connecting relationship lines (behind portraits)
+    # Horizontal line Dawen <-> Jiamin
+    l_love = add_rect(slide, lx + 1.80, ly + 1.18, 2.15, 0.035, fill=C_BLUE_SOFT, border=None, rounded=False)
+    # Clean L-connector from below Jiamin's name -> right side of Ah Hao's circle
+    l_sib = add_rect(slide, lx + 4.46, ly + 2.58, 0.035, 1.22, fill=C_RED, border=None, rounded=False)
+    l_sib2 = add_rect(slide, lx + 3.56, ly + 3.765, 0.935, 0.035, fill=C_RED, border=None, rounded=False)
+    tag_anim(l_love, 3, "WIPE_R")
+    tag_anim(l_sib, 4, "WIPE_D")
+    tag_anim(l_sib2, 4, "WIPE_R")
 
-    # Bottom UI contrast card (y=4.26, h=2.64)
-    add_rect(slide, 0.65, 4.26, 6.42, 2.64, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=70, rounded=True, radius=0.04, shadow=True)
-    add_textbox(slide, 0.82, 4.34, 6.10, 0.32, "记忆反差  ·  成年 7 头身像素 × 高精拟真终端", size_pt=14.5, color=C_GOLD, bold=True, ea_font=FONT_SANS)
+    # Portraits
+    av_d = 1.66
+    pic_d = slide.shapes.add_picture(str(p_dawen), Inches(lx + 0.44), Inches(ly + 0.38), Inches(av_d), Inches(av_d))
+    pic_j = slide.shapes.add_picture(str(p_jiamin), Inches(lx + 3.65), Inches(ly + 0.38), Inches(av_d), Inches(av_d))
+    pic_a = slide.shapes.add_picture(str(p_ahhao), Inches(lx + 2.04), Inches(ly + 2.92), Inches(av_d), Inches(av_d))
 
-    p_ctm = fit_image(IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png", 2.94, 1.76, "p7_ctm", mode="contain")
-    p_hud = fit_image(IMG_ROOT / "02_核心UI与系统展示" / "01_极简烟熏玻璃HUD与PCB折线键位图.png", 2.94, 1.76, "p7_hud", mode="contain")
-    add_framed_picture(slide, p_ctm, 0.80, 4.70, 2.94, 1.76, border_pt=0.9, shadow=False)
-    add_framed_picture(slide, p_hud, 3.98, 4.70, 2.94, 1.76, border_pt=0.9, shadow=False)
+    # Character names
+    n_d = add_textbox(slide, lx + 0.28, ly + 2.10, 1.98, 0.40, "陈大文（主角）", size_pt=16.5, color=C_INK, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+    n_j = add_textbox(slide, lx + 3.49, ly + 2.10, 1.98, 0.40, "黄嘉敏（女友）", size_pt=16.5, color=C_INK, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+    n_a = add_textbox(slide, lx + 1.72, ly + 4.64, 2.30, 0.40, "阿豪（嘉敏亲弟）", size_pt=16.5, color=C_RED, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
 
-    add_textbox(slide, 0.80, 6.52, 2.94, 0.30, "澳门 CTM 投币 999 拨号盘", size_pt=13.0, color=C_TITLE, bold=True, align=PP_ALIGN.CENTER)
-    add_textbox(slide, 3.98, 6.52, 2.94, 0.30, "极简烟熏玻璃 HUD · 零压字键位图", size_pt=13.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
+    # Relationship tags
+    rel1 = add_rect(slide, lx + 2.44, ly + 0.98, 0.88, 0.38, fill=C_TINT_BLUE, border=C_BLUE, border_pt=1.0, rounded=True, radius=0.3)
+    rel1_t = add_textbox(slide, lx + 2.44, ly + 1.00, 0.88, 0.34, "恋人", size_pt=14.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    rel2 = add_rect(slide, lx + 3.96, ly + 2.98, 1.04, 0.38, fill=C_TINT_WARM, border=C_RED, border_pt=1.0, rounded=True, radius=0.3)
+    rel2_t = add_textbox(slide, lx + 3.96, ly + 3.00, 1.04, 0.34, "亲姐弟", size_pt=14.0, color=C_RED, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    # RIGHT COLUMN (x=7.34, w=5.34): 3-Layer Lingnan Soundscape Matrix
-    rx, rw = 7.34, 5.34
-    sound_cards = [
-        (
-            "01",
-            "真人四语巴士原声",
-            "完整保留澳门新福利巴士粤 / 葡 / 普 / 英四语扶手广播，一秒拉进澳门街头日常。",
-            False,
-        ),
-        (
-            "02",
-            "29 条港澳粤语死磕攻关",
-            "踩过普通话串音与电音坑，经粤语母语队友逐句听审打回，男声切原生粤语克隆模型＋人声自动闪避。",
-            True,
-        ),
-        (
-            "03",
-            "百年 78 转真粤剧《蝴蝶梦》",
-            "大关斜巷肉铺收音机流淌老唱片唱腔，以岭南暖旧曲调放大微恐氛围反差。",
-            False,
-        ),
+    for sh in (pic_d, n_d, pic_j, n_j, rel1, rel1_t):
+        tag_anim(sh, 3, "FADE")
+    for sh in (pic_a, n_a, rel2, rel2_t):
+        tag_anim(sh, 4, "FADE")
+
+    # Right column: 3 Big, Effortless Story Beats (x=6.72, w=5.96)
+    beats = [
+        ("01", "晴日周末游", "三人相约来澳门逛大三巴、吃葡挞，在温暖日常里埋下亲情羁绊", C_BLUE),
+        ("02", "入夜骤变", "旧楼停电突发异变，弟弟阿豪为挡门护住主角遇害，女友嘉敏失踪", C_RED),
+        ("03", "寻踪破门重逢", "大文沿旧城暗巷与嘉敏留痕追寻真相，最终双视角呼应破门重逢", C_BLUE),
     ]
-
-    sy = 1.44
-    sh = 1.68
-    sgap = 0.21
-    for num, stitle, sdesc, is_hi in sound_cards:
-        add_rect(
-            slide,
-            rx,
-            sy,
-            rw,
-            sh,
-            fill=C_CARD_HI if is_hi else C_CARD,
-            border=C_GOLD if is_hi else C_BORDER,
-            border_pt=1.3 if is_hi else 1.0,
-            border_alpha=88 if is_hi else 68,
-            rounded=True,
-            radius=0.05,
-            shadow=True,
-        )
-        add_textbox(slide, rx + 0.18, sy + 0.18, 0.72, 0.62, num, size_pt=30.0, color=C_GOLD, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
-        add_textbox(slide, rx + 0.96, sy + 0.20, rw - 1.14, 0.40, stitle, size_pt=18.5, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, rx + 0.96, sy + 0.66, rw - 1.14, 0.90, sdesc, size_pt=15.0, color=C_BODY, ea_font=FONT_SANS, line_spacing=1.35)
-        sy += sh + sgap
+    by = 1.68
+    bh = 1.54
+    bgap = 0.25
+    for idx, (num, btitle, bdesc, col) in enumerate(beats):
+        g = 5 + idx
+        bcard = add_rect(slide, 6.72, by, 5.96, bh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+        bbar = add_rect(slide, 6.72, by, 0.09, bh, fill=col, border=None, rounded=False)
+        bn = add_textbox(slide, 7.00, by + 0.24, 0.68, 0.56, num, size_pt=28.0, color=col, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
+        bt = add_textbox(slide, 7.72, by + 0.24, 4.76, 0.44, btitle, size_pt=22.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        bd = add_textbox(slide, 7.72, by + 0.74, 4.76, 0.66, bdesc, size_pt=15.5, color=C_SUB, line_spacing=1.36)
+        for sh in (bcard, bbar, bn, bt, bd):
+            tag_anim(sh, g, "FLY_UP" if sh is bcard else "FADE")
+        by += bh + bgap
 
     set_notes(
         slide,
-        """【P7｜视听艺术：采风像素 × 29 条粤语】主讲：李丞渊 ｜ 时长：35 秒（累计 4:15）｜ [翻页笔第 7 次]
-------------------------------------------------------------
-▶ 大字提词：
-  • 左上：真去夜探松山防空洞实拍，1:1 还原像素铁门；成年 7 头身撑住阿豪牺牲重量
-  • 左下：大场景 640×360 复古像素 × CTM 电话盘/调压台高精拟真反差
-  • 右侧：真人四语广播 ＋ 78 转《蝴蝶梦》 ＋ 粤语队友逐句听审，男声切原生粤语克隆模型磨出 29 条港澳粤语
-
-▶ 完整口播：
-  视听上，我们刻意做了一层记忆反差。大场景坚持 640×360 经典日恐像素，但绝不是凭空想象——左上角就是我们团队真去夜探松山防空洞的实拍照片，对照着还原进右侧的像素铁门；角色也专门定了成年 7 头身，因为 Q 版小人撑不起阿豪牺牲的重量；而一点开 CTM 投币电话盘和调压台，立刻切换高精拟真界面。
-  声音更是这部作品的灵魂。除了真人四语巴士广播和百年 78 转真粤剧《蝴蝶梦》，我们花最大力气磨了这 29 条粤语配音。早期用通用模型频频出现普通话串音和电音，经粤语母语队友逐句打回，最后把男声全线切到原生粤语克隆模型、加上人声自动闪避，才做出各位刚才听到的地道港澳腔。
-  [按翻页 → 进入 P8]""",
+        """【P7｜故事主线】主讲：李丞渊 ｜ 25 秒（累计 3:15）
+▶ 大字提词（对着左图右字 3 步讲透，零碎道具全不用背）：
+  • 主线围绕三个人展开：主角陈大文、女友黄嘉敏，以及嘉敏的亲弟弟阿豪
+  • 原本只是一场开心的澳门周末游，入夜却突发变故——弟弟阿豪为护住大文挡门牺牲、嘉敏下落不明
+  • 整个游戏就是大文沿着澳门旧城暗巷一路追寻留痕、揭开旧案并破门救回亲人的故事，用亲情分量撑起恐怖体验
+  [按翻页 → 进 P8 三大结局]""",
     )
 
 
 def build_p8(prs: Presentation) -> None:
+    """P8: Standalone 3 Endings Triptych using pure borderless ending illustrations."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=8,
-        kicker="08 · AI 管线与工程实干",
-        title="用工程架构管住 AI 产能：省 2/3 作图量，手机扫码直玩",
-        title_size=26.5,
-        speaker_badge="主讲 · 李丞渊",
-    )
+    add_top_progress_and_title(slide, 8, active_stage=1, title="三大结局分支")
 
-    # LEFT COLUMN (x=0.65, w=5.26, y=1.44 .. 6.90): Raw Base Plate -> Zero-Shader Dynamic Shadow
-    lx, lw = 0.65, 5.26
-    add_rect(slide, lx, 1.44, lw, 5.46, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=70, rounded=True, radius=0.04, shadow=True)
-    add_textbox(slide, lx + 0.18, 1.54, lw - 0.36, 0.34, "人定 32px 坐标规格 · AI 只出 1 张素颜无光底片", size_pt=15.0, color=C_GOLD, bold=True)
-
-    p_raw = fit_image(ROOT / "assets" / "tilesets" / "room304_011.png", lw - 0.34, 1.94, "p8_raw304", mode="contain")
-    add_framed_picture(slide, p_raw, lx + 0.17, 1.92, lw - 0.34, 1.94, border_pt=0.9, shadow=False)
-
-    # Center arrow badge
-    add_pill(
-        slide,
-        lx + 0.38,
-        3.98,
-        lw - 0.76,
-        0.42,
-        "▼  Godot 内置灯光零 Shader 实时算三态与阴影  ▼",
-        fill=C_CARD_HI,
-        border=C_GOLD,
-        text_color=C_GOLD,
-        size_pt=13.5,
-        bold=True,
-        border_alpha=85,
-    )
-
-    p_lit = fit_image(IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", lw - 0.34, 1.94, "p8_lit304", mode="contain")
-    add_framed_picture(slide, p_lit, lx + 0.17, 4.52, lw - 0.34, 1.94, border_pt=0.9, shadow=False)
-    add_textbox(slide, lx + 0.18, 6.54, lw - 0.36, 0.28, "省约 2/3 作图量 · 挪床开门实时同步碰撞与物理遮挡", size_pt=13.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
-
-    # RIGHT COLUMN (x=6.16, w=6.52): Multi-device WebGL2 Showcase + 3 Hard Metrics
-    rx, rw = 6.16, 6.52
-    add_rect(slide, rx, 1.44, rw, 4.30, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=70, rounded=True, radius=0.04, shadow=True)
-    add_textbox(slide, rx + 0.18, 1.54, rw - 0.36, 0.34, "免配置单线程 WebGL2 · 四端真机实测零报错秒开", size_pt=15.0, color=C_GOLD, bold=True)
-
-    # Editorial multi-device mosaic (contain mode -> 100% uncropped virtual touch controls!)
-    p_mob = fit_image(IMG_ROOT / "04_跨端WebGL2与演进对比" / "03_WebGL2_手机竖屏触控自适应.png", 1.62, 3.44, "p8_mob", mode="contain")
-    add_framed_picture(slide, p_mob, rx + 0.18, 1.94, 1.62, 3.44, border_color=C_GOLD, border_pt=1.0, shadow=False)
-    add_textbox(slide, rx + 0.14, 5.42, 1.72, 0.26, "手机竖屏触控", size_pt=12.0, color=C_TITLE, bold=True, align=PP_ALIGN.CENTER)
-
-    # Top-right wide desktop (x=8.16, y=1.94, w=4.34, h=1.80)
-    p_desk = fit_image(IMG_ROOT / "04_跨端WebGL2与演进对比" / "01_WebGL2_桌面浏览器首屏实测.png", 4.34, 1.80, "p8_desk", mode="contain")
-    add_framed_picture(slide, p_desk, rx + 2.00, 1.94, 4.34, 1.80, border_pt=0.9, shadow=False)
-    add_textbox(slide, rx + 2.00, 3.76, 4.34, 0.24, "桌面浏览器（684 KB 思源宋体中文零空白）", size_pt=12.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
-
-    # Bottom-right twin: iPad 4:3 + Foldable
-    p_ipad = fit_image(IMG_ROOT / "04_跨端WebGL2与演进对比" / "05_WebGL2_iPad平板4比3自适应.png", 2.09, 1.34, "p8_ipad", mode="contain")
-    p_fold = fit_image(IMG_ROOT / "04_跨端WebGL2与演进对比" / "06_WebGL2_折叠屏方屏自适应.png", 2.09, 1.34, "p8_fold", mode="contain")
-    add_framed_picture(slide, p_ipad, rx + 2.00, 4.06, 2.09, 1.34, border_pt=0.9, shadow=False)
-    add_framed_picture(slide, p_fold, rx + 4.25, 4.06, 2.09, 1.34, border_pt=0.9, shadow=False)
-    add_textbox(slide, rx + 2.00, 5.42, 2.09, 0.26, "iPad 4:3 自适应", size_pt=12.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
-    add_textbox(slide, rx + 4.25, 5.42, 2.09, 0.26, "折叠屏方屏自适应", size_pt=12.0, color=C_BODY, bold=True, align=PP_ALIGN.CENTER)
-
-    # Bottom 3 engineering metric cards (y=5.90 .. 6.90)
-    metrics = [
-        ("684 KB", "思源宋体中文子集"),
-        ("单线程 Web", "免配置网页扫码秒玩"),
-        ("76 份脚本", "无头回归守不卡死底线"),
+    endings = [
+        ("结局一", "迷失闭环", "误信假门幻影，困于无尽轮回", ROOT / "assets" / "ui" / "ending_missing_v10.png", C_RED),
+        ("结局二", "残缺生还", "成功救出亲人，但旧案仍被封存", ROOT / "assets" / "ui" / "ending_escape_v10.png", C_BLUE_SOFT),
+        ("结局三", "破晓真章", "集齐核心档案，公开真相迎破晓", ROOT / "assets" / "ui" / "ending_truth_v10.png", C_BLUE),
     ]
-    mw = 2.06
-    mgap = 0.17
-    mx = rx
-    for big, small in metrics:
-        add_rect(slide, mx, 5.90, mw, 1.00, fill=C_CARD_HI, border=C_GOLD, border_pt=1.0, border_alpha=78, rounded=True, radius=0.08, shadow=True)
-        add_textbox(slide, mx + 0.08, 5.98, mw - 0.16, 0.44, big, size_pt=22.0, color=C_GOLD, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
-        add_textbox(slide, mx + 0.08, 6.46, mw - 0.16, 0.36, small, size_pt=13.0, color=C_TITLE, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
-        mx += mw + mgap
+
+    cw = 3.82
+    ch = 4.92
+    gap = 0.285
+    cx = 0.65
+    cy = 1.78
+
+    for idx, (tag, etitle, edesc, img_p, accent) in enumerate(endings):
+        g = 2 + idx
+        card = add_rect(slide, cx, cy, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+        bar = add_rect(slide, cx, cy, cw, 0.08, fill=accent, border=None, rounded=False)
+
+        iw, ih = cw - 0.28, 2.38
+        p_end = fit_image(img_p, iw, ih, f"p8_end_{idx}", mode="cover")
+        pic = slide.shapes.add_picture(str(p_end), Inches(cx + 0.14), Inches(cy + 0.22), Inches(iw), Inches(ih))
+
+        t_tag = add_textbox(slide, cx + 0.20, cy + 2.82, cw - 0.40, 0.34, tag, size_pt=14.5, color=accent, bold=True, ea_font=FONT_SANS)
+        t_tit = add_textbox(slide, cx + 0.20, cy + 3.20, cw - 0.40, 0.52, etitle, size_pt=25.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        t_des = add_textbox(slide, cx + 0.20, cy + 3.84, cw - 0.40, 0.80, edesc, size_pt=16.0, color=C_SUB, line_spacing=1.38)
+
+        for sh in (card, bar, pic, t_tag, t_tit, t_des):
+            tag_anim(sh, g, "FLY_UP" if sh is card else "FADE")
+        cx += cw + gap
 
     set_notes(
         slide,
-        """【P8｜AI 管线与工程实干】主讲：李丞渊 ｜ 时长：45 秒（累计 5:00）｜ [翻页笔第 8 次]
-------------------------------------------------------------
+        """【P8｜三大结局分支】主讲：李丞渊 ｜ 20 秒（累计 3:35）
 ▶ 大字提词：
-  • 原则：人定架构、坐标规格与审美，AI 做高效执行
-  • 左：1 张 32px 素颜无光底片 ＋ Godot 零 Shader 算三态滤镜与手电阴影（省 2/3 出图量、碰撞同步）
-  • 右：开源思源宋体压成 684 KB 子集，单线程免配置网页版四端零报错秒开 ＋ 76 份无头脚本几秒回归
-
-▶ 完整口播：
-  工程上聊聊我们怎么用 20 天跑完七章全流程。开发里我们广泛用 AI 协助出图、写样板代码和自动化测试，原则很明确：人控架构、坐标规格和最终审美，AI 做高效执行。
-  看左边：我们让 AI 按 32 像素网格规格，只出一张完全不带光的素颜底片，正常、停电、危险三种氛围和手电实时阴影，全交由 Godot 内置灯光零 Shader 算出来。这一招省下约三分之二的作图量，而且挪动铁床或开门时，碰撞和阴影能实时对齐。
-  看右边：为了让评委和同学掏出手机就能玩，我们把开源思源宋体压缩提取成 684 KB 字体子集攻克浏览器中文空白，导出单线程免配置网页版，已在电脑、竖屏手机、iPad 和折叠屏实测零报错秒开；后台还搭了 76 份无头脚本，几秒自动查完不穿墙、不卡死。
-  [按翻页 → 进入 P9]""",
+  • 根据玩家终章的关键抉择与线索收集完整度，游戏收束为三大结局：
+  • 误信假门幻影进入「迷失闭环」；成功救出亲人进入「残缺生还」；集齐核心证据则触发「破晓真章」，让旧案大白、给整个故事一个温暖正向的落点
+  [按翻页 → 进 P9 美术设计]""",
     )
 
 
 def build_p9(prs: Presentation) -> None:
+    """P9: Standalone Art Design — 3 Real-to-Pixel 1:1 Landmark Pairs + CTM Payphone (NO ugly HUD!)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=9,
-        kicker="09 · 项目管理与真实迭代",
-        title="20 天极限冲刺：不恋战，发现不对立刻推翻重做",
-        speaker_badge="主讲 · 李丞渊",
-    )
+    add_top_progress_and_title(slide, 9, active_stage=2, title="美术设计 · 实景 1:1 还原")
 
-    # Column header labels (y=1.34)
-    add_textbox(slide, 0.72, 1.34, 3.10, 0.28, "BEFORE · 实测痛点", size_pt=12.5, color=C_MUTED, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM)
-    add_textbox(slide, 4.42, 1.34, 3.90, 0.28, "AFTER · 果断推翻重做", size_pt=12.5, color=C_GOLD, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM)
-    add_textbox(slide, 8.64, 1.34, 4.00, 0.28, "终版实机演进铁证", size_pt=12.5, color=C_GOLD, bold=True, ea_font=FONT_SANS)
-
-    rows = [
+    pairs = [
         (
-            "11.8 关键止损",
-            "3D 原型精度失控",
-            "试跑 8 天发现 3D 场景与光影难以控稳，果断不恋战",
-            "11.9 凌晨重开 2D · 先立 005 样板",
-            "锁死画风、7 头身与像素密度规范，用 20 天跑通全部七章",
-            "pair",
+            "大三巴牌坊",
+            ROOT / "docs" / "user_references" / "macau_landmarks" / "stpaul_night_cc.jpg",
+            ROOT / "assets" / "ui" / "menu_macau_026.png",
+            (0.45, 0.0, 1.0, 0.90),
+            "p9_stpaul",
         ),
         (
-            "玩法体验返工",
-            "第五章原鞋印谜题枯燥",
-            "试玩反馈节奏拖沓、压迫感不足，不修修补补",
-            "整章推翻重做黑沙潮线 ＋ 拎刀屠夫",
-            "改做远光灯潮线三证物搜证与屠夫夜战，一举拉回高潮张力",
-            "beach",
+            "松山防空洞",
+            ROOT / "docs" / "user_references" / "2026-11-09_bunker" / "user_field_photo_group_at_entrance.jpg",
+            ROOT / "assets" / "tilesets" / "bunker_entrance_2d_019.png",
+            None,
+            "p9_bunker",
         ),
         (
-            "视听细节打磨",
-            "抠图黑框与粤语串音",
-            "母语队友与盲测持续挑刺：血盆带黑边、语音有电音",
-            "椭圆抠图 · 相机取景框 · 换粤语模型",
-            "肉铺血盆独立椭圆精修、拍照加取景框、男声全线切原生粤语克隆",
-            "butcher",
+            "路环黑沙海滩",
+            ROOT / "docs" / "user_references" / "macau_landmarks" / "hacsa_night_cc.jpg",
+            ROOT / "assets" / "tilesets" / "hacsa_beach_038.png",
+            None,
+            "p9_hacsa",
         ),
     ]
 
+    # Left 3 columns: Real -> Pixel vertical comparison cards (x=0.65 .. 9.05)
+    cw = 2.68
+    ch = 5.14
+    gap = 0.22
+    cx = 0.65
+    cy = 1.68
+
+    for idx, (place, real_p, pix_p, pix_crop, tag) in enumerate(pairs):
+        g = 2 + idx
+        card = add_rect(slide, cx, cy, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+        t_p = add_textbox(slide, cx + 0.12, cy + 0.14, cw - 0.24, 0.40, place, size_pt=18.5, color=C_BLUE, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+
+        iw, ih = cw - 0.26, 1.72
+        p_r = fit_image(real_p, iw, ih, f"{tag}_real")
+        p_g = fit_image(pix_p, iw, ih, f"{tag}_pix", crop_box=pix_crop)
+
+        pic_r = slide.shapes.add_picture(str(p_r), Inches(cx + 0.13), Inches(cy + 0.60), Inches(iw), Inches(ih))
+        l_r = add_textbox(slide, cx + 0.13, cy + 2.34, iw, 0.28, "实景采风", size_pt=12.5, color=C_SUB, bold=True, align=PP_ALIGN.CENTER)
+        arr = add_textbox(slide, cx + 0.13, cy + 2.58, iw, 0.34, "↓", size_pt=18.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER)
+        pic_g = slide.shapes.add_picture(str(p_g), Inches(cx + 0.13), Inches(cy + 2.94), Inches(iw), Inches(ih))
+        l_g = add_textbox(slide, cx + 0.13, cy + 4.70, iw, 0.30, "像素还原", size_pt=12.5, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER)
+
+        for sh in (card, t_p, pic_r, l_r, arr, pic_g, l_g):
+            tag_anim(sh, g, "FLY_UP" if sh is card else "FADE")
+        cx += cw + gap
+
+    # Right highlight column: CTM Red Payphone (NO glass HUD!)
+    rx, rw = 9.35, 3.33
+    rcard = add_rect(slide, rx, cy, rw, ch, fill=C_TINT_BLUE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    rbar = add_rect(slide, rx, cy, rw, 0.08, fill=C_RED, border=None, rounded=False)
+
+    p_ctm = fit_image(IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png", rw - 0.28, 2.52, "p9_ctm", crop_box=(0.24, 0.08, 0.76, 0.80))
+    pic_ctm = slide.shapes.add_picture(str(p_ctm), Inches(rx + 0.14), Inches(cy + 0.26), Inches(rw - 0.28), Inches(2.52))
+
+    rt1 = add_textbox(slide, rx + 0.20, cy + 3.00, rw - 0.40, 0.50, "拟真交互特写", size_pt=21.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+    rt2 = add_textbox(slide, rx + 0.20, cy + 3.58, rw - 0.40, 1.32, "大地图复古像素\n点开 CTM 投币电话盘\n切入高精拟真质感", size_pt=16.0, color=C_SUB, line_spacing=1.42)
+
+    for sh in (rcard, rbar, pic_ctm, rt1, rt2):
+        tag_anim(sh, 5, "FLY_UP" if sh is rcard else "FADE")
+
+    set_notes(
+        slide,
+        """【P9｜美术设计】主讲：李丞渊 ｜ 25 秒（累计 4:00）
+▶ 大字提词：
+  • 我们的像素场景不是凭空画的，而是结合实地采风与真实地标做 1:1 还原：大三巴牌坊、我们亲手夜探的松山防空洞铁门、还有黑沙海滩
+  • 同时在交互上刻意做质感反差：大地图走经典微恐像素，一点开澳门 CTM 投币公用电话机就切进高精拟真画面，把老澳门的生活肌理拉满
+  [按翻页 → 进 P10 音频设计（准备点播放键！）]""",
+    )
+
+
+def build_p10(prs: Presentation, media_jobs: list[dict]) -> None:
+    """P10: Standalone Audio Design — 4 GENUINE CLICKABLE WAV PLAYERS + real computed waveforms!"""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_top_progress_and_title(slide, 10, active_stage=2, title="音频设计 · 现场试听")
+
+    wav_bus = CACHE_DIR / "audio_bus_4lang.wav"
+    wav_bef = CACHE_DIR / "audio_cantonese_before.wav"
+    wav_aft = CACHE_DIR / "audio_cantonese_after.wav"
+    wav_op = CACHE_DIR / "audio_opera_12s.wav"
+
+    wf_bus = ensure_waveform_png(wav_bus, "bus", (29, 75, 115), w=760, h=96, n_bars=56)
+    wf_bef = ensure_waveform_png(wav_bef, "bef", (160, 140, 130), w=420, h=86, n_bars=36)
+    wf_aft = ensure_waveform_png(wav_aft, "aft", (29, 75, 115), w=420, h=86, n_bars=36)
+    wf_op = ensure_waveform_png(wav_op, "op", (184, 66, 51), w=760, h=96, n_bars=56)
+
+    btn_blue = ensure_play_button_icon("play_blue", (29, 75, 115))
+    btn_gray = ensure_play_button_icon("play_gray", (130, 136, 134))
+    btn_red = ensure_play_button_icon("play_red", (184, 66, 51))
+
+    # Row 1: Real Macau Bus 4-Lang PA (y=1.66, h=1.52)
+    r1_y, r1_h = 1.66, 1.52
+    c1 = add_rect(slide, 0.65, r1_y, 12.03, r1_h, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.06, shadow=True)
+    b1 = add_rect(slide, 0.65, r1_y, 0.09, r1_h, fill=C_BLUE, border=None, rounded=False)
+    t1 = add_textbox(slide, 1.00, r1_y + 0.24, 3.80, 0.44, "真人四语巴士播报", size_pt=21.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+    s1 = add_textbox(slide, 1.00, r1_y + 0.78, 3.90, 0.44, "真实澳门街头每天可听见的四语原声", size_pt=15.0, color=C_SUB)
+    p_wf1 = slide.shapes.add_picture(str(wf_bus), Inches(5.15), Inches(r1_y + 0.28), Inches(5.90), Inches(0.96))
+    for sh in (c1, b1, t1, s1, p_wf1):
+        tag_anim(sh, 2, "FADE")
+
+    # Clickable native PowerPoint audio button on right of Row 1
+    media_jobs.append({
+        "slide_idx": 10,
+        "kind": "audio",
+        "path": str(wav_bus.resolve()),
+        "icon": str(btn_blue.resolve()),
+        "x_pt": 11.42 * 72.0,
+        "y_pt": (r1_y + 0.30) * 72.0,
+        "w_pt": 0.92 * 72.0,
+        "h_pt": 0.92 * 72.0,
+    })
+
+    # Row 2: Cantonese AI Voice Before vs After AB Comparison (y=3.38, h=1.84) — HERO INTERACTION!
+    r2_y, r2_h = 3.38, 1.84
+    c2 = add_rect(slide, 0.65, r2_y, 12.03, r2_h, fill=C_TINT_BLUE, border=C_BLUE, border_pt=1.2, rounded=True, radius=0.05, shadow=True)
+    t2 = add_textbox(slide, 0.96, r2_y + 0.16, 11.4, 0.42, "粤语配音调教对比  ·  五人反复听审打磨", size_pt=20.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+
+    # Left sub-deck: BEFORE (串音 / 机械腔)
+    bx, by, bw, bh = 0.96, r2_y + 0.68, 5.10, 0.96
+    bc = add_rect(slide, bx, by, bw, bh, fill=C_WHITE, border=C_LINE, border_pt=0.8, rounded=True, radius=0.10)
+    bt = add_textbox(slide, bx + 0.18, by + 0.10, 1.90, 0.34, "调教前 · 早期串音", size_pt=14.5, color=C_SUB, bold=True)
+    pw_b = slide.shapes.add_picture(str(wf_bef), Inches(bx + 0.18), Inches(by + 0.44), Inches(3.85), Inches(0.44))
+    media_jobs.append({
+        "slide_idx": 10,
+        "kind": "audio",
+        "path": str(wav_bef.resolve()),
+        "icon": str(btn_gray.resolve()),
+        "x_pt": (bx + 4.22) * 72.0,
+        "y_pt": (by + 0.12) * 72.0,
+        "w_pt": 0.72 * 72.0,
+        "h_pt": 0.72 * 72.0,
+    })
+
+    # Center arrow
+    arr_ab = add_textbox(slide, 6.12, by + 0.16, 0.80, 0.62, "→", size_pt=30.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    # Right sub-deck: AFTER (纯正地道粤语)
+    ax, ay, aw, ah = 6.96, r2_y + 0.68, 5.42, 0.96
+    ac = add_rect(slide, ax, ay, aw, ah, fill=C_WHITE, border=C_BLUE, border_pt=1.2, rounded=True, radius=0.10)
+    at = add_textbox(slide, ax + 0.18, ay + 0.10, 2.20, 0.34, "调教后 · 纯正港澳粤语", size_pt=14.5, color=C_BLUE, bold=True)
+    pw_a = slide.shapes.add_picture(str(wf_aft), Inches(ax + 0.18), Inches(ay + 0.44), Inches(4.15), Inches(0.44))
+    media_jobs.append({
+        "slide_idx": 10,
+        "kind": "audio",
+        "path": str(wav_aft.resolve()),
+        "icon": str(btn_blue.resolve()),
+        "x_pt": (ax + 4.54) * 72.0,
+        "y_pt": (ay + 0.12) * 72.0,
+        "w_pt": 0.72 * 72.0,
+        "h_pt": 0.72 * 72.0,
+    })
+
+    for sh in (c2, t2, bc, bt, pw_b, arr_ab, ac, at, pw_a):
+        tag_anim(sh, 3, "FADE")
+
+    # Row 3: Cantonese Opera《蝴蝶梦》 (y=5.42, h=1.48)
+    r3_y, r3_h = 5.42, 1.48
+    c3 = add_rect(slide, 0.65, r3_y, 12.03, r3_h, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.06, shadow=True)
+    b3 = add_rect(slide, 0.65, r3_y, 0.09, r3_h, fill=C_RED, border=None, rounded=False)
+    t3 = add_textbox(slide, 1.00, r3_y + 0.24, 3.80, 0.44, "百年粤剧《蝴蝶梦》", size_pt=21.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+    s3 = add_textbox(slide, 1.00, r3_y + 0.78, 3.90, 0.44, "78 转老唱片唱腔营造岭南微恐反差", size_pt=15.0, color=C_SUB)
+    p_wf3 = slide.shapes.add_picture(str(wf_op), Inches(5.15), Inches(r3_y + 0.26), Inches(5.90), Inches(0.96))
+    for sh in (c3, b3, t3, s3, p_wf3):
+        tag_anim(sh, 4, "FADE")
+
+    media_jobs.append({
+        "slide_idx": 10,
+        "kind": "audio",
+        "path": str(wav_op.resolve()),
+        "icon": str(btn_red.resolve()),
+        "x_pt": 11.42 * 72.0,
+        "y_pt": (r3_y + 0.28) * 72.0,
+        "w_pt": 0.92 * 72.0,
+        "h_pt": 0.92 * 72.0,
+    })
+
+    set_notes(
+        slide,
+        """【P10｜音频设计 · 现场可点击播放】主讲：李丞渊 ｜ 35 秒（累计 4:35）
+▶ 现场交互操作（本页 4 个圆形 ▶ 按钮均为真实内嵌音频，直接点击即响！）：
+  1) 点第一行蓝键：听真实的澳门巴士四语扶手播报——「这是每天在澳门巴士上真实能听到的声音」；
+  2) 点第二行灰键 → 再点蓝键：对比同句台词「早期普通话串音/机械感」vs「我们五位澳门同学反复调教后的纯正港澳粤语」；
+  3) 视时间点第三行红键播 3 秒老唱片粤剧《蝴蝶梦》，带出岭南老唱腔的反差氛围。
+  [按翻页 → 进 P11 程序与 AI 技术 ①]""",
+    )
+
+
+def build_p11(prs: Presentation) -> None:
+    """P11: Tech Part 1 — AI Map Coordinate Interface Spec & 32px Tile-Slicing Pipeline."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_top_progress_and_title(slide, 11, active_stage=3, title="AI 地图接口规约与切格管线")
+
+    # Left: Visual 32px Coordinate Blueprint over real room304_011.png (x=0.65, y=1.68, w=6.28, h=5.08)
+    lx, ly, lw, lh = 0.65, 1.68, 6.28, 5.08
+    lcard = add_rect(slide, lx, ly, lw, lh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    p_bp = ensure_grid_blueprint_304()
+    iw, ih = lw - 0.32, 3.36  # exact 16:9!
+    pic_bp = slide.shapes.add_picture(str(p_bp), Inches(lx + 0.16), Inches(ly + 0.20), Inches(iw), Inches(ih))
+
+    # Crisp 3-color legend below blueprint
+    tb_leg = slide.shapes.add_textbox(Inches(lx + 0.20), Inches(ly + 3.74), Inches(lw - 0.40), Inches(1.12))
+    tf = tb_leg.text_frame
+    tf.word_wrap = True
+    add_rich_paragraph(
+        tf,
+        [
+            ("■ ", 15.0, RGBColor(0x3B, 0x8F, 0xC2), True, FONT_SANS, None),
+            ("32px 网格标尺（20×12 格）    ", 15.0, C_INK, True, FONT_SANS, FONT_NUM),
+            ("■ ", 15.0, RGBColor(0xD4, 0x9B, 0x26), True, FONT_SANS, None),
+            ("可行走区红线\n", 15.0, C_INK, True, FONT_SANS, FONT_NUM),
+            ("■ ", 15.0, C_RED, True, FONT_SANS, None),
+            ("家具物理遮挡框（独立装配）    ", 15.0, C_INK, True, FONT_SANS, FONT_NUM),
+            ("■ ", 15.0, RGBColor(0x2E, 0x9E, 0x6B), True, FONT_SANS, None),
+            ("门洞传送坐标", 15.0, C_INK, True, FONT_SANS, FONT_NUM),
+        ],
+        line_spacing=1.55,
+        first=True,
+    )
+    for sh in (lcard, pic_bp, tb_leg):
+        tag_anim(sh, 2, "FADE")
+
+    # Right: 3-Stage Decoupled Pipeline Diagram (x=7.26, w=5.42)
+    stages = [
+        ("01", "接口规约约束 AI 出图", "写死 640×360 画布、32px 墙体坐标与无光中性底片，严禁整图漂移"),
+        ("02", "运行时整图切格入库", "脚本自动切成 20×12 瓦片装入 TileMapLayer，兼得手绘氛围与网格精度"),
+        ("03", "美术 · 碰撞 · 遮挡解耦", "StaticBody2D 与 LightOccluder2D 按坐标独立挂载，改门挪床永不错位"),
+    ]
     ry = 1.68
-    rh = 1.62
-    rgap = 0.16
-
-    for tag, b_title, b_desc, a_title, a_desc, kind in rows:
-        # Row wrapper subtle card
-        add_rect(slide, 0.65, ry, 12.03, rh, fill=C_CARD, border=C_BORDER, border_pt=0.95, border_alpha=68, rounded=True, radius=0.05, shadow=True)
-
-        # Col A: Before (x=0.80, w=3.02)
-        add_pill(slide, 0.82, ry + 0.16, 1.54, 0.30, tag, fill=C_RED_DARK, border=C_RED, text_color=C_TITLE, size_pt=11.5, bold=True, border_alpha=85)
-        add_textbox(slide, 0.82, ry + 0.54, 3.04, 0.38, b_title, size_pt=17.5, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, 0.82, ry + 0.96, 3.04, 0.56, b_desc, size_pt=14.0, color=C_MUTED, ea_font=FONT_SANS, line_spacing=1.28)
-
-        # Col B: Brass Arrow (x=3.88, w=0.50)
-        add_textbox(slide, 3.88, ry + 0.52, 0.50, 0.54, "→", size_pt=26.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-        # Col C: After (x=4.42, w=4.02)
-        add_textbox(slide, 4.44, ry + 0.24, 4.02, 0.42, a_title, size_pt=18.0, color=C_GOLD, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, 4.44, ry + 0.72, 4.02, 0.76, a_desc, size_pt=15.0, color=C_BODY, ea_font=FONT_SANS, line_spacing=1.32)
-
-        # Col D: Proof visual (x=8.64, w=3.88, h=1.36)
-        vx, vy, vw, vh = 8.64, ry + 0.13, 3.88, 1.36
-        if kind == "pair":
-            p_old = fit_image(IMG_ROOT / "04_跨端WebGL2与演进对比" / "00_演进对比_早期原型_20261109_松山山道.png", 1.78, vh, "p9_old")
-            p_new = fit_image(IMG_ROOT / "01_官方宣传图" / "02_大三巴旧街与粤语实景互动.png", 1.78, vh, "p9_new")
-            add_framed_picture(slide, p_old, vx, vy, 1.78, vh, border_pt=0.8, shadow=False)
-            add_textbox(slide, vx + 1.78, vy + 0.44, 0.32, 0.46, "→", size_pt=16.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER)
-            add_framed_picture(slide, p_new, vx + 2.10, vy, 1.78, vh, border_color=C_GOLD, border_pt=1.0, shadow=False)
-            add_pill(slide, vx + 0.08, vy + 0.08, 0.78, 0.24, "11.9 早期", fill=C_CARD_DARK, border=None, text_color=C_MUTED, size_pt=10.0)
-            add_pill(slide, vx + 2.18, vy + 0.08, 0.78, 0.24, "终版实景", fill=C_CARD_HI, border=C_GOLD, text_color=C_GOLD, size_pt=10.0)
-        elif kind == "beach":
-            p_b = fit_image(IMG_ROOT / "03_七章核心场景与机关" / "13_第五章_黑沙海滩潮线三证物与拎刀屠夫追逐.png", vw, vh, "p9_beach")
-            add_framed_picture(slide, p_b, vx, vy, vw, vh, border_color=C_GOLD, border_pt=1.0, shadow=False)
-        else:
-            p_c = fit_image(IMG_ROOT / "03_七章核心场景与机关" / "06_第三章_大关斜巷旧肉铺椭圆抠图血盆柜台.png", vw, vh, "p9_butcher", anchor=(0.55, 0.30))
-            add_framed_picture(slide, p_c, vx, vy, vw, vh, border_color=C_GOLD, border_pt=1.0, shadow=False)
-
+    rh = 1.44
+    rgap = 0.38
+    for idx, (num, stitle, sdesc) in enumerate(stages):
+        g = 3 + idx
+        sc = add_rect(slide, 7.26, ry, 5.42, rh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.05, shadow=True)
+        sb = add_rect(slide, 7.26, ry, 0.09, rh, fill=C_BLUE, border=None, rounded=False)
+        sn = add_textbox(slide, 7.50, ry + 0.18, 0.62, 0.48, num, size_pt=24.0, color=C_BLUE, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
+        st = add_textbox(slide, 8.16, ry + 0.18, 4.36, 0.40, stitle, size_pt=19.5, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        sd = add_textbox(slide, 8.16, ry + 0.64, 4.36, 0.68, sdesc, size_pt=14.5, color=C_SUB, line_spacing=1.34)
+        for sh in (sc, sb, sn, st, sd):
+            tag_anim(sh, g, "FLY_UP" if sh is sc else "FADE")
+        if idx < 2:
+            arr = add_textbox(slide, 9.65, ry + rh + 0.01, 0.64, 0.34, "↓", size_pt=20.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER)
+            tag_anim(arr, g, "WIPE_D")
         ry += rh + rgap
 
     set_notes(
         slide,
-        """【P9｜项目管理与真实迭代】主讲：李丞渊 ｜ 时长：30 秒（累计 5:30）｜ [翻页笔第 9 次 · 唯一交棒！]
-------------------------------------------------------------
+        """【P11｜程序技术 ①：AI 地图接口规约与切格】主讲：李丞渊 ｜ 25 秒（累计 5:00）
 ▶ 大字提词：
-  • 关键止损：11.8 砍掉失控 3D 原型 → 11.9 凌晨重开 2D、先立 005 视觉样板跑通七章
-  • 体验重做：第五章原鞋印太枯燥，整章重做黑沙潮线三证物 ＋ 拎刀屠夫夜战
-  • 细节返工：血盆椭圆抠图 · 相机加取景框 · 粤语全线换原生克隆模型
-  • ★ 唯一交棒：讲完立刻自然侧身递麦给洪鈿琰，同时 [按翻页] 进入 P10！
-
-▶ 完整口播：
-  项目管理上，我们最值的一次决定就是不恋战、敢止损。11 月初我们试过 3D 原型，8 号晚实测精度实在控不住，9 号凌晨果断砍掉从零重开 2D——先立一套 005 视觉样板定死标准，再用剩下不到 20 天把七章完整跑通。
-  推进里只要玩着不对，就立刻推翻重改：第五章初版鞋印谜题太枯燥，整章推翻重做成黑沙潮线三证物和拎刀屠夫夜战；肉铺血盆黑框改椭圆抠图、相机加取景框、粤语全线换原生模型。
-  20 天能承受这么多推翻重改，全靠我们很务实的团队分工。下面把话筒交给和我一起来的澳门同窗——洪鈿琰，聊聊我们的真实分工和这款游戏的未来。
-  [按翻页 → 进入 P10，侧身递麦交棒给洪鈿琰]""",
+  • 怎么让 AI 出图不是盲盒、还能和程序碰撞严丝合缝？靠的是我们定死的一套「地图接口规约」
+  • 生成前把 640×360 画布、32 像素网格、墙体可行走区和门洞坐标全写成硬规格，而且要求 AI 只出无光中性底片
+  • 进引擎后运行时自动切成 20×12 瓦片装进 TileMapLayer，把美术底图、碰撞体和光影遮挡完全解耦
+  [按翻页 → 进 P12 实时灯光滤镜与手电遮挡算法]""",
     )
 
 
-def build_p10(prs: Presentation) -> None:
+def build_p12(prs: Presentation) -> None:
+    """P12: Tech Part 2 — CanvasModulate Zero-Shader Filter + Real-time Flashlight Occlusion Algorithm."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=10,
-        kicker="10 · 团队真实分工 · 菜農子弟",
-        title="务实分工：单人全栈省内耗，四位澳门老友守体验",
-        speaker_badge="主讲 · 洪鈿琰",
-    )
+    add_top_progress_and_title(slide, 12, active_stage=3, title="实时灯光滤镜与手电遮挡算法")
 
-    # Left Hero Pillar (x=0.65, y=1.48, w=4.34, h=5.06)
-    add_rect(slide, 0.65, 1.48, 4.34, 5.06, fill=C_CARD_HI, border=C_GOLD, border_pt=1.6, border_alpha=90, rounded=True, radius=0.04, shadow=True)
-    add_pill(slide, 0.90, 1.72, 1.80, 0.34, "核心落地引擎", fill=C_CARD_DARK, border=C_GOLD, text_color=C_GOLD, size_pt=12.5, bold=True)
-    add_textbox(slide, 0.90, 2.22, 3.84, 0.56, "李丞渊", size_pt=30.0, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-    add_textbox(slide, 0.90, 2.80, 3.84, 0.36, "单人全栈主程 · 制作人", size_pt=16.5, color=C_GOLD, bold=True, ea_font=FONT_SANS)
-    add_rect(slide, 0.90, 3.26, 3.84, 0.014, fill=C_BORDER_SOFT, border=None)
+    # Left Card: CanvasModulate 3-State Filter Pipeline (x=0.65, y=1.68, w=5.82, h=5.10)
+    lx, ly, lw, lh = 0.65, 1.68, 5.82, 5.10
+    lc = add_rect(slide, lx, ly, lw, lh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    lb = add_rect(slide, lx, ly, lw, 0.08, fill=C_BLUE, border=None, rounded=False)
+    lt = add_textbox(slide, lx + 0.24, ly + 0.24, lw - 0.48, 0.44, "零 Shader 全屏滤镜三态", size_pt=22.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
 
-    tb_lee = slide.shapes.add_textbox(Inches(0.90), Inches(3.40), Inches(3.84), Inches(2.28))
-    tf_l = tb_lee.text_frame
-    tf_l.word_wrap = True
-    lee_pts = [
-        ("程序与关卡：", "统筹七章架构与物理手感"),
-        ("AI 与测试：", "搭建美术/粤语管线与 76 份回归"),
-        ("跨端交付：", "独立打包 Windows & Web 双端"),
-    ]
-    for i, (k, v) in enumerate(lee_pts):
-        add_rich_paragraph(
-            tf_l,
-            [
-                ("•  ", 15.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-                (k, 15.0, C_TITLE, True, FONT_SANS, FONT_NUM),
-                (v, 14.8, C_BODY, False, FONT_SANS, FONT_NUM),
-            ],
-            line_spacing=1.32,
-            space_after_pt=10,
-            first=(i == 0),
-        )
+    # Top raw base image
+    p_raw = fit_image(ROOT / "assets" / "tilesets" / "room304_011.png", 3.52, 1.98, "p12_raw", mode="cover")
+    pic_raw = slide.shapes.add_picture(str(p_raw), Inches(lx + 1.15), Inches(ly + 0.80), Inches(3.52), Inches(1.98))
+    arr_f = add_textbox(slide, lx + 0.24, ly + 2.84, lw - 0.48, 0.36, "↓   叠加 CanvasModulate 实时色温滤镜   ↓", size_pt=14.0, color=C_BLUE, bold=True, align=PP_ALIGN.CENTER)
 
-    add_pill(slide, 0.90, 5.88, 3.84, 0.48, "20 天极限冲刺 · 零代码合并内耗", fill=C_CARD_DARK, border=C_GOLD, text_color=C_GOLD, size_pt=14.5, bold=True)
-
-    # Center collaboration glyph
-    add_textbox(slide, 5.00, 3.68, 0.44, 0.56, "×", size_pt=28.0, color=C_GOLD, bold=True, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    # Right Collaboration Stack (x=5.46, w=7.22)
-    # Top Card: 洪鈿琰 (现场主讲)
-    add_rect(slide, 5.46, 1.48, 7.22, 2.46, fill=C_CARD, border=C_GOLD, border_pt=1.2, border_alpha=78, rounded=True, radius=0.04, shadow=True)
-    add_pill(slide, 5.72, 1.68, 2.18, 0.32, "现场主讲 · 体验与文化参谋", fill=C_CARD_HI, border=C_GOLD, text_color=C_GOLD, size_pt=12.0, bold=True)
-    add_textbox(slide, 8.06, 1.66, 4.40, 0.36, "澳门菜农子弟学校同窗", size_pt=13.0, color=C_MUTED, align=PP_ALIGN.RIGHT)
-    add_textbox(slide, 5.72, 2.10, 6.70, 0.48, "洪鈿琰", size_pt=25.0, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-
-    tb_hong = slide.shapes.add_textbox(Inches(5.72), Inches(2.64), Inches(6.72), Inches(1.20))
-    tf_h = tb_hong.text_frame
-    tf_h.word_wrap = True
-    hong_pts = [
-        ("实机细节打磨：", "跑 Demo 试玩提操作优化，推动拍照界面加入取景框"),
-        ("早期试音参与：", "亲自录制早期粤语试音干声，全程参与声线方案打磨"),
-        ("本土与前景共创：", "聚焦澳门旧城生活质感与后续文旅 / 续作延展方向"),
-    ]
-    for i, (k, v) in enumerate(hong_pts):
-        add_rich_paragraph(
-            tf_h,
-            [
-                ("•  ", 15.0, C_GOLD, True, FONT_SANS, FONT_NUM),
-                (k, 15.0, C_TITLE, True, FONT_SANS, FONT_NUM),
-                (v, 15.0, C_BODY, False, FONT_SANS, FONT_NUM),
-            ],
-            line_spacing=1.28,
-            space_after_pt=4,
-            first=(i == 0),
-        )
-
-    # Bottom Card: 胡允贤 · 梁怀智 · 黄俊斌
-    add_rect(slide, 5.46, 4.12, 7.22, 2.42, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=70, rounded=True, radius=0.04, shadow=True)
-    add_pill(slide, 5.72, 4.32, 2.66, 0.32, "最挑剔的第一批玩家 · 质量把关", fill=C_CARD_HI, border=C_BORDER, text_color=C_BODY, size_pt=12.0, bold=True)
-    add_textbox(slide, 5.72, 4.72, 6.70, 0.46, "胡允贤  ·  梁怀智  ·  黄俊斌", size_pt=23.0, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-
-    # 3 crisp sub-cards inside bottom card
-    sub_roles = [
-        ("粤语听感把关", "逐句排查普通话串音\n与电音瑕疵"),
-        ("画面细节挑刺", "玩家视角盯紧抠图\n光影与 UI 可读性"),
-        ("零攻略实机盲测", "从头盲打暴露卡点\n推动节奏与提示优化"),
-    ]
-    sx = 5.72
-    sw = 2.12
-    for rtitle, rdesc in sub_roles:
-        add_rect(slide, sx, 5.30, sw, 1.08, fill=C_CARD_DARK, border=C_BORDER_SOFT, border_pt=0.9, border_alpha=85, rounded=True, radius=0.06)
-        add_textbox(slide, sx + 0.12, 5.38, sw - 0.24, 0.32, rtitle, size_pt=14.5, color=C_GOLD, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
-        add_textbox(slide, sx + 0.10, 5.72, sw - 0.20, 0.60, rdesc, size_pt=13.0, color=C_BODY, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, line_spacing=1.24)
+    # 3 real live filter states below
+    p_norm, p_dark, p_red = ensure_three_lighting_states()
+    states = [("正常暖光", p_norm), ("停电冷暗", p_dark), ("危险红警", p_red)]
+    sw, sh_im = 1.66, 0.94
+    sx = lx + 0.24
+    for s_lbl, s_path in states:
+        slide.shapes.add_picture(str(s_path), Inches(sx), Inches(ly + 3.28), Inches(sw), Inches(sh_im))
+        add_textbox(slide, sx, ly + 4.26, sw, 0.32, s_lbl, size_pt=13.5, color=C_INK, bold=True, align=PP_ALIGN.CENTER)
         sx += sw + 0.18
 
-    # Subtle bottom origin line
-    add_textbox(
-        slide,
-        0.65,
-        6.68,
-        12.03,
-        0.30,
-        "五位来自澳门「菜农子弟学校」的老同学 — 务实协作，用最省内耗的方式把家乡故事完整落地",
-        size_pt=14.0,
-        color=C_MUTED,
-        align=PP_ALIGN.CENTER,
-    )
+    lsum = add_textbox(slide, lx + 0.24, ly + 4.66, lw - 0.48, 0.34, "1 张无光底片动态跑 3 态 · 省 2/3 美术作图量", size_pt=14.5, color=C_SUB, bold=True, align=PP_ALIGN.CENTER)
+    for sh in (lc, lb, lt, pic_raw, arr_f, lsum):
+        tag_anim(sh, 2, "FADE")
+
+    # Right Card: Real-time Flashlight Coverage & Occlusion Algorithm (x=6.86, y=1.68, w=5.82, h=5.10)
+    rx, ry, rw, rh = 6.86, 1.68, 5.82, 5.10
+    rc = add_rect(slide, rx, ry, rw, rh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    rb = add_rect(slide, rx, ry, rw, 0.08, fill=C_RED, border=None, rounded=False)
+    rt = add_textbox(slide, rx + 0.24, ry + 0.24, rw - 0.48, 0.44, "手电实时覆盖与遮挡算法", size_pt=22.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+
+    p_shd = fit_image(IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", rw - 0.48, 2.02, "p12_shadow", mode="cover")
+    pic_shd = slide.shapes.add_picture(str(p_shd), Inches(rx + 0.24), Inches(ry + 0.78), Inches(rw - 0.48), Inches(2.02))
+
+    steps = [
+        ("① 挂点锚定：", "Alpha 扫帧自动定位每帧手电筒口坐标"),
+        ("② 扇形覆盖：", "鼠标向量驱动 PointLight2D 360° 旋转"),
+        ("③ 动态裁影：", "LightOccluder2D 实时裁切墙角与铁床阴影"),
+    ]
+    tb_alg = slide.shapes.add_textbox(Inches(rx + 0.24), Inches(ry + 2.98), Inches(rw - 0.48), Inches(1.94))
+    tf_a = tb_alg.text_frame
+    tf_a.word_wrap = True
+    for idx, (k, v) in enumerate(steps):
+        add_rich_paragraph(
+            tf_a,
+            [
+                (k, 14.8, C_BLUE, True, FONT_SANS, FONT_NUM),
+                (v, 14.5, C_INK, False, FONT_SANS, FONT_NUM),
+            ],
+            line_spacing=1.36,
+            space_after_pt=10,
+            first=(idx == 0),
+        )
+    for sh in (rc, rb, rt, pic_shd, tb_alg):
+        tag_anim(sh, 3, "FADE")
 
     set_notes(
         slide,
-        """【P10｜团队真实分工】主讲：洪鈿琰 ｜ 时长：25 秒（累计 5:55）｜ [翻页笔第 10 次]
-------------------------------------------------------------
+        """【P12｜程序技术 ②：实时灯光滤镜与手电遮挡算法】主讲：李丞渊 ｜ 25 秒（累计 5:25）
 ▶ 大字提词：
-  • 微笑接麦：20 天冲刺，李丞渊单人全栈消灭合代码冲突内耗；四位澳门老友当最挑剔玩家/粤语把关/创意参谋
-  • 亲身经历：跑 Demo 提过相机加取景框等细节；早期亲自录过粤语试音干声（后为声线统一切原生粤语克隆模型）
-
-▶ 完整口播：
-  各位老师好，我是洪鈿琰。我们五个澳门同窗的分工非常务实：20 天冲刺期里，李丞渊负责单人全栈写代码，彻底省掉了多人合并代码的冲突内耗；我们另外四位老友，就充当最挑剔的第一批真玩家、粤语把关和创意参谋——有负责逐句听审粤语串音的，有盯着画面抠图细节的，也有零攻略从头盲测卡点的。
-  我自己跑 Demo 试玩时，就提过像相机拍照界面加上取景框这类手感细节，早期也亲自录过粤语试音干声——虽然后来为了全剧声线统一换了原生粤语克隆模型，但大家一起把家乡的故事一点点磨出来的感觉，特别踏实。
-  [按翻页 → 进入 P11]""",
+  • 左边是「零 Shader 灯光滤镜」：只靠一张素颜底片，叠加 Godot 内置 CanvasModulate 色温滤镜，就能实时切正常暖光、停电冷暗和危险红警三态，省掉三分之二作图量
+  • 右边是「手电筒实时覆盖与遮挡」：脚本从人物透明通道自动算手电挂点，鼠标实时定向 PointLight2D 扇形光锥，再由 LightOccluder2D 多边形实时裁出墙角和铁床阴影，家具一挪动影子立刻跟着变
+  [按翻页 → 进 P13 开发历程]""",
     )
 
 
-def build_p11(prs: Presentation, azulejo: Path, qr_path: Path) -> None:
+def build_p13(prs: Presentation) -> None:
+    """P13: Clean Linear Project Journey Timeline (3D island drop -> 2D Aomen -> 16 Macau spots -> LLM Voice)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    add_header_and_footer(
-        slide,
-        page_num=11,
-        kicker="11 · 澳门前景与现场扫码试玩",
-        title="从 15 分钟新品节 Demo，走向澳门「1+4」实景联动",
-        title_size=26.5,
-        speaker_badge="主讲 · 洪鈿琰",
-    )
+    add_top_progress_and_title(slide, 13, active_stage=4, title="开发历程与关键决策")
 
-    # Subtle Azulejo watermark at top-right (above header/bg layer — place gently at right margin)
-    wm = slide.shapes.add_picture(str(azulejo), Inches(10.25), Inches(0.05), Inches(3.05), Inches(3.05))
-    # Move watermark behind content shapes (right after background)
-    spTree = slide.shapes._spTree
-    spTree.remove(wm._element)
-    spTree.insert(2, wm._element)
+    # Clean horizontal timeline track across middle-top (y=2.36)
+    line_t = add_rect(slide, 1.35, 2.36, 10.62, 0.045, fill=C_BLUE_SOFT, border=None, rounded=False)
+    tag_anim(line_t, 2, "WIPE_R")
 
-    # LEFT COLUMN (x=0.65, w=6.28): 3-Step Macau Roadmap
-    lx, lw = 0.65, 6.28
-    roadmap = [
-        (
-            "01",
-            "15 分钟免费 Demo 冲 Steam 新品节",
-            "切出「猫眼 ＋ 33 路红铃」精华段联动大湾区主播；全员澳门人拍「实景对比像素」短视频冷启动。",
-        ),
-        (
-            "02",
-            "16 枚图鉴对接澳门「1+4」多元文旅",
-            "承接大湾区都市传说快闪受众，延展大三巴、松山防空洞、黑沙海滩实景打卡与文创快闪。",
-        ),
-        (
-            "03",
-            "续作深挖澳门独特中葡历史与葡韵",
-            "本作先讲透澳门华人旧街烟火，下一程展开澳门独一无二的中葡交融历史与葡韵题材。",
-        ),
+    milestones = [
+        ("01", "弃 3D 转 2D 立项", "初版 3D 海岛 Bug 多、短赛期难控稳；果断转 2D，结合 5 位澳门人身份参考《港诡实录》立项", C_RED),
+        ("02", "搜罗资料 · AI 共创", "结合亲身经历收集澳门素材，用 AI 辅助起草剧情与画风初稿，团队逐项人工核对定标", C_BLUE),
+        ("03", "注入澳门打卡体验", "中期发现澳门元素偏少，不只做恐怖——新增 16 处打卡点与街头 NPC，让玩家沉浸逛澳门", C_BLUE),
+        ("04", "大模型攻克粤语", "亲自录制时间来不及，改用「语音大模型生成 ＋ 音色转换模型」，快速实现多角色地道粤语", C_BLUE),
     ]
 
-    ry = 1.46
-    rh = 1.68
-    rgap = 0.20
-    for num, rtitle, rdesc in roadmap:
-        add_rect(slide, lx, ry, lw, rh, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=72, rounded=True, radius=0.05, shadow=True)
-        add_textbox(slide, lx + 0.18, ry + 0.22, 0.72, 0.62, num, size_pt=30.0, color=C_GOLD, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
-        add_textbox(slide, lx + 0.94, ry + 0.22, lw - 1.12, 0.40, rtitle, size_pt=18.5, color=C_TITLE, bold=True, ea_font=FONT_SERIF)
-        add_textbox(slide, lx + 0.94, ry + 0.72, lw - 1.12, 0.82, rdesc, size_pt=15.0, color=C_BODY, ea_font=FONT_SANS, line_spacing=1.38)
-        ry += rh + rgap
+    cw = 2.82
+    ch = 3.72
+    gap = 0.25
+    cx = 0.65
 
-    # RIGHT COLUMN (x=7.22, w=5.46): Top Vintage Finale Photo + Bottom HUGE Direct No-VPN QR Card
-    rx, rw = 7.22, 5.46
+    for idx, (num, mtitle, mdesc, col) in enumerate(milestones):
+        g = 2 + idx
+        center_x = cx + cw / 2
+        # Node circle sitting right on timeline
+        node = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(center_x - 0.34), Inches(2.04), Inches(0.68), Inches(0.68))
+        node.fill.solid()
+        node.fill.fore_color.rgb = col
+        node.line.color.rgb = C_WHITE
+        node.line.width = Pt(3.0)
+        set_shape_shadow(node)
 
-    # Top vintage Polaroid ending frame (y=1.46, h=2.48) — crop strictly to golden dawn jeep + Polaroid (exclude UI buttons & dialogue box!)
-    add_rect(slide, rx, 1.46, rw, 2.48, fill=C_CARD, border=C_BORDER, border_pt=1.0, border_alpha=72, rounded=True, radius=0.04, shadow=True)
-    add_rect(slide, rx + 0.14, 1.58, rw - 0.28, 1.94, fill=C_CREAM, border=None, shadow=True)
-    p_end = fit_image(
-        IMG_ROOT / "03_七章核心场景与机关" / "18_结局三_破晓真章三人合照.png",
-        rw - 0.44,
-        1.78,
-        "p11_end",
-        crop_box=(0.15, 0.03, 0.99, 0.61),
-    )
-    slide.shapes.add_picture(str(p_end), Inches(rx + 0.22), Inches(1.66), Inches(rw - 0.44), Inches(1.78))
-    add_textbox(
-        slide,
-        rx + 0.14,
-        3.57,
-        rw - 0.28,
-        0.32,
-        "破晓真章 · 承接母校菜农子弟原创 IP「何小涌」的澳门青年表达",
-        size_pt=12.5,
-        color=C_GOLD,
-        bold=True,
-        ea_font=FONT_SANS,
-        align=PP_ALIGN.CENTER,
-    )
+        n_txt = add_textbox(slide, center_x - 0.34, 2.13, 0.68, 0.48, num, size_pt=19.0, color=C_WHITE, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+        stem = add_rect(slide, center_x - 0.015, 2.74, 0.03, 0.30, fill=col, border=None, rounded=False)
 
-    # Bottom HERO QR CARD (y=4.12, h=2.78) — Unmissable from row 15!
-    add_rect(slide, rx, 4.12, rw, 2.78, fill=C_CARD_HI, border=C_GOLD, border_pt=2.0, border_alpha=95, rounded=True, radius=0.05, shadow=True)
+        card = add_rect(slide, cx, 3.04, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.05, shadow=True)
+        cbar = add_rect(slide, cx, 3.04, cw, 0.07, fill=col, border=None, rounded=False)
+        ct = add_textbox(slide, cx + 0.18, 3.30, cw - 0.36, 0.68, mtitle, size_pt=19.5, color=C_INK, bold=True, ea_font=FONT_SERIF, line_spacing=1.2)
+        cd = add_textbox(slide, cx + 0.18, 4.14, cw - 0.36, 2.40, mdesc, size_pt=15.0, color=C_SUB, line_spacing=1.45)
 
-    # Large white-backed crisp QR code (2.36" x 2.36")
-    qr_size = 2.36
-    qr_x = rx + 0.20
-    qr_y = 4.33
-    pic_qr = slide.shapes.add_picture(str(qr_path), Inches(qr_x), Inches(qr_y), Inches(qr_size), Inches(qr_size))
-    set_shape_shadow(pic_qr, blur_pt=6.0, dist_pt=2.0, alpha_pct=40)
-
-    # Right text stack next to QR code
-    tx = qr_x + qr_size + 0.22
-    tw = rw - qr_size - 0.56
-    add_pill(
-        slide,
-        tx,
-        4.36,
-        tw,
-        0.36,
-        "国内直连 · 免科学上网",
-        fill=C_RED,
-        border=None,
-        text_color=C_TITLE,
-        size_pt=13.0,
-        bold=True,
-    )
-    add_textbox(
-        slide,
-        tx,
-        4.84,
-        tw,
-        0.78,
-        "现在掏出手机扫码\n5 秒直接试玩！",
-        size_pt=20.0,
-        color=C_TITLE,
-        bold=True,
-        ea_font=FONT_SERIF,
-        line_spacing=1.22,
-    )
-    add_textbox(
-        slide,
-        tx,
-        5.72,
-        tw,
-        0.54,
-        "触屏直玩大三巴与 33 路\n听真人粤/葡/普/英四语广播",
-        size_pt=14.0,
-        color=C_GOLD,
-        bold=True,
-        ea_font=FONT_SANS,
-        line_spacing=1.28,
-    )
-    add_textbox(
-        slide,
-        tx,
-        6.34,
-        tw,
-        0.38,
-        "走进赌城背后，真正的澳门",
-        size_pt=13.5,
-        color=C_BODY,
-        ea_font=FONT_SERIF,
-    )
+        for sh in (node, n_txt, stem, card, cbar, ct, cd):
+            tag_anim(sh, g, "FLY_UP" if sh is card else "FADE")
+        cx += cw + gap
 
     set_notes(
         slide,
-        """【P11｜强记忆点收尾与扫码试玩】主讲：洪鈿琰 ｜ 时长：45 秒（累计 6:40）｜ [停在此页致意鞠躬]
-------------------------------------------------------------
-▶ 大字提词：
-  • 三步落地：① 切猫眼+33 路做 15 分钟免费 Demo 冲 Steam 新品节 ＋ 澳门实景对比短视频；
-              ② 16 图鉴对接澳门「1+4」多元文旅（大湾区快闪受众、历史城区打卡）；
-              ③ 续作展开澳门独有中葡历史与葡韵
-  • 情怀收尾：母校菜农子弟走出原创 IP「何小涌」
-  • ★ 动作：手势引向右下角超大二维码——「我们配了国内直连免梯链接，各位老师现在扫码 5 秒就能玩大三巴和 33 路，走进光鲜亮丽的赌城背后，真正的澳门！」
+        """【P13｜开发历程与关键决策 → ★ 唯一一次交棒！】主讲：李丞渊 ｜ 30 秒（累计 5:55）
+▶ 大字提词（清晰一条线讲故事，不扯零碎小细节）：
+  • 最开始我们试过做一款 3D 海岛游戏，但短时间开发 Bug 太多，果断止损转 2D；因为五个队员都来自澳门，便参考《港诡实录》立项《澳诡实录》
+  • 接着结合亲身经历搜集资料、AI 辅助起草剧情与画风并人工核对；中期觉得澳门元素偏少，果断加入 16 个打卡点和互动 NPC，让玩家真正走进澳门
+  • 后期自己配音赶不及，切换成「语音大模型 ＋ 音色转换」才调出全剧纯正粤语
+  • ★ 交棒给洪鈿琰：「接下来请我的搭档洪鈿琰，分享我们的团队分工和这款作品对我们的意义！」
+  [按翻页 → 进 P14，侧身递麦给洪鈿琰]""",
+    )
 
-▶ 完整口播：
-  作为土生土长的澳门人，开发里我跟大家聊得最多的，就是这款游戏往后怎么走得更远。我们规划了三条很落地的路线：
-  第一，把序章猫眼和第四章 33 路红铃切成一个 15 分钟免费试玩 Demo 冲 Steam 新品节，天然适合大湾区主播弹幕互动；同时发挥我们全员澳门人的优势，直接去大三巴、33 路和黑沙拍「实景街区对比游戏像素」的短视频做冷启动；
-  第二，近期日本都市传说游戏把海外首站快闪落在了香港，大湾区受众基础非常扎实。我们内置的 16 枚图鉴正好贴合澳门「1+4」多元文旅方向，未来可以联动历史城区做实景打卡和文创快闪；
-  第三，这一部讲的是澳门华人老街，澳门最独特的中葡历史与葡韵文化还没展开，续作空间非常大。
-  最后说一句心里话：我们的母校菜农子弟学校，曾经走出过全澳年轻人熟知的原创 IP「何小涌」，让我们相信澳门年轻人也能做出属于自己的文化作品。各位老师现在就可以掏出手机扫大屏右下角的二维码——我们专门配了国内直连免科学上网链接，5 秒点开就能试玩大三巴和 33 路，亲身走进光鲜亮丽的赌城背后，真正的澳门。
-  谢谢大家，请各位评委老师点评！
-  [保持停留在 P11 大码页，两人齐向评委致意鞠躬]""",
+
+def build_p14(prs: Presentation) -> None:
+    """P14: Visual 5-Member Team Cards (ZERO dense text walls, ZERO tiny badges, ZERO school tagline!)."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_top_progress_and_title(slide, 14, active_stage=5, title="团队分工")
+
+    members = [
+        ("李丞渊", "code", (29, 75, 115), "全栈程序\n光影架构\nAI 管线"),
+        ("洪鈿琰", "camera", (184, 66, 51), "体验打磨\n粤语试音\n文化规划"),
+        ("胡允贤", "audio", (45, 112, 130), "粤语听审\n纠偏串音\n声景把关"),
+        ("梁怀智", "art", (58, 102, 86), "视觉品控\n细节挑刺\n美术核对"),
+        ("黄俊斌", "playtest", (112, 92, 62), "全流程盲测\n节奏反馈\n卡点排查"),
+    ]
+
+    cw = 2.22
+    ch = 4.62
+    gap = 0.232
+    cx = 0.65
+    cy = 1.88
+
+    for idx, (name, icon_kind, rgb, duties) in enumerate(members):
+        g = 2 + idx
+        col = RGBColor(*rgb)
+        card = add_rect(slide, cx, cy, cw, ch, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.05, shadow=True)
+        bar = add_rect(slide, cx, cy, cw, 0.08, fill=col, border=None, rounded=False)
+
+        p_icon = ensure_role_icon(icon_kind, rgb)
+        ic_s = 1.32
+        pic_i = slide.shapes.add_picture(str(p_icon), Inches(cx + (cw - ic_s) / 2), Inches(cy + 0.42), Inches(ic_s), Inches(ic_s))
+
+        t_name = add_textbox(slide, cx + 0.12, cy + 1.96, cw - 0.24, 0.50, name, size_pt=24.0, color=C_INK, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+        div = add_rect(slide, cx + 0.66, cy + 2.58, cw - 1.32, 0.02, fill=col, border=None, rounded=False)
+        t_dut = add_textbox(slide, cx + 0.14, cy + 2.82, cw - 0.28, 1.56, duties, size_pt=17.0, color=C_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, line_spacing=1.55)
+
+        for sh in (card, bar, pic_i, t_name, div, t_dut):
+            tag_anim(sh, g, "FLY_UP" if sh is card else "FADE")
+        cx += cw + gap
+
+    set_notes(
+        slide,
+        """【P14｜团队分工】主讲：洪鈿琰 ｜ 20 秒（累计 6:15）
+▶ 大字提词：
+  • 微笑接麦：20 天冲刺里我们分工极度务实——李丞渊单人全栈写代码和光影管线，省去多人合代码内耗
+  • 我们另外四位老友分别盯紧体验打磨、粤语听审纠偏、画面品控和零攻略全流程盲测，比如拍照加取景框、早期试音和反复核对粤语，全靠五个人一起磨出来
+  [按翻页 → 进 P15 独立澳门 IP 与我们的初心]""",
+    )
+
+
+def build_p15(prs: Presentation) -> None:
+    """P15: Commercialization (Independent Macau IP + 1+4 Culture, NO Steam Next Fest) + Team Meaning Climax."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    add_top_progress_and_title(slide, 15, active_stage=5, title="独立澳门 IP 与我们的初心")
+
+    # Left Card: Commercialization & Independent Macau IP (x=0.65, y=1.68, w=5.80, h=5.12)
+    lx, ly, lw, lh = 0.65, 1.68, 5.80, 5.12
+    lc = add_rect(slide, lx, ly, lw, lh, fill=C_WHITE, border=C_LINE, border_pt=0.9, rounded=True, radius=0.04, shadow=True)
+    lb = add_rect(slide, lx, ly, lw, 0.09, fill=C_BLUE, border=None, rounded=False)
+    lt = add_textbox(slide, lx + 0.30, ly + 0.34, lw - 0.60, 0.50, "独立澳门 IP 延展", size_pt=24.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+
+    ip_pts = [
+        ("01", "对标本地原创标杆", "参考校友「何小涌」澳门乌龟 IP 路径，孵化青年独立文化品牌"),
+        ("02", "融入澳门「1+4」文旅", "以 16 处打卡图鉴联动历史城区实景漫游与文创周边"),
+        ("03", "拓展中葡文化续作", "从华人旧街出发，后续深挖澳门独有的中葡交融历史"),
+    ]
+    iy = ly + 1.12
+    for idx, (num, it, idesc) in enumerate(ip_pts):
+        g = 2 + idx
+        n_t = add_textbox(slide, lx + 0.30, iy, 0.58, 0.44, num, size_pt=22.0, color=C_BLUE, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
+        h_t = add_textbox(slide, lx + 0.96, iy, lw - 1.26, 0.40, it, size_pt=19.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+        d_t = add_textbox(slide, lx + 0.96, iy + 0.44, lw - 1.26, 0.64, idesc, size_pt=15.0, color=C_SUB, line_spacing=1.34)
+        for sh in (n_t, h_t, d_t):
+            tag_anim(sh, g, "FADE")
+        iy += 1.24
+
+    tag_anim(lc, 2, "FADE")
+    tag_anim(lb, 2, "WIPE_R")
+    tag_anim(lt, 2, "FADE")
+
+    # Right Card: Heartfelt Meaning for the 5 Teammates (x=6.88, y=1.68, w=5.80, h=5.12)
+    rx, ry, rw, rh = 6.88, 1.68, 5.80, 5.12
+    rc = add_rect(slide, rx, ry, rw, rh, fill=C_TINT_BLUE, border=C_BLUE, border_pt=1.0, rounded=True, radius=0.04, shadow=True)
+    rb = add_rect(slide, rx, ry, rw, 0.09, fill=C_RED, border=None, rounded=False)
+
+    # Warm golden dawn visual banner on top of right card (pure art, NO tiny caption!)
+    p_dawn = fit_image(ROOT / "assets" / "ui" / "ending_truth_v10.png", rw - 0.52, 1.82, "p15_dawn", crop_box=(0.0, 0.0, 1.0, 0.72))
+    pic_dawn = slide.shapes.add_picture(str(p_dawn), Inches(rx + 0.26), Inches(ry + 0.26), Inches(rw - 0.52), Inches(1.82))
+
+    rt = add_textbox(slide, rx + 0.30, ry + 2.28, rw - 0.60, 0.48, "这部作品对我们 5 个人的意义", size_pt=22.0, color=C_INK, bold=True, ea_font=FONT_SERIF)
+
+    meanings = [
+        ("异乡并肩", "离开澳门来内地求学后，五位高中老友从零重来、熬夜冲刺"),
+        ("乡音留存", "把记忆里的旧街烟火与粤语，做成大家玩得到的真实澳门"),
+        ("青春起点", "既是难忘的青春留念，也是澳门青年打造原创 IP 的第一步"),
+    ]
+    my = ry + 2.90
+    for idx, (mk, mv) in enumerate(meanings):
+        tb_m = slide.shapes.add_textbox(Inches(rx + 0.30), Inches(my), Inches(rw - 0.60), Inches(0.62))
+        tf_m = tb_m.text_frame
+        tf_m.word_wrap = True
+        add_rich_paragraph(
+            tf_m,
+            [
+                (f"{mk}  ｜  ", 16.0, C_RED if idx == 0 else C_BLUE, True, FONT_SANS, FONT_NUM),
+                (mv, 15.0, C_INK, False, FONT_SANS, FONT_NUM),
+            ],
+            line_spacing=1.32,
+            first=True,
+        )
+        tag_anim(tb_m, 5 + idx, "FLY_UP")
+        my += 0.68
+
+    for sh in (rc, rb, pic_dawn, rt):
+        tag_anim(sh, 5, "FADE")
+
+    set_notes(
+        slide,
+        """【P15｜独立澳门 IP 与我们的初心（情感升华）】主讲：洪鈿琰 ｜ 35 秒（累计 6:50，或控在 6:35）
+▶ 大字提词（真诚走心，放慢语速）：
+  • 商业化与延展：校友「何小涌」用一个澳门乌龟做成全澳熟知的原创 IP，给了我们很大启发——我们想把《澳诡实录》打造成属于澳门青年的独立原创 IP，用 16 处图鉴融入澳门「1+4」文旅打卡，后续再展开中葡文化续作
+  • 情感升华（对我们 5 个人的意义）：离开澳门来内地求学后，五个高中老友用这 20 天从零重来的熬夜并肩，把对家乡街巷和粤语的想念做成看得见、玩得到的作品——它既是我们五个人的青春留念，也是澳门年轻一代做原创文化 IP 的第一步
+  [按翻页 → 进 P16 致谢与扫码游玩]""",
+    )
+
+
+def build_p16(prs: Presentation, az_tr: Path, az_bl: Path, qr_path: Path) -> None:
+    """P16: Minimalist Standalone Thank-You + Modest Clean QR Code (NO '国内直连/免梯/走进赌城'!)."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_slide_bg(slide, C_BG)
+
+    # Delicate Azulejo corner filigrees
+    slide.shapes.add_picture(str(az_tr), Inches(10.20), Inches(0.0), Inches(3.13), Inches(3.13))
+    slide.shapes.add_picture(str(az_bl), Inches(0.0), Inches(4.37), Inches(3.13), Inches(3.13))
+
+    # Left clean Thank-you typography
+    bar = add_rect(slide, 1.15, 2.28, 0.90, 0.06, fill=C_BLUE, border=None, rounded=True, radius=0.5)
+    t_thx = add_textbox(slide, 1.12, 2.52, 6.80, 1.10, "感谢各位聆听", size_pt=52.0, color=C_INK, bold=True, ea_font=FONT_SERIF, letter_spacing_pt=2.5)
+    t_sub = add_textbox(slide, 1.15, 3.74, 6.40, 0.56, "敬请各位评委老师批评指正", size_pt=21.0, color=C_SUB, ea_font=FONT_SANS)
+    t_sig = add_textbox(slide, 1.15, 4.78, 6.40, 0.50, "菜農子弟  ·  《澳诡实录》", size_pt=20.0, color=C_BLUE, bold=True, ea_font=FONT_SERIF)
+
+    for sh in (bar, t_thx, t_sub, t_sig):
+        tag_anim(sh, 1, "FLY_UP" if sh is t_thx else "FADE")
+
+    # Right modest, clean QR code card (2.30" x 2.30" QR — balanced & crisp!)
+    qx, qy, qw, qh = 8.76, 1.96, 3.16, 3.58
+    qcard = add_rect(slide, qx, qy, qw, qh, fill=C_WHITE, border=C_LINE, border_pt=1.0, rounded=True, radius=0.05, shadow=True)
+    qr_s = 2.36
+    pic_qr = slide.shapes.add_picture(str(qr_path), Inches(qx + (qw - qr_s) / 2), Inches(qy + 0.30), Inches(qr_s), Inches(qr_s))
+    t_qr = add_textbox(slide, qx + 0.14, qy + 2.86, qw - 0.28, 0.48, "现在掏出手机即可扫码游玩", size_pt=15.5, color=C_BLUE, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
+
+    for sh in (qcard, pic_qr, t_qr):
+        tag_anim(sh, 2, "FADE")
+
+    add_textbox(slide, 11.98, 7.12, 0.72, 0.24, "16 / 16", size_pt=10.5, color=C_MUTED, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM, align=PP_ALIGN.RIGHT)
+
+    set_notes(
+        slide,
+        """【P16｜致谢与扫码游玩】主讲：洪鈿琰 ｜ 5–10 秒（停在此页致意鞠躬）
+▶ 结束语：
+  「谢谢各位评委老师聆听！现在掏出手机扫屏幕右侧二维码就可以直接试玩，请各位老师批评指正！」
+  [保持停留在 P16，两人齐向评委致意鞠躬]""",
     )
 
 
 # ---------------------------------------------------------------------------
-# PowerPoint COM export helper (optional PNG previews & static backup PDF)
+# PowerPoint COM Post-Processor: Varied Transitions + Staggered Animations + Native Audio/Video + PNG/PDF Export
 # ---------------------------------------------------------------------------
 
-def export_via_powerpoint(pptx_path: Path, png_dir: Path | None = None, pdf_path: Path | None = None) -> None:
-    """Use installed Microsoft PowerPoint COM via PowerShell to export crisp PNGs and/or PDF."""
-    import subprocess
+# Native PowerPoint EntryEffect constants per slide (1-indexed 1..16)
+SLIDE_TRANSITIONS = {
+    1: (3849, 0.45),   # ppEffectFadeSmoothly
+    2: (3849, 0.45),   # ppEffectFadeSmoothly
+    3: (3852, 0.50),   # ppEffectPushLeft  (Enter 玩法体验)
+    4: (1284, 0.42),   # ppEffectCoverLeft
+    5: (2819, 0.42),   # ppEffectWipeLeft
+    6: (3849, 0.38),   # ppEffectFadeSmoothly
+    7: (3852, 0.50),   # ppEffectPushLeft  (Enter 叙事结局)
+    8: (2052, 0.45),   # ppEffectUncoverLeft
+    9: (3852, 0.50),   # ppEffectPushLeft  (Enter 视听艺术)
+    10: (3849, 0.40),  # ppEffectFadeSmoothly
+    11: (3852, 0.50),  # ppEffectPushLeft  (Enter 程序技术)
+    12: (2819, 0.42),  # ppEffectWipeLeft
+    13: (3852, 0.50),  # ppEffectPushLeft  (Enter 开发历程)
+    14: (3852, 0.50),  # ppEffectPushLeft  (Enter 团队展望)
+    15: (3849, 0.45),  # ppEffectFadeSmoothly
+    16: (3849, 0.55),  # ppEffectFadeSmoothly
+}
 
-    pptx_abs = str(pptx_path.resolve())
-    ps_lines = [
-        "$ErrorActionPreference = 'Stop'",
-        "$ppt = New-Object -ComObject PowerPoint.Application",
-        "$pres = $ppt.Presentations.Open('" + pptx_abs.replace("'", "''") + "', $true, $false, $false)",
-        "try {",
-    ]
+
+def postprocess_in_powerpoint(
+    pptx_path: Path,
+    media_jobs: list[dict],
+    png_dir: Path | None = None,
+    pdf_path: Path | None = None,
+) -> None:
+    """Apply varied native transitions, staggered auto-animations, real WAV/MP4 embeds, and PNG/PDF exports via PowerPoint COM."""
+    cfg_path = CACHE_DIR / "com_postprocess_cfg.json"
+    cfg = {
+        "pptx": str(pptx_path.resolve()),
+        "transitions": {str(k): {"effect": v[0], "dur": v[1]} for k, v in SLIDE_TRANSITIONS.items()},
+        "media_jobs": media_jobs,
+        "png_dir": str(png_dir.resolve()) if png_dir else "",
+        "pdf_path": str(pdf_path.resolve()) if pdf_path else "",
+    }
+    cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+
     if png_dir is not None:
         png_dir.mkdir(parents=True, exist_ok=True)
-        ps_lines.append(
-            f"  $pres.Export('{str(png_dir.resolve()).replace(chr(39), chr(39)*2)}', 'PNG', 1920, 1080)"
-        )
+        for old in png_dir.glob("*.PNG"):
+            old.unlink()
     if pdf_path is not None:
         pdf_path.parent.mkdir(parents=True, exist_ok=True)
-        # 32 = ppSaveAsPDF
-        ps_lines.append(
-            f"  $pres.SaveAs('{str(pdf_path.resolve()).replace(chr(39), chr(39)*2)}', 32)"
-        )
-    ps_lines += [
-        "} finally {",
-        "  $pres.Close()",
-        "  $ppt.Quit()",
-        "  [System.Runtime.Interopservices.Marshal]::ReleaseComObject($pres) | Out-Null",
-        "  [System.Runtime.Interopservices.Marshal]::ReleaseComObject($ppt) | Out-Null",
-        "}",
-    ]
-    script = "\n".join(ps_lines)
-    res = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True)
+
+    ps_script = CACHE_DIR / "run_com_postprocess.ps1"
+    ps_code = r"""
+param([string]$CfgPath)
+$ErrorActionPreference = 'Stop'
+$cfg = Get-Content -Raw -Encoding UTF8 $CfgPath | ConvertFrom-Json
+
+$ppt = New-Object -ComObject PowerPoint.Application
+$pres = $ppt.Presentations.Open($cfg.pptx, $false, $false, $false)
+
+try {
+  # 1. Varied slide transitions + staggered auto-sequenced entrance animations
+  for ($si = 1; $si -le $pres.Slides.Count; $si++) {
+    $slide = $pres.Slides.Item($si)
+    $tkey = [string]$si
+    if ($cfg.transitions.PSObject.Properties.Name -contains $tkey) {
+      $tr = $cfg.transitions.$tkey
+      $slide.SlideShowTransition.EntryEffect = [int]$tr.effect
+      $slide.SlideShowTransition.Duration = [single]$tr.dur
+    }
+
+    # Collect ANIM_GG_EFFECT_* shapes and sort by group GG
+    $items = @()
+    foreach ($sh in $slide.Shapes) {
+      if ($sh.Name -match '^ANIM_(\d+)_(FADE|FLY_UP|WIPE_R|WIPE_D|ZOOM)_') {
+        $items += [PSCustomObject]@{
+          Shape  = $sh
+          Group  = [int]$Matches[1]
+          Effect = $Matches[2]
+        }
+      }
+    }
+    $sorted = $items | Sort-Object Group
+    $seq = $slide.TimeLine.MainSequence
+    foreach ($it in $sorted) {
+      $delay = [single]([Math]::Max(0.0, ($it.Group - 1) * 0.13))
+      $effId = 10   # msoAnimEffectFade
+      $dirId = 0
+      $dur   = 0.36
+      if ($it.Effect -eq 'FLY_UP') {
+        $effId = 2   # msoAnimEffectFly
+        $dirId = 13  # msoAnimDirectionUp (from bottom)
+        $dur   = 0.42
+      } elseif ($it.Effect -eq 'WIPE_R') {
+        $effId = 22  # msoAnimEffectWipe
+        $dirId = 14  # msoAnimDirectionLeft -> wipes left-to-right!
+        $dur   = 0.36
+      } elseif ($it.Effect -eq 'WIPE_D') {
+        $effId = 22
+        $dirId = 10  # msoAnimDirectionDown
+        $dur   = 0.32
+      } elseif ($it.Effect -eq 'ZOOM') {
+        $effId = 23  # msoAnimEffectZoom
+        $dirId = 0
+        $dur   = 0.38
+      }
+      # Trigger = 2 (msoAnimTriggerWithPrevious) -> plays automatically on slide entry, zero extra clicks!
+      $eff = $seq.AddEffect($it.Shape, $effId, 0, 2)
+      if ($dirId -ne 0) {
+        try { $eff.EffectParameters.Direction = $dirId } catch {}
+      }
+      $eff.Timing.Duration = [single]$dur
+      $eff.Timing.TriggerDelayTime = $delay
+      if ($effId -eq 2) {
+        try { $eff.Timing.SmoothEnd = 0.25 } catch {}
+      }
+    }
+  }
+
+  # 2. Embed genuine clickable WAV audio players (P10) and/or 3/4-screen auto-play MP4 (P2)
+  foreach ($job in $cfg.media_jobs) {
+    $slide = $pres.Slides.Item([int]$job.slide_idx)
+    $m = $slide.Shapes.AddMediaObject2($job.path, $false, $true, [single]$job.x_pt, [single]$job.y_pt, [single]$job.w_pt, [single]$job.h_pt)
+    if ($job.kind -eq 'audio') {
+      if ($job.icon -and (Test-Path $job.icon)) {
+        $m.MediaFormat.SetDisplayPictureFromFile($job.icon)
+      }
+      # Re-apply exact dimensions AFTER SetDisplayPictureFromFile (which resets W/H to PNG raw px!)
+      $m.LockAspectRatio = 0
+      $m.Left   = [single]$job.x_pt
+      $m.Top    = [single]$job.y_pt
+      $m.Width  = [single]$job.w_pt
+      $m.Height = [single]$job.h_pt
+      # AddMediaObject2 already attaches native click-to-play/pause interactive sequence (MainSeq=0)!
+      $m.AnimationSettings.PlaySettings.PlayOnEntry = 0
+      $m.AnimationSettings.PlaySettings.HideWhileNotPlaying = 0
+    } elseif ($job.kind -eq 'video') {
+      if ($job.poster -and (Test-Path $job.poster)) {
+        $m.MediaFormat.SetDisplayPictureFromFile($job.poster)
+      }
+      $m.LockAspectRatio = 0
+      $m.Left   = [single]$job.x_pt
+      $m.Top    = [single]$job.y_pt
+      $m.Width  = [single]$job.w_pt
+      $m.Height = [single]$job.h_pt
+      $m.AnimationSettings.PlaySettings.PlayOnEntry = -1
+      $m.AnimationSettings.PlaySettings.HideWhileNotPlaying = 0
+      $seq = $slide.TimeLine.MainSequence
+      for ($ei = $seq.Count; $ei -ge 1; $ei--) {
+        $e = $seq.Item($ei)
+        if ($e.Shape.Id -eq $m.Id) { $e.Delete() }
+      }
+      $vEff = $seq.AddEffect($m, 83, 0, 2) # Auto-play on entry!
+      $vEff.Timing.TriggerDelayTime = 0.1
+    }
+  }
+
+  $pres.Save()
+
+  if ($cfg.png_dir -ne '') {
+    $pres.Export($cfg.png_dir, 'PNG', 1920, 1080)
+  }
+  if ($cfg.pdf_path -ne '') {
+    $pres.SaveAs($cfg.pdf_path, 32)
+  }
+} finally {
+  $pres.Close()
+  $ppt.Quit()
+  [System.Runtime.Interopservices.Marshal]::ReleaseComObject($pres) | Out-Null
+  [System.Runtime.Interopservices.Marshal]::ReleaseComObject($ppt) | Out-Null
+}
+"""
+    ps_script.write_text(ps_code, encoding="utf-8-sig")
+    res = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps_script), "-CfgPath", str(cfg_path)],
+        capture_output=True,
+        text=True,
+    )
     if res.returncode != 0:
-        raise RuntimeError(f"PowerPoint COM export failed:\n{res.stderr}\n{res.stdout}")
+        raise RuntimeError(f"PowerPoint COM post-processing failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build 《澳诡实录》 11-slide MAKERS Finals PPTX.")
-    parser.add_argument("--embed-media", action="store_true", help="Embed finished 50s MP4 (auto-play) + 3 GIFs")
-    parser.add_argument("--export-png", action="store_true", help="Export 1920x1080 PNG of each slide via PowerPoint")
+    parser = argparse.ArgumentParser(description="Build V2 16-slide Azulejo-Ivory Finals PPTX.")
+    parser.add_argument("--embed-media", action="store_true", help="Embed finished 50s MP4 inside P2 3/4 frame")
+    parser.add_argument("--export-png", action="store_true", help="Export 1920x1080 PNG of all 16 slides via PowerPoint")
     parser.add_argument("--export-pdf", action="store_true", help="Export static backup PDF via PowerPoint")
     args = parser.parse_args()
 
@@ -2062,49 +1870,56 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     qr_path = ensure_qr_image()
-    azulejo_path = ensure_azulejo_watermark()
-    scrim_path = ensure_cover_scrim()
-    poster_path = ensure_p2_cinema_poster()
+    az_tr = ensure_azulejo_light_corner("tr")
+    az_bl = ensure_azulejo_light_corner("bl")
+    poster_path = ensure_p2_poster()
 
     prs = Presentation()
     prs.slide_width = SLIDE_W
     prs.slide_height = SLIDE_H
 
-    build_p1(prs, azulejo_path, scrim_path)
-    build_p2(prs, poster_path, embed_media=args.embed_media)
+    media_jobs: list[dict] = []
+
+    build_p1(prs, az_bl)
+    build_p2(prs, poster_path, embed_media=args.embed_media, media_jobs=media_jobs)
     build_p3(prs)
-    build_p4(prs, embed_media=args.embed_media)
-    build_p5(prs, embed_media=args.embed_media)
+    build_p4(prs)
+    build_p5(prs)
     build_p6(prs)
     build_p7(prs)
     build_p8(prs)
     build_p9(prs)
-    build_p10(prs)
-    build_p11(prs, azulejo_path, qr_path)
+    build_p10(prs, media_jobs=media_jobs)
+    build_p11(prs)
+    build_p12(prs)
+    build_p13(prs)
+    build_p14(prs)
+    build_p15(prs)
+    build_p16(prs, az_tr, az_bl, qr_path)
 
     if args.embed_media:
-        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_终版含视频GIF_菜農子弟.pptx"
-        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_无动画备份_菜農子弟.pdf"
-        png_dir = CACHE_DIR / "preview_embedded"
+        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_清爽16页终版含视频_菜農子弟.pptx"
+        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_清爽16页无动画备份_菜農子弟.pdf"
+        png_dir = CACHE_DIR / "preview_v2_embedded"
     else:
-        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_占位预览版_菜農子弟.pptx"
-        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_占位预览版_静态PDF.pdf"
-        png_dir = CACHE_DIR / "preview_placeholder"
+        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_清爽16页版_菜農子弟.pptx"
+        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_清爽16页版_静态PDF.pdf"
+        png_dir = CACHE_DIR / "preview_v2_main"
 
     prs.save(str(out_pptx))
-    size_mb = out_pptx.stat().st_size / (1024 * 1024)
-    print(f"OK  Saved PPTX ({size_mb:.2f} MB): {out_pptx}")
+    postprocess_in_powerpoint(
+        out_pptx,
+        media_jobs=media_jobs,
+        png_dir=png_dir if args.export_png else None,
+        pdf_path=out_pdf if args.export_pdf else None,
+    )
 
-    if args.export_png or args.export_pdf:
-        export_via_powerpoint(
-            out_pptx,
-            png_dir=png_dir if args.export_png else None,
-            pdf_path=out_pdf if args.export_pdf else None,
-        )
-        if args.export_png:
-            print(f"OK  Exported 11 PNG previews to: {png_dir}")
-        if args.export_pdf:
-            print(f"OK  Exported static PDF backup to: {out_pdf}")
+    size_mb = out_pptx.stat().st_size / (1024 * 1024)
+    print(f"OK  Built 16-slide V2 PPTX ({size_mb:.2f} MB): {out_pptx}")
+    if args.export_png:
+        print(f"OK  Exported 16 PNGs to: {png_dir}")
+    if args.export_pdf:
+        print(f"OK  Exported static PDF to: {out_pdf}")
 
 
 if __name__ == "__main__":
