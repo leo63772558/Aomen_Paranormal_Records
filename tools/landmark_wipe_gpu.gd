@@ -44,6 +44,10 @@ func _ready() -> void:
 			out_dir = arg.substr(6)
 		elif arg.begins_with("--dur="):
 			dur_sec = float(arg.substr(6))
+		elif arg.begins_with("--wstart="):
+			wipe_start = float(arg.substr(9))
+		elif arg.begins_with("--wend="):
+			wipe_end = float(arg.substr(7))
 		elif arg == "--darksand":
 			dark_sand = true
 
@@ -96,11 +100,15 @@ void fragment() {
 	vec3 col_real = texture(tex_real, cover_uv(uv, real_size, zoom)).rgb;
 	vec3 col_game = texture(tex_game, cover_uv(uv, game_size, zoom)).rgb;
 
-	// Subtle cinematic contrast grade on real photo; when dark_sand > 0.5, deepen sand & twilight contrast for Hac Sa night match!
+	// Subtle cinematic contrast grade on real photo; when dark_sand > 0.5, suppress warm yellow streetlight spill on lower sand so Hac Sa matches dark mineral sand while keeping sky & coastal lights crisp!
 	if (dark_sand > 0.5) {
+		float sand_mask = smoothstep(0.50, 0.72, uv.y);
 		float luma = dot(col_real, vec3(0.299, 0.587, 0.114));
-		vec3 desat = mix(vec3(luma), col_real, 0.52);
-		col_real = pow(max(desat, vec3(0.001)), vec3(1.52)) * vec3(0.76, 0.80, 0.86);
+		float warmth = clamp((col_real.r - col_real.b) * 2.2, 0.0, 1.0);
+		vec3 cool_dark = vec3(luma) * vec3(0.74, 0.80, 0.88);
+		vec3 sand_graded = mix(col_real, cool_dark, 0.78 * sand_mask + 0.14);
+		float gamma_pow = mix(1.10, 1.95, sand_mask * (0.65 + 0.35 * warmth));
+		col_real = pow(max(sand_graded, vec3(0.001)), vec3(gamma_pow)) * mix(vec3(0.95, 0.98, 1.03), vec3(0.60, 0.66, 0.74), sand_mask);
 	} else {
 		col_real = mix(col_real, col_real * vec3(0.97, 0.99, 1.03), 0.25);
 	}

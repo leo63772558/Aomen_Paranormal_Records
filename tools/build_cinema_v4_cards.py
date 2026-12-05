@@ -64,11 +64,11 @@ def render_png(browser: Path, html_text: str, out_png: Path, transparent: bool =
 
 # ZERO unnecessary tiny English filler — BIG, CLEAN, COMMANDING CHINESE TITLES!
 BLACK_CARDS = [
-    ("v4_card_opening", "原本，只是周末两日游", "normal", 88),
-    ("v4_card_night", "入夜，一切都变了", "crimson", 88),
-    ("v4_card_landmarks", "所有地标 · 高度还原", "gold", 94),
-    ("v4_card_opera", "非遗粤剧 · 肉铺追魂", "gold", 88),
-    ("v4_card_bus33", "33 路末班车", "normal", 96),
+    ("v4_card_opening", "原本，只是周末两日游", "normal", 94),
+    ("v4_card_night", "入夜，一切都变了", "crimson", 94),
+    ("v4_card_landmarks", "所有地标 · 高度还原", "gold", 98),
+    ("v4_card_opera", "非遗粤剧 · 肉铺追魂", "gold", 94),
+    ("v4_card_bus33", "33 路末班车", "normal", 102),
 ]
 
 # Prominent opening Macau landmark location overlays (68px HUGE centered top banner!)
@@ -175,13 +175,13 @@ html, body {{
         render_png(browser, html, out, transparent=True)
         print(f"OK  {out.name}")
 
-    # 3. Huge, clean, minimal corner badges for the 3 GPU gold-line landmark wipes
+    # 3. Huge 58~64px, high-contrast corner plaques for the 3 GPU gold-line landmark wipes
     for name, side, label, gold_hi in WIPE_BADGES:
         is_left = side == "left"
-        pos_css = "left: 52px; bottom: 52px;" if is_left else "right: 52px; bottom: 52px;"
-        border_side = "border-left: 6px solid #F0CA72;" if is_left else "border-right: 6px solid #F0CA72;"
-        txt_col = "#FCE6A6" if gold_hi else "#F8F2E4"
-        fsize = "44px" if gold_hi else "42px"
+        pos_css = "left: 48px; bottom: 44px;" if is_left else "right: 48px; bottom: 44px;"
+        border_side = "border-left: 8px solid #F2CE74;" if is_left else "border-right: 8px solid #F2CE74;"
+        txt_col = "#FCE9A8" if gold_hi else "#FAF4E6"
+        fsize = "58px" if len(label) >= 10 else "64px"
         html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html, body {{
   margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden;
@@ -189,17 +189,18 @@ html, body {{
 }}
 .badge {{
   position: absolute; {pos_css}
-  padding: 18px 34px;
-  background: rgba(8, 16, 13, 0.88);
-  border: 1px solid rgba(232, 188, 96, 0.56);
+  padding: 20px 38px;
+  background: rgba(7, 15, 12, 0.91);
+  border: 2px solid rgba(238, 194, 100, 0.68);
   {border_side}
-  border-radius: 3px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
+  border-radius: 4px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.84);
   font-family: 'STZhongsong', 'FangSong', 'SimSun', serif;
-  font-size: {fsize}; font-weight: 700; letter-spacing: 5px;
+  font-size: {fsize}; font-weight: 700; letter-spacing: 6px;
   color: {txt_col};
-  text-shadow: 0 3px 12px rgba(0,0,0,0.95);
+  text-shadow: 0 0 22px rgba(224,174,78,0.40), 0 4px 14px rgba(0,0,0,0.96);
   white-space: nowrap;
+  line-height: 1.15;
 }}
 </style></head><body>
 <div class="badge">{label}</div>

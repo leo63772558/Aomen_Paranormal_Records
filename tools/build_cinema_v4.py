@@ -119,14 +119,31 @@ def _ppm_ok(seq_dir: Path, want: int) -> bool:
     return files[0].read_bytes()[:20].startswith(b"P6\n1920 1080\n255\n")
 
 
+def ensure_hacsa_battle_still() -> Path:
+    """Extract clean native 1080p 2K shoreline battle still (Dawen + Butcher + wide black sand + waves, zero toast)."""
+    out = V4_WORK / "game_hacsa_battle_2k.png"
+    V4_WORK.mkdir(parents=True, exist_ok=True)
+    if not out.exists():
+        run_cmd(
+            [
+                str(FFMPEG), "-y", "-hide_banner", "-loglevel", "error",
+                "-ss", "1384.80", "-i", str(SRC_2K),
+                "-vf", "crop=2516:1416:22:24,scale=1920:1080:flags=lanczos",
+                "-vframes", "1", str(out),
+            ],
+            "extract clean 2K Hac Sa black-sand shoreline battle frame (1384.80s)",
+        )
+    return out
+
+
 def render_gpu_cards() -> None:
     SEQS_DIR.mkdir(parents=True, exist_ok=True)
     jobs = [
-        ("v4_card_opening", CARDS_DIR / "v4_card_opening.png", 0.90, 1.00, 1.036, 0.50, 0.50, 0.22, 0.00, 0.18),
-        ("v4_card_night", CARDS_DIR / "v4_card_night.png", 0.85, 1.00, 1.045, 0.50, 0.50, 0.12, 0.00, 0.14),
-        ("v4_card_landmarks", CARDS_DIR / "v4_card_landmarks.png", 0.90, 1.00, 1.045, 0.50, 0.50, 0.14, 0.00, 0.16),
-        ("v4_card_opera", CARDS_DIR / "v4_card_opera.png", 0.85, 1.00, 1.042, 0.50, 0.50, 0.14, 0.00, 0.16),
-        ("v4_card_bus33", CARDS_DIR / "v4_card_bus33.png", 0.80, 1.00, 1.038, 0.50, 0.50, 0.14, 0.00, 0.14),
+        ("v42_card_opening", CARDS_DIR / "v4_card_opening.png", 0.85, 1.00, 1.036, 0.50, 0.50, 0.20, 0.00, 0.16),
+        ("v42_card_night", CARDS_DIR / "v4_card_night.png", 0.75, 1.00, 1.045, 0.50, 0.50, 0.12, 0.00, 0.14),
+        ("v42_card_landmarks", CARDS_DIR / "v4_card_landmarks.png", 0.75, 1.00, 1.045, 0.50, 0.50, 0.12, 0.00, 0.14),
+        ("v42_card_opera", CARDS_DIR / "v4_card_opera.png", 0.75, 1.00, 1.042, 0.50, 0.50, 0.12, 0.00, 0.14),
+        ("v42_card_bus33", CARDS_DIR / "v4_card_bus33.png", 0.70, 1.00, 1.038, 0.50, 0.50, 0.12, 0.00, 0.14),
         ("v4_endcard_270", CARDS_DIR / "v4_endcard_1080p.png", 2.70, 1.00, 1.038, 0.62, 0.48, 0.42, 0.00, 0.25),
     ]
     for name, src, dur, z0, z1, fx, fy, fib, fow, fob in jobs:
@@ -158,13 +175,14 @@ def render_gpu_cards() -> None:
 
 def render_landmark_wipes() -> None:
     bunker_still = STILLS_DIR / "game_bunker_gate.png"
-    hacsa_still = STILLS_DIR / "game_hacsa_beach.png"
+    hacsa_still = ensure_hacsa_battle_still()
+    # Generous 2.55s per landmark wipe: 0.75s Real hold -> 0.85s Gold-Line Glide -> 0.95s Game hold!
     wipes = [
-        ("v4_wipe_stpaul", REAL_STPAUL, GAME_STPAUL, CARDS_DIR / "badge_stpaul_real.png", CARDS_DIR / "badge_stpaul_game.png", 2.05, False),
-        ("v4_wipe_bunker", REAL_BUNKER, bunker_still, CARDS_DIR / "badge_bunker_real.png", CARDS_DIR / "badge_bunker_game.png", 2.05, False),
-        ("v4_wipe_hacsa", REAL_HACSA_NIGHT, hacsa_still, CARDS_DIR / "badge_hacsa_real.png", CARDS_DIR / "badge_hacsa_game.png", 2.05, True),
+        ("v42_wipe_stpaul", REAL_STPAUL, GAME_STPAUL, CARDS_DIR / "badge_stpaul_real.png", CARDS_DIR / "badge_stpaul_game.png", 2.55, 0.75, 1.60, False),
+        ("v42_wipe_bunker", REAL_BUNKER, bunker_still, CARDS_DIR / "badge_bunker_real.png", CARDS_DIR / "badge_bunker_game.png", 2.55, 0.75, 1.60, False),
+        ("v42_wipe_hacsa", REAL_HACSA_NIGHT, hacsa_still, CARDS_DIR / "badge_hacsa_real.png", CARDS_DIR / "badge_hacsa_game.png", 2.55, 0.75, 1.60, True),
     ]
-    for name, real_p, game_p, lr_p, lg_p, dur, dark_sand in wipes:
+    for name, real_p, game_p, lr_p, lg_p, dur, wstart, wend, dark_sand in wipes:
         out_seq = SEQS_DIR / name
         want = int(round(dur * 60))
         if _ppm_ok(out_seq, want):
@@ -180,6 +198,8 @@ def render_landmark_wipes() -> None:
             f"--lgame={lg_p.resolve()}",
             f"--out={out_seq.resolve()}",
             f"--dur={dur:.2f}",
+            f"--wstart={wstart:.2f}",
+            f"--wend={wend:.2f}",
         ]
         if dark_sand:
             args.append("--darksand")
@@ -246,51 +266,54 @@ def build_real_organic_audio(jiamin_promise_wav: Path) -> Path:
     # 47.40-50.00  1080p St. Paul's Clean Endcard (60fps smooth)
 
     audio_tracks = [
-        # --- ACT I: Opening Card + Warm Macau Crossing + Setup Promise (00.00 - 11.25, ZERO bleed into nightfall!) ---
-        (demo / "bgm_crossing.wav", 0, 0.34, "atrim=0:11.22,afade=t=in:st=0:d=0.45,afade=t=out:st=10.72:d=0.50"),
-        (v6v / "bus_handrail_4lang_v6.wav", 2900, 1.32, "atrim=0:1.85,afade=t=out:st=1.60:d=0.25"),
-        (demo / "pickup_coin.wav", 3320, 0.96, ""),
-        (demo / "pickup_camera.wav", 6280, 1.15, ""),
-        (jiamin_promise_wav, 6520, 1.48, "atrim=0:4.74"),
+        # --- ACT I: Opening Card + Warm Macau Crossing + Setup Promise (00.00 - 10.65, ZERO bleed into nightfall!) ---
+        (demo / "bgm_crossing.wav", 0, 0.34, "atrim=0:10.65,afade=t=in:st=0:d=0.45,afade=t=out:st=10.15:d=0.50"),
+        (v6v / "bus_handrail_4lang_v6.wav", 2650, 1.32, "atrim=0:1.68,afade=t=out:st=1.45:d=0.23"),
+        (demo / "pickup_coin.wav", 3050, 0.96, ""),
+        (demo / "pickup_camera.wav", 5700, 1.15, ""),
+        (jiamin_promise_wav, 5920, 1.48, "atrim=0:4.74"),
 
-        # --- ACT II-a: Night Falls & Tragedy (11.30 - 18.00) ---
-        (demo / "scare_door_bang.wav", 11300, 1.15, ""),
-        (demo / "scare_bulb_pop.wav", 11320, 0.92, ""),
-        (demo / "power_failure_026.wav", 12150, 0.65, "atrim=0:1.40,afade=t=out:st=1.12:d=0.28"),
-        (demo / "jumpscare_shriek_122.wav", 12820, 0.78, "atrim=0:0.75,afade=t=out:st=0.50:d=0.25"),
-        (v6v / "ahhao_dying_v6.wav", 13620, 1.48, "atrim=0:4.38,afade=t=out:st=4.22:d=0.16"),
+        # --- ACT II-a: Night Falls + Tragedy + Room 304 Peephole Eyeball Scare (10.70 - 18.50) ---
+        (demo / "scare_door_bang.wav", 10700, 1.15, ""),
+        (demo / "scare_bulb_pop.wav", 10720, 0.92, ""),
+        (demo / "power_failure_026.wav", 11450, 0.65, "atrim=0:1.30,afade=t=out:st=1.02:d=0.28"),
+        (demo / "jumpscare_shriek_122.wav", 12100, 0.78, "atrim=0:0.70,afade=t=out:st=0.45:d=0.25"),
+        (v6v / "ahhao_dying_v6.wav", 12820, 1.48, "atrim=0:4.36,afade=t=out:st=4.18:d=0.18"),
+        # [17.20 - 17.42: 0.22s dark Room 304 door tension breath -> 17.42 BOOM! 2K Bloodshot Eyeball in Brass Peephole!]
+        (v6 / "peephole_grudge_croak_v6.wav", 17420, 1.36, "atrim=0:1.06,afade=t=out:st=0.88:d=0.18"),
+        (demo / "scare_door_bang.wav", 17420, 1.10, "lowpass=f=320,atrim=0:0.95,afade=t=out:st=0.72:d=0.23"),
 
-        # --- ACT II-b: Real Landmarks 3x Wipes + St. Paul's Crypt (18.00 - 26.90, REAL bgm_bunker_dread! NO OPERA!) ---
-        (demo / "boss_roar_impact.wav", 18000, 0.72, "lowpass=f=240,atrim=0:1.25,afade=t=out:st=0.85:d=0.40"),
-        (demo / "bgm_bunker_dread.wav", 18050, 0.56, "atrim=0:8.85,afade=t=in:st=0:d=0.35,afade=t=out:st=8.40:d=0.45"),
-        (demo / "scare_pipe_scrape.wav", 19450, 0.28, "lowpass=f=1100,atrim=0:0.75,afade=t=in:st=0:d=0.18,afade=t=out:st=0.48:d=0.27"),
-        (demo / "scare_pipe_scrape.wav", 21500, 0.28, "lowpass=f=1100,atrim=0:0.75,afade=t=in:st=0:d=0.18,afade=t=out:st=0.48:d=0.27"),
-        (demo / "beach_waves_ambience.wav", 23050, 0.40, "atrim=0:2.00,afade=t=in:st=0:d=0.25,afade=t=out:st=1.65:d=0.35"),
-        (demo / "jumpscare_priest_v10.wav", 25550, 0.58, "atrim=0:1.30,afade=t=in:st=0:d=0.12,afade=t=out:st=0.95:d=0.35"),
+        # --- ACT II-b: Real Landmarks 3x 2.55s Wipes + St. Paul's Crypt (18.50 - 28.55, REAL bgm_bunker_dread! NO OPERA!) ---
+        (demo / "boss_roar_impact.wav", 18500, 0.70, "lowpass=f=240,atrim=0:1.25,afade=t=out:st=0.85:d=0.40"),
+        (demo / "bgm_bunker_dread.wav", 18550, 0.56, "atrim=0:9.95,afade=t=in:st=0:d=0.35,afade=t=out:st=9.45:d=0.50"),
+        (demo / "scare_pipe_scrape.wav", 20200, 0.28, "lowpass=f=1100,atrim=0:0.75,afade=t=in:st=0:d=0.18,afade=t=out:st=0.48:d=0.27"),
+        (demo / "scare_pipe_scrape.wav", 22750, 0.28, "lowpass=f=1100,atrim=0:0.75,afade=t=in:st=0:d=0.18,afade=t=out:st=0.48:d=0.27"),
+        (demo / "beach_waves_ambience.wav", 24450, 0.42, "atrim=0:2.40,afade=t=in:st=0:d=0.25,afade=t=out:st=2.05:d=0.35"),
+        (demo / "jumpscare_priest_v10.wav", 27300, 0.58, "atrim=0:1.20,afade=t=in:st=0:d=0.12,afade=t=out:st=0.88:d=0.32"),
 
-        # --- ACT III: Ch3 Butcher Shop ONLY -> 78rpm Cantonese Opera《蝴蝶梦》! (26.95 - 31.65) ---
-        (demo / "scare_door_bang.wav", 26950, 0.88, "lowpass=f=380"),
-        (v6 / "cantonese_opera_butterfly_v6.wav", 26980, 0.84, "atrim=0:4.68,afade=t=in:st=0:d=0.20,afade=t=out:st=4.32:d=0.36"),
-        (v6 / "jumpscare_butcher_v6.wav", 29750, 0.88, "atrim=0:1.90,afade=t=out:st=1.60:d=0.30"),
+        # --- ACT III: Ch3 Butcher Shop ONLY -> 78rpm Cantonese Opera《蝴蝶梦》! (28.55 - 32.65) ---
+        (demo / "scare_door_bang.wav", 28550, 0.88, "lowpass=f=380"),
+        (v6 / "cantonese_opera_butterfly_v6.wav", 28580, 0.84, "atrim=0:4.04,afade=t=in:st=0:d=0.20,afade=t=out:st=3.68:d=0.36"),
+        (v6 / "jumpscare_butcher_v6.wav", 30950, 0.88, "atrim=0:1.68,afade=t=out:st=1.38:d=0.30"),
 
-        # --- ACT IV: Bus 33 Triple Beat + Pipe Payoff + High-Voltage Climax (31.70 - 41.70, REAL chase_urgent_122!) ---
-        (demo / "scare_door_bang.wav", 31700, 0.95, ""),
-        (demo / "chase_urgent_122.wav", 31800, 0.46, "atrim=0:9.88,afade=t=in:st=0:d=0.25,afade=t=out:st=9.72:d=0.16"),
-        (v6v / "bus_anomaly_pa_v6.wav", 32550, 1.46, "atrim=0:3.70,afade=t=out:st=3.45:d=0.25"),
-        (demo / "window_slap.wav", 35100, 1.22, ""),
-        (demo / "bus_bell_chime.wav", 36600, 1.32, ""),
-        # PAYOFF: Two short, one long pipe knock echoing 06.50 promise!
-        (demo / "step_metal_0.wav", 38350, 1.28, ""),
-        (demo / "step_metal_0.wav", 38730, 1.28, ""),
-        (demo / "step_metal_1.wav", 39280, 1.36, ""),
-        # Electric arc + real organic boss roar impact -> HARD CUT TO DEAD SILENCE AT 41.70!
-        (demo / "electric_arc_blast.wav", 40750, 1.10, "atrim=0:0.94,afade=t=out:st=0.78:d=0.16"),
-        (demo / "boss_roar_impact.wav", 40780, 0.85, "lowpass=f=320,atrim=0:0.91,afade=t=out:st=0.75:d=0.16"),
+        # --- ACT IV: Bus 33 Triple Beat + Pipe Payoff + High-Voltage Climax (32.65 - 41.85, REAL chase_urgent_122!) ---
+        (demo / "scare_door_bang.wav", 32650, 0.95, ""),
+        (demo / "chase_urgent_122.wav", 32750, 0.46, "atrim=0:9.08,afade=t=in:st=0:d=0.25,afade=t=out:st=8.92:d=0.16"),
+        (v6v / "bus_anomaly_pa_v6.wav", 33400, 1.46, "atrim=0:3.50,afade=t=out:st=3.25:d=0.25"),
+        (demo / "window_slap.wav", 35750, 1.22, ""),
+        (demo / "bus_bell_chime.wav", 37100, 1.32, ""),
+        # PAYOFF: Two short, one long pipe knock echoing 05.90 promise!
+        (demo / "step_metal_0.wav", 38650, 1.28, ""),
+        (demo / "step_metal_0.wav", 39020, 1.28, ""),
+        (demo / "step_metal_1.wav", 39550, 1.36, ""),
+        # Electric arc + real organic boss roar impact -> HARD CUT TO DEAD SILENCE AT 41.85!
+        (demo / "electric_arc_blast.wav", 40900, 1.10, "atrim=0:0.94,afade=t=out:st=0.78:d=0.16"),
+        (demo / "boss_roar_impact.wav", 40930, 0.85, "lowpass=f=320,atrim=0:0.91,afade=t=out:st=0.75:d=0.16"),
 
-        # --- [41.70 - 42.30: 0.60s ABSOLUTE DEAD SILENCE BREATH!] ---
-        # --- ACT V:「阿豪呢？」-> Assisted Walk Out -> St. Paul's Clean Cover (42.30 - 50.00) ---
-        (v6v / "jiamin_ch6_where_ahhao_v6.wav", 42300, 1.52, "atrim=0:3.40,afade=t=out:st=3.22:d=0.18"),
-        (demo / "bgm_after_the_tide.wav", 44500, 0.78, "atrim=0:5.50,afade=t=in:st=0:d=0.95,afade=t=out:st=4.85:d=0.65"),
+        # --- [41.85 - 42.45: 0.60s ABSOLUTE DEAD SILENCE BREATH!] ---
+        # --- ACT V:「阿豪呢？」-> Assisted Walk Out -> St. Paul's Clean Cover (42.45 - 50.00) ---
+        (v6v / "jiamin_ch6_where_ahhao_v6.wav", 42450, 1.52, "atrim=0:3.35,afade=t=out:st=3.17:d=0.18"),
+        (demo / "bgm_after_the_tide.wav", 44600, 0.78, "atrim=0:5.40,afade=t=in:st=0:d=0.95,afade=t=out:st=4.75:d=0.65"),
     ]
 
     a_inputs: list[str] = []
@@ -336,46 +359,47 @@ def render_v4_single_pass_master(mixed_wav: Path) -> None:
     if not _ppm_ok(HANDPRINT_CACHED, 108):
         raise RuntimeError(f"Missing cached 1080p Bus 33 handprints at {HANDPRINT_CACHED}")
 
-    # EXACT 50.00s timeline (27 clean segments):
+    # EXACT 50.00s V4.2 DEFINITIVE timeline (28 clean segments):
     # ("src_ov", start_s, in_dur, out_dur, extra_vf, overlay_png) | ("src", ...) | ("seq", dir, dur) | ("blk", dur)
     timeline = [
-        # Act I: Opening Black Card + HKZM Bridge + Transmac MOP $6 + St. Paul's Photo + Jiamin Knock Promise Setup (00.00 - 11.30)
-        ("seq", SEQS_DIR / "v4_card_opening", 0.90),                                                                # 00.00-00.90 原本，只是周末两日游
-        ("src_ov", 173.00, 1.95, 1.95, "fade=t=in:st=0:d=0.16:color=black", CARDS_DIR / "ov_hkzm_bus.png"),       # 00.90-02.85 港珠澳大桥 · 金巴跨海 (68px!)
-        ("src_ov", 185.00, 1.95, 1.95, "", CARDS_DIR / "ov_transmac_bus.png"),                                     # 02.85-04.80 澳门口岸 · 新福利巴士 MOP $6 (68px!)
-        ("src", 212.45, 1.70, 1.70, "fade=t=out:st=1.54:d=0.16:color=white"),                                      # 04.80-06.50 Green viewfinder + flash
-        ("src", 294.20, 4.80, 4.80, "fade=t=in:st=0:d=0.14:color=white,fade=t=out:st=4.62:d=0.18:color=black"),    # 06.50-11.30 Jiamin promise!
+        # Act I: Opening Black Card + HKZM Bridge + Transmac MOP $6 + St. Paul's Photo + Jiamin Knock Promise Setup (00.00 - 10.70)
+        ("seq", SEQS_DIR / "v42_card_opening", 0.85),                                                               # 00.00-00.85 原本，只是周末两日游
+        ("src_ov", 173.00, 1.75, 1.75, "fade=t=in:st=0:d=0.16:color=black", CARDS_DIR / "ov_hkzm_bus.png"),        # 00.85-02.60 港珠澳大桥 · 金巴跨海 (68px!)
+        ("src_ov", 185.00, 1.75, 1.75, "", CARDS_DIR / "ov_transmac_bus.png"),                                      # 02.60-04.35 澳门口岸 · 新福利巴士 MOP $6 (68px!)
+        ("src", 212.55, 1.55, 1.55, "fade=t=out:st=1.39:d=0.16:color=white"),                                       # 04.35-05.90 Green viewfinder + flash
+        ("src", 294.20, 4.80, 4.80, "fade=t=in:st=0:d=0.14:color=white,fade=t=out:st=4.62:d=0.18:color=black"),     # 05.90-10.70 Jiamin promise!
 
-        # Act II-a: Night Falls & Tragedy (11.30 - 18.00)
-        ("seq", SEQS_DIR / "v4_card_night", 0.85),                                                                  # 11.30-12.15 入夜，一切都变了
-        ("src", 380.40, 1.45, 1.45, "fade=t=in:st=0:d=0.08:color=black"),                                          # 12.15-13.60 Full-screen ghost!
-        ("src", 398.00, 4.40, 4.40, "fade=t=out:st=4.22:d=0.18:color=black"),                                      # 13.60-18.00 Ah Hao dying dialog
+        # Act II-a: Night Falls + Tragedy + Room 304 Brass Peephole Eyeball Scare (10.70 - 18.50)
+        ("seq", SEQS_DIR / "v42_card_night", 0.75),                                                                 # 10.70-11.45 入夜，一切都变了
+        ("src", 380.45, 1.35, 1.35, "fade=t=in:st=0:d=0.08:color=black"),                                           # 11.45-12.80 Full-screen ghost!
+        ("src", 398.00, 4.40, 4.40, "fade=t=out:st=4.22:d=0.18:color=black"),                                       # 12.80-17.20 Ah Hao FULL dying dialog!
+        ("src", 526.15, 1.30, 1.30, "fade=t=in:st=0:d=0.10:color=black,fade=t=out:st=1.14:d=0.16:color=black"),     # 17.20-18.50 Room 304 Peephole Eyeball Scare!
 
-        # Act II-b: 3 Real Macau Landmarks Gold-Line Wipes + St. Paul's Crypt (18.00 - 26.95)
-        ("seq", SEQS_DIR / "v4_card_landmarks", 0.90),                                                              # 18.00-18.90 所有地标 · 高度还原
-        ("seq", SEQS_DIR / "v4_wipe_stpaul", 2.05),                                                                 # 18.90-20.95 WIPE 1 St. Paul's
-        ("seq", SEQS_DIR / "v4_wipe_bunker", 2.05),                                                                 # 20.95-23.00 WIPE 2 Team Real Night Field Photo!
-        ("seq", SEQS_DIR / "v4_wipe_hacsa", 2.05),                                                                  # 23.00-25.05 WIPE 3 Nighttime Black-Sand Hac Sa!
-        ("src", 739.00, 1.90, 1.90, "fade=t=out:st=1.74:d=0.16:color=black"),                                      # 25.05-26.95 Crypt priest freeze (NO OPERA!)
+        # Act II-b: 3 Real Macau Landmarks 2.55s Gold-Line Wipes (64px badges!) + St. Paul's Crypt (18.50 - 28.55)
+        ("seq", SEQS_DIR / "v42_card_landmarks", 0.75),                                                             # 18.50-19.25 所有地标 · 高度还原
+        ("seq", SEQS_DIR / "v42_wipe_stpaul", 2.55),                                                                # 19.25-21.80 WIPE 1 St. Paul's (2.55s!)
+        ("seq", SEQS_DIR / "v42_wipe_bunker", 2.55),                                                                # 21.80-24.35 WIPE 2 Team Real Night Field Photo (2.55s!)
+        ("seq", SEQS_DIR / "v42_wipe_hacsa", 2.55),                                                                 # 24.35-26.90 WIPE 3 Dark-Sand Hac Sa <-> 2K Shoreline Battle!
+        ("src", 739.05, 1.65, 1.65, "fade=t=out:st=1.49:d=0.16:color=black"),                                       # 26.90-28.55 Crypt priest freeze (NO OPERA!)
 
-        # Act III: Ch3 Intangible-Heritage Cantonese Opera x Butcher Shop ONLY! (26.95 - 31.70)
-        ("seq", SEQS_DIR / "v4_card_opera", 0.85),                                                                  # 26.95-27.80 非遗粤剧 · 肉铺追魂
-        ("src", 1204.25, 1.95, 1.95, "fade=t=in:st=0:d=0.10:color=black"),                                         # 27.80-29.75 16-liang balance scale unlock
-        ("src", 1206.75, 1.95, 1.95, "fade=t=out:st=1.79:d=0.16:color=black"),                                     # 29.75-31.70 Cleaver Butcher burst!
+        # Act III: Ch3 Intangible-Heritage Cantonese Opera x Butcher Shop ONLY! (28.55 - 32.65)
+        ("seq", SEQS_DIR / "v42_card_opera", 0.75),                                                                 # 28.55-29.30 非遗粤剧 · 肉铺追魂
+        ("src", 1204.45, 1.65, 1.65, "fade=t=in:st=0:d=0.10:color=black"),                                          # 29.30-30.95 16-liang balance scale unlock
+        ("src", 1206.75, 1.70, 1.70, "fade=t=out:st=1.54:d=0.16:color=black"),                                      # 30.95-32.65 Cleaver Butcher burst!
 
-        # Act IV: Bus 33 Triple Beat + Pipe Knock Payoff + High-Voltage Boss Kill (31.70 - 41.70)
-        ("seq", SEQS_DIR / "v4_card_bus33", 0.80),                                                                  # 31.70-32.50 33 路末班车
-        ("src", 1279.00, 2.30, 2.30, "fade=t=in:st=0:d=0.10:color=black"),                                         # 32.50-34.80 Bus 33「枉死坡」LED centered
-        ("seq", HANDPRINT_CACHED, 1.55),                                                                            # 34.80-36.35 Native 1080p window handprints
-        ("src", 1284.70, 1.85, 1.85, ""),                                                                           # 36.35-38.20 Pull red bell & rear exit
-        ("src", 1560.35, 1.50, 1.50, ""),                                                                           # 38.20-39.70 PAYOFF: Jiamin pipe knock 2-short-1-long!
-        ("src", 1603.45, 1.80, 2.00, ""),                                                                           # 39.70-41.70 2K high-voltage cyan electric arc boss kill!
+        # Act IV: Bus 33 Triple Beat + Pipe Knock Payoff + High-Voltage Boss Kill (32.65 - 41.85)
+        ("seq", SEQS_DIR / "v42_card_bus33", 0.70),                                                                 # 32.65-33.35 33 路末班车
+        ("src", 1279.00, 2.15, 2.15, "fade=t=in:st=0:d=0.10:color=black"),                                          # 33.35-35.50 Bus 33「枉死坡」LED centered
+        ("seq", HANDPRINT_CACHED, 1.35),                                                                            # 35.50-36.85 Native 1080p window handprints
+        ("src", 1284.70, 1.65, 1.65, ""),                                                                           # 36.85-38.50 Pull red bell & rear exit
+        ("src", 1560.35, 1.45, 1.45, ""),                                                                           # 38.50-39.95 PAYOFF: Jiamin pipe knock 2-short-1-long!
+        ("src", 1603.45, 1.80, 1.90, ""),                                                                           # 39.95-41.85 2K high-voltage cyan electric arc boss kill!
 
-        # Act V: 0.60s Dead Silence ->「阿豪呢？」-> Pure Assisted Walk Out -> St. Paul's Clean Cover (41.70 - 50.00)
-        ("blk", 0.25),                                                                                              # 41.70-41.95 Pure black silence
-        ("src", 1618.25, 0.35, 0.35, "fade=t=in:st=0:d=0.10:color=black"),                                         # 41.95-42.30 Opening blast door (silent)
-        ("src", 1618.70, 2.80, 3.40, "fade=t=out:st=3.18:d=0.22:color=black"),                                     # 42.30-45.70 Jiamin tearful dialog「阿豪呢？」
-        ("src", 1633.10, 1.60, 1.60, "fade=t=in:st=0:d=0.20:color=black,fade=t=out:st=1.22:d=0.38:color=black"),   # 45.70-47.30 Pure live assisted walk out!
+        # Act V: 0.60s Dead Silence ->「阿豪呢？」-> Pure Assisted Walk Out -> St. Paul's Clean Cover (41.85 - 50.00)
+        ("blk", 0.25),                                                                                              # 41.85-42.10 Pure black silence
+        ("src", 1618.25, 0.35, 0.35, "fade=t=in:st=0:d=0.10:color=black"),                                          # 42.10-42.45 Opening blast door (silent)
+        ("src", 1618.70, 2.80, 3.35, "fade=t=out:st=3.13:d=0.22:color=black"),                                      # 42.45-45.80 Jiamin tearful dialog「阿豪呢？」
+        ("src", 1633.10, 1.50, 1.50, "fade=t=in:st=0:d=0.18:color=black,fade=t=out:st=1.14:d=0.36:color=black"),    # 45.80-47.30 Pure live assisted walk out!
         ("seq", SEQS_DIR / "v4_endcard_270", 2.70),                                                                 # 47.30-50.00 1080p St. Paul's clean cover!
     ]
 
