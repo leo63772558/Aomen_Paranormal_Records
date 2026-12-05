@@ -127,7 +127,7 @@ body {
 <!-- PAGE 1: LI CHENGYUAN (P1-P13) -->
 <div class="header">
   <h1>《澳诡实录》终期答辩 · 李丞渊 脱稿提词卡（P1–P13）</h1>
-  <div class="meta">目标 ≤ 5 分 30 秒<br>组件自动入场 · 仅 P10 点音频</div>
+  <div class="meta">目标 ≤ 5 分 30 秒<br>0 动画直出 · 仅 P12 点音频</div>
 </div>
 
 <div class="card climax">
@@ -136,50 +136,50 @@ body {
 </div>
 <div class="card">
   <div class="card-top"><span class="pg">P2｜60 秒实机宣传片（左 3/4 视频 + 右 1/4 看点）</span><span class="time">0:12 – 1:12 (60s)</span></div>
-  <p class="cue"><strong>全程闭麦不插话！</strong> 实测 59.5 秒自动起播，评委边看边对照右侧 4 个看点。播完「菜農子弟」片尾和弦收尾停 0.5 秒 → 翻页。</p>
+  <p class="cue"><strong>全程闭麦不插话！</strong> 实测 59.5 秒自动起播，评委边看边对照右侧明信片 4 看点。播完「菜農子弟」片尾和弦收尾停 0.5 秒 → 翻页。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P3｜核心玩法循环（3 个真实循环 GIF）</span><span class="time">1:05 – 1:25 (20s)</span></div>
+  <div class="card-top"><span class="pg">P3｜核心玩法循环（3 个真实循环 GIF）</span><span class="time">1:12 – 1:30 (18s)</span></div>
   <p class="cue">参考《港诡实录》经典 <strong>探索 → 追逐 → 解谜</strong> 三段循环：手电探路找线索 → 地形周旋躲追击 → 实物机关推进主线。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P4｜16 枚澳门打卡图鉴与街头 NPC</span><span class="time">1:25 – 1:45 (20s)</span></div>
+  <div class="card-top"><span class="pg">P4｜16 枚澳门打卡图鉴与街头 NPC</span><span class="time">1:30 – 1:48 (18s)</span></div>
   <p class="cue">不只做恐怖，更想做成<strong>了解真实澳门的窗口</strong>：完整 16 枚打卡图鉴（葡挞/凉茶/街牌/大三巴/防空洞/黑沙）+ 街头 NPC 对话互动。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P5｜33 路跨海末班车（左 GIF + 右局部特写）</span><span class="time">1:45 – 2:15 (30s)</span></div>
+  <div class="card-top"><span class="pg">P5｜33 路跨海末班车（左 GIF + 右巴士铁牌特写）</span><span class="time">1:48 – 2:16 (28s)</span></div>
   <p class="cue">五类随机异象（红字枉死坡 / 降调粤语 / <strong>右上车窗手印特写</strong>）→ 还原老巴士仪式：有异常拉<strong>右下红铜铃</strong>退后门，正常走前门，连对 5 次破局。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P6｜场景内直观实物解谜</span><span class="time">2:15 – 2:40 (25s)</span></div>
+  <div class="card-top"><span class="pg">P6｜场景内直观实物解谜</span><span class="time">2:16 – 2:40 (24s)</span></div>
   <p class="cue">推理<strong>直观好上手，线索全在场景内</strong>：左 十六两杆秤（看账单配重、放错真倾斜）；右 防洪调压台（顺水工顺序拧阀、指针归零退水）。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P7｜故事主线（三人关系图 + 三步冲突）</span><span class="time">2:40 – 3:05 (25s)</span></div>
+  <div class="card-top"><span class="pg">P7｜故事主线（三人关系档案 + 三步冲突）</span><span class="time">2:40 – 3:04 (24s)</span></div>
   <p class="cue">大文、女友嘉敏、亲弟阿豪三人周末游澳门 → 入夜异变，<strong>阿豪挡门牺牲、嘉敏失踪</strong> → 沿旧城留痕追寻真相，双视角呼应破门重逢。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P8｜三大结局分支</span><span class="time">3:05 – 3:20 (15s)</span></div>
+  <div class="card-top"><span class="pg">P8｜三大结局分支</span><span class="time">3:04 – 3:19 (15s)</span></div>
   <p class="cue">按抉择与档案收集度收束三结局：<strong>迷失闭环</strong>（误信假门）/ <strong>残缺生还</strong>（救人但旧案未明）/ <strong>破晓真章</strong>（齐证公开真相）。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P9｜美术设计 · 实景 1:1 还原</span><span class="time">3:20 – 3:45 (25s)</span></div>
-  <p class="cue"><strong>大三巴、夜探松山防空洞、黑沙海滩</strong>三组实景 1:1 像素还原；大地图复古像素 × 点开右侧 <strong>CTM 投币电话机</strong>切高精拟真反差。</p>
-</div>
-<div class="card climax">
-  <div class="card-top"><span class="pg">P10｜音频设计 · ★ 现场点 4 个圆形 ▶ 键试听！</span><span class="time">3:45 – 4:20 (35s)</span></div>
-  <p class="cue">① 点<strong>第 1 行蓝键</strong>听真实澳门巴士四语播报；② 点<strong>第 2 行灰键 → 蓝键</strong>对比「早期串音机械版 vs 五人反复调教纯正粤语」；③ 视时间点<strong>第 3 行红键</strong>播 3 秒 78 转粤剧《蝴蝶梦》。</p>
-</div>
-<div class="card">
-  <div class="card-top"><span class="pg">P11｜程序技术 ①：AI 地图接口规约与切格</span><span class="time">4:20 – 4:45 (25s)</span></div>
+  <div class="card-top"><span class="pg">P9｜程序技术 ①：AI 地图接口规约与切格</span><span class="time">3:19 – 3:42 (23s)</span></div>
   <p class="cue">用接口规约管住 AI：写死 640×360、<strong>32px 网格坐标</strong>、可行走区与无光底片 → 运行时切 20×12 进 TileMapLayer → 美术/碰撞/遮挡完全解耦。</p>
 </div>
 <div class="card">
-  <div class="card-top"><span class="pg">P12｜程序技术 ②：零 Shader 滤镜与手电遮挡算法</span><span class="time">4:45 – 5:10 (25s)</span></div>
+  <div class="card-top"><span class="pg">P10｜程序技术 ②：零 Shader 滤镜与手电遮挡算法</span><span class="time">3:42 – 4:06 (24s)</span></div>
   <p class="cue">左：1 张无光底片叠 <strong>CanvasModulate 滤镜</strong>跑三态（省 2/3 作图量）；右：Alpha 算握持挂点 → 鼠标驱动 <strong>PointLight2D</strong> 扇形覆盖 → <strong>LightOccluder2D</strong> 实时裁影。</p>
 </div>
+<div class="card">
+  <div class="card-top"><span class="pg">P11｜美术设计 · 实景 1:1 还原</span><span class="time">4:06 – 4:30 (24s)</span></div>
+  <p class="cue"><strong>大三巴、夜探松山防空洞、黑沙海滩</strong>三组实景 1:1 像素还原；大地图复古像素 × 点开右侧 <strong>CTM 投币电话机</strong>切高精拟真反差。</p>
+</div>
+<div class="card climax">
+  <div class="card-top"><span class="pg">P12｜声音设计 · ★ 现场点底部 4 个 ▶ 键试听！</span><span class="time">4:30 – 5:02 (32s)</span></div>
+  <p class="cue">① 点左巴士牌<strong>「点击试听报站」</strong>听四语播报；② 点中卷宗<strong>「早期串音 → 调校终版」</strong>对比五人调校前后；③ 视时间点右戏票<strong>「点击试听戏韵」</strong>播 3 秒粤剧《蝴蝶梦》。</p>
+</div>
 <div class="card handoff">
-  <div class="card-top"><span class="pg">P13｜开发历程与关键决策 → ★ 唯一一次交棒！</span><span class="time">5:10 – 5:35 (25s)</span></div>
+  <div class="card-top"><span class="pg">P13｜开发历程与关键决策 → ★ 唯一一次交棒！</span><span class="time">5:02 – 5:30 (28s)</span></div>
   <p class="cue">① 3D 海岛 Bug 多果断转 2D，参考《港诡实录》立项；② 搜资料 + AI 初稿人工核对；③ 中期加 <strong>16 打卡与 NPC</strong>；④ 自录来不及换<strong>语音大模型+音色转换</strong> → <strong>微笑递麦给洪鈿琰！</strong></p>
 </div>
 

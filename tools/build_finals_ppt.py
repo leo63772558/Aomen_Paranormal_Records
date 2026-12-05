@@ -60,8 +60,8 @@ SLIDE_H = Inches(7.5)
 PROGRESS_STAGES = [
     "玩法体验",
     "叙事结局",
-    "视听艺术",
     "程序技术",
+    "视听艺术",
     "开发历程",
     "团队展望",
 ]
@@ -731,7 +731,7 @@ def build_p3(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P3｜核心玩法循环】主讲：李丞渊 ｜ 20 秒（累计 1:32）
+        """【P3｜核心玩法循环】主讲：李丞渊 ｜ 18 秒（累计 1:30）
 ▶ 大字提词：
   • 参考《港诡实录》经典的「探索 → 追逐 → 解谜」三段循环
   • 顺着三个实机 GIF 讲：手电探路寻证 → 地形周旋甩开追击 → 亲手操作实物机关推进主线
@@ -776,7 +776,7 @@ def build_p4(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P4｜16 枚澳门打卡图鉴】主讲：李丞渊 ｜ 20 秒（累计 1:52）
+        """【P4｜16 枚澳门打卡图鉴】主讲：李丞渊 ｜ 18 秒（累计 1:48）
 ▶ 大字提词：
   • 我们不想只做一款吓完就忘的恐怖游戏，而是想做一扇「了解真实澳门的窗口」
   • 完整设计了这 16 个澳门打卡图鉴（葡式街牌、安德鲁葡挞、廿四味凉茶、大三巴、松山防空洞、黑沙海滩等），并加入街头 NPC 对话互动，让玩家身临其境逛澳门
@@ -832,7 +832,7 @@ def build_p5(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P5｜33 路跨海末班车】主讲：李丞渊 ｜ 35 秒（累计 2:27）
+        """【P5｜33 路跨海末班车】主讲：李丞渊 ｜ 28 秒（累计 2:16）
 ▶ 大字提词：
   • 玩家最上头的 5 分钟循环：在 33 路跨海末班车里排查五类随机异象（红字报站屏「枉死坡」、降调粤语播报、夜窗拍出苍白手印等）
   • 还原澳门老巴士的真实仪式感：发现不对先拉响红色停车铜铃、再退向后门；完全正常就走前门
@@ -882,7 +882,7 @@ def build_p6(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P6｜直观上手的实物解谜】主讲：李丞渊 ｜ 30 秒（累计 2:57）
+        """【P6｜直观上手的实物解谜】主讲：李丞渊 ｜ 24 秒（累计 2:40）
 ▶ 大字提词：
   • 我们的推理谜题刻意做得直观好上手，不靠枯燥猜密码，所有线索在场景里转一圈就能找到
   • 左边第三章十六两旧杆秤：翻现场账单就能推配重，放错重量秤杆真的会物理倾斜
@@ -944,7 +944,7 @@ def build_p7(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P7｜故事主线】主讲：李丞渊 ｜ 25 秒（累计 3:22）
+        """【P7｜故事主线】主讲：李丞渊 ｜ 24 秒（累计 3:04）
 ▶ 大字提词（对着左图右字 3 步讲透，零碎道具全不用背）：
   • 主线围绕三个人展开：主角陈大文、女友黄嘉敏，以及嘉敏的亲弟弟阿豪
   • 原本只是一场开心的澳门周末游，入夜却突发变故——弟弟阿豪为护住大文挡门牺牲、嘉敏下落不明
@@ -985,168 +985,25 @@ def build_p8(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P8｜三大结局分支】主讲：李丞渊 ｜ 20 秒（累计 3:42）
+        """【P8｜三大结局分支】主讲：李丞渊 ｜ 15 秒（累计 3:19）
 ▶ 大字提词：
   • 根据玩家终章的关键抉择与线索收集完整度，游戏收束为三大结局：
   • 误信假门幻影进入「迷失闭环」；成功救出亲人进入「残缺生还」；集齐核心证据则触发「破晓真章」，让旧案大白、给整个故事一个温暖正向的落点
-  [按翻页 → 进 P9 美术设计]""",
+  [按翻页 → 进 P9 程序与 AI 技术 ①]""",
     )
 
 
 def build_p9(prs: Presentation) -> None:
-    """P9: Standalone Art Design — 3 Real Macau Postcards (1:1 Real-to-Pixel) + 1985 Dossier CTM Red Payphone (NO glass HUD!)."""
+    """P9: Tech Part 1 — Real Macau Public Works Cyanotype Architectural Blueprint Cards (AI 32px Coordinate Spec)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 9, active_stage=2, title="美术设计 · 实景 1:1 还原", accent_bar=INK_LAMP)
-
-    pairs = [
-        ("大三巴牌坊", ROOT / "docs" / "user_references" / "macau_landmarks" / "stpaul_night_cc.jpg", ROOT / "assets" / "ui" / "menu_macau_026.png", (0.45, 0.0, 1.0, 0.90), "p9_stpaul"),
-        ("松山防空洞", ROOT / "docs" / "user_references" / "2026-11-09_bunker" / "user_field_photo_group_at_entrance.jpg", ROOT / "assets" / "tilesets" / "bunker_entrance_2d_019.png", None, "p9_bunker"),
-        ("路环黑沙海滩", ROOT / "docs" / "user_references" / "macau_landmarks" / "hacsa_night_cc.jpg", ROOT / "assets" / "tilesets" / "hacsa_beach_038.png", None, "p9_hacsa"),
-    ]
-
-    cw, ch, gap = 2.66, 5.18, 0.16
-    cx, cy = 0.84, 1.32
-    pc_p9 = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", cw, ch, "p9_postcard_266x518", 0.14, 0.24, 0.22, 0.14)
-
-    for place, real_p, pix_p, pix_crop, tag in pairs:
-        slide.shapes.add_picture(str(pc_p9), Inches(cx), Inches(cy), Inches(cw), Inches(ch))
-        add_textbox(slide, cx + 0.20, cy + 0.28, cw - 0.40, 0.36, place, size_pt=16.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
-
-        iw, ih = cw - 0.52, 1.56
-        p_r = make_framed_media(real_p, iw, ih, f"{tag}_real", border_style="archival")
-        p_g = make_framed_media(pix_p, iw, ih, f"{tag}_pix", crop_box=pix_crop, border_style="archival")
-        slide.shapes.add_picture(str(p_r), Inches(cx + 0.26), Inches(cy + 0.72), Inches(iw), Inches(ih))
-        add_textbox(slide, cx + 0.20, cy + 2.30, cw - 0.40, 0.26, "实景采风  ↓", size_pt=11.5, color=INK_CRIMSON, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
-        slide.shapes.add_picture(str(p_g), Inches(cx + 0.26), Inches(cy + 2.62), Inches(iw), Inches(ih))
-        add_textbox(slide, cx + 0.20, cy + 4.24, cw - 0.40, 0.28, "1:1 像素还原", size_pt=11.5, color=INK_COBALT, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
-        cx += cw + gap
-
-    # Right highlight: Real 1985 Macau Archival Dossier showcasing the CTM Red Payphone (NO glass HUD!)
-    rx, rw = 9.32, 3.18
-    dos_ctm = nine_slice_rgba(PROP_DIR / "prop_dossier_rgba.png", rw, ch, "p9_ctm_dossier", 0.22, 0.24, 0.20, 0.14)
-    slide.shapes.add_picture(str(dos_ctm), Inches(rx), Inches(cy), Inches(rw), Inches(ch))
-    add_textbox(slide, rx + 0.18, cy + 0.15, 1.18, 0.32, "拟真特写", size_pt=11.5, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    p_ctm = make_framed_media(IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png", rw - 0.60, 2.26, "p9_ctm", crop_box=(0.24, 0.08, 0.76, 0.80), border_style="archival")
-    slide.shapes.add_picture(str(p_ctm), Inches(rx + 0.30), Inches(cy + 0.74), Inches(rw - 0.60), Inches(2.26))
-    add_textbox(slide, rx + 0.30, cy + 3.12, rw - 0.60, 0.42, "CTM 投币电话盘", size_pt=18.5, color=INK_CRIMSON, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
-    add_textbox(slide, rx + 0.30, cy + 3.60, rw - 0.60, 1.06, "大地图复古像素\n交互切入高精拟真\n拉满老澳门质感", size_pt=13.5, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.36)
-
-    set_notes(
-        slide,
-        """【P9｜美术设计】主讲：李丞渊 ｜ 25 秒（累计 4:07）
-▶ 大字提词：
-  • 我们的像素场景不是凭空画的，而是结合实地采风与真实地标做 1:1 还原：大三巴牌坊、我们亲手夜探的松山防空洞铁门、还有黑沙海滩
-  • 同时在交互上刻意做质感反差：大地图走经典微恐像素，一点开澳门 CTM 投币公用电话机就切进高精拟真画面，把老澳门的生活肌理拉满
-  [按翻页 → 进 P10 音频设计（准备点播放键！）]""",
-    )
-
-
-def build_p10(prs: Presentation, media_jobs: list[dict]) -> None:
-    """P10: Standalone Audio Design — 3 Real Macau Props (Bus Plate + 1985 Dossier + Wing Lok Ticket) + 4 Real Clickable WAV Players!"""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 10, active_stage=2, title="声音设计 · 现场试听", accent_bar=INK_LAMP)
-
-    wav_bus = CACHE_DIR / "audio_bus_4lang.wav"
-    wav_bef = CACHE_DIR / "audio_cantonese_before.wav"
-    wav_aft = CACHE_DIR / "audio_cantonese_after.wav"
-    wav_op = CACHE_DIR / "audio_opera_12s.wav"
-
-    cw, ch, cy = 3.74, 5.14, 1.36
-
-    # 1. Left: Real Pre-2011 Macau Enameled Bus Stop Sign (Real 4-lang bus broadcast + real clickable WAV!)
-    bus_tall = nine_slice_rgba(PROP_DIR / "prop_bus_rgba.png", cw, ch, "p10_bus_tall", 0.25, 0.14, 0.28, 0.16)
-    slide.shapes.add_picture(str(bus_tall), Inches(0.84), Inches(cy), Inches(cw), Inches(ch))
-    add_textbox(slide, 1.62, cy + 0.24, 2.60, 0.40, "33 路 · 实景报站", size_pt=15.0, color=INK_WALL, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, 1.12, cy + 1.12, 3.18, 0.46, "真实四语报站原声", size_pt=19.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
-    add_textbox(slide, 1.12, cy + 1.64, 3.18, 0.64, "粤语 · 葡语 · 普通话 · 英语\n还原真实澳门巴士听觉记忆", size_pt=13.0, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.30)
-    w_bus = ensure_waveform_png(wav_bus, "bus4", (18, 42, 86), (206, 200, 186, 110), 2.94, 1.00)
-    slide.shapes.add_picture(str(w_bus), Inches(1.24), Inches(cy + 2.50), Inches(2.94), Inches(1.00))
-    btn_bus = ensure_audio_btn_png("bus", "点击试听报站", (17, 33, 82), 2.14, 0.52)
-    media_jobs.append({
-        "slide_idx": 10,
-        "kind": "audio",
-        "path": str(wav_bus.resolve()),
-        "icon": str(btn_bus.resolve()),
-        "x_pt": 1.64 * 72.0,
-        "y_pt": (cy + 3.86) * 72.0,
-        "w_pt": 2.14 * 72.0,
-        "h_pt": 0.52 * 72.0,
-    })
-
-    # 2. Middle: Real 1985 Macau Historical Archives Dossier (Before vs After Cantonese AB comparison — 2 real clickable WAVs!)
-    slide.shapes.add_picture(str(PROP_DIR / "prop_dossier_rgba.png"), Inches(4.80), Inches(cy), Inches(cw), Inches(ch))
-    add_textbox(slide, 5.04, cy + 0.16, 1.34, 0.34, "配音调校档案", size_pt=12.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, 5.10, cy + 1.12, 3.14, 0.46, "五人逐句调校粤语", size_pt=19.5, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
-    add_textbox(slide, 5.10, cy + 1.64, 3.14, 0.62, "从早期串音到地道口音\n大模型配音 + 音色转换", size_pt=13.0, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.30)
-    w_bef = ensure_waveform_png(wav_bef, "cb", (141, 31, 25), (186, 168, 138, 110), 2.90, 0.64)
-    w_aft = ensure_waveform_png(wav_aft, "ca", (17, 33, 82), (186, 168, 138, 110), 2.90, 0.64)
-    slide.shapes.add_picture(str(w_bef), Inches(5.22), Inches(cy + 2.36), Inches(2.90), Inches(0.64))
-    slide.shapes.add_picture(str(w_aft), Inches(5.22), Inches(cy + 3.12), Inches(2.90), Inches(0.64))
-    btn_bef = ensure_audio_btn_png("bef", "早期串音", (141, 31, 25), 1.40, 0.50)
-    btn_aft = ensure_audio_btn_png("aft", "调校终版", (17, 33, 82), 1.40, 0.50)
-    media_jobs.append({
-        "slide_idx": 10,
-        "kind": "audio",
-        "path": str(wav_bef.resolve()),
-        "icon": str(btn_bef.resolve()),
-        "x_pt": 5.18 * 72.0,
-        "y_pt": (cy + 3.90) * 72.0,
-        "w_pt": 1.40 * 72.0,
-        "h_pt": 0.50 * 72.0,
-    })
-    media_jobs.append({
-        "slide_idx": 10,
-        "kind": "audio",
-        "path": str(wav_aft.resolve()),
-        "icon": str(btn_aft.resolve()),
-        "x_pt": 6.76 * 72.0,
-        "y_pt": (cy + 3.90) * 72.0,
-        "w_pt": 1.40 * 72.0,
-        "h_pt": 0.50 * 72.0,
-    })
-
-    # 3. Right: Real Wing Lok Theatre Hand-Torn Perforated Opera Ticket (Butterfly Dream + real clickable WAV!)
-    slide.shapes.add_picture(str(PROP_DIR / "prop_ticket_rgba.png"), Inches(8.76), Inches(cy), Inches(cw), Inches(ch))
-    add_textbox(slide, 8.88, cy + 1.08, 0.44, 3.10, "永\n樂\n戲\n院\n·\n夜\n場", size_pt=12.8, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.22)
-    add_textbox(slide, 9.64, cy + 0.60, 2.48, 0.56, "《蝴蝶梦》老粤剧", size_pt=18.5, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-    add_textbox(slide, 9.64, cy + 1.54, 2.48, 0.72, "经典粤剧融入雨夜\n阴湿怀旧一秒入戏", size_pt=13.2, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.34)
-    w_op = ensure_waveform_png(wav_op, "opera", (112, 28, 24), (202, 184, 160, 110), 2.38, 1.02)
-    slide.shapes.add_picture(str(w_op), Inches(9.70), Inches(cy + 2.50), Inches(2.38), Inches(1.02))
-    btn_op = ensure_audio_btn_png("opera", "点击试听戏韵", (76, 23, 21), 2.08, 0.52)
-    media_jobs.append({
-        "slide_idx": 10,
-        "kind": "audio",
-        "path": str(wav_op.resolve()),
-        "icon": str(btn_op.resolve()),
-        "x_pt": 9.85 * 72.0,
-        "y_pt": (cy + 3.86) * 72.0,
-        "w_pt": 2.08 * 72.0,
-        "h_pt": 0.52 * 72.0,
-    })
-
-    set_notes(
-        slide,
-        """【P10｜声音设计 · 现场可点击播放】主讲：李丞渊 ｜ 35 秒（累计 4:42）
-▶ 现场交互操作（本页 4 个按钮均为真实内嵌音频，直接点击即响！）：
-  1) 点左侧巴士牌「点击试听报站」：听真实的澳门巴士四语扶手播报；
-  2) 点中间卷宗「早期串音」→ 再点「调校终版」：对比同句台词早期串音 vs 五位澳门同学反复调教后的纯正粤语；
-  3) 视时间点右侧永乐戏票「点击试听戏韵」播 3 秒老唱片粤剧《蝴蝶梦》。
-  [按翻页 → 进 P11 程序与 AI 技术 ①]""",
-    )
-
-
-def build_p11(prs: Presentation) -> None:
-    """P11: Tech Part 1 — Real Macau Public Works Cyanotype Architectural Blueprint Cards (AI 32px Coordinate Spec)."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 11, active_stage=3, title="AI 地图接口规约与切格管线", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 9, active_stage=2, title="AI 地图接口规约与切格管线", accent_bar=INK_LAMP)
 
     # Left: Real Macau Public Works Cyanotype Blueprint Sheet framing room304 20x12 coordinate overlay!
     lx, ly, lw, lh = 0.84, 1.28, 6.14, 5.22
-    bp_left = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", lw, lh, "p11_bp_left", 0.12, 0.12, 0.12, 0.12)
+    bp_left = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", lw, lh, "p9_bp_left", 0.12, 0.12, 0.12, 0.12)
     slide.shapes.add_picture(str(bp_left), Inches(lx), Inches(ly), Inches(lw), Inches(lh))
 
-    p_bp_img = make_framed_media(ensure_grid_blueprint_304(), 5.44, 3.06, "p11_room304_grid", border_style="dark_stone")
+    p_bp_img = make_framed_media(ensure_grid_blueprint_304(), 5.44, 3.06, "p9_room304_grid", border_style="dark_stone")
     slide.shapes.add_picture(str(p_bp_img), Inches(lx + 0.35), Inches(ly + 0.42), Inches(5.44), Inches(3.06))
 
     tb_leg = slide.shapes.add_textbox(Inches(lx + 0.42), Inches(ly + 3.68), Inches(lw - 0.84), Inches(1.14))
@@ -1175,7 +1032,7 @@ def build_p11(prs: Presentation) -> None:
         ("03", "美术 · 碰撞 · 遮挡解耦", "StaticBody2D 与 LightOccluder2D 按坐标独立挂载，改门挪床永不错位"),
     ]
     rw, rh, rgap = 5.34, 1.54, 0.30
-    bp_step = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", rw, rh, "p11_bp_step", 0.12, 0.12, 0.16, 0.16)
+    bp_step = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", rw, rh, "p9_bp_step", 0.12, 0.12, 0.16, 0.16)
     ry = 1.28
     for idx, (num, stitle, sdesc) in enumerate(stages):
         slide.shapes.add_picture(str(bp_step), Inches(7.16), Inches(ry), Inches(rw), Inches(rh))
@@ -1188,29 +1045,28 @@ def build_p11(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P11｜程序技术 ①：AI 地图接口规约与切格】主讲：李丞渊 ｜ 25 秒（累计 5:07）
+        """【P9｜程序技术 ①：AI 地图接口规约与切格】主讲：李丞渊 ｜ 23 秒（累计 3:42）
 ▶ 大字提词：
-  • 怎么让 AI 出图不是盲盒、还能和程序碰撞严丝合缝？靠的是我们定死的一套「地图接口规约」
-  • 生成前把 640×360 画布、32 像素网格、墙体可行走区和门洞坐标全写成硬规格，而且要求 AI 只出无光中性底片
-  • 进引擎后运行时自动切成 20×12 瓦片装进 TileMapLayer，把美术底图、碰撞体和光影遮挡完全解耦
-  [按翻页 → 进 P12 实时灯光滤镜与手电遮挡算法]""",
+  • 讲完玩法与叙事，我们来看看底层技术怎么撑住这么多精细 2D 场景：核心靠工程侧的两套硬底盘
+  • 先看地图规约：出图前写死 640×360 画布、32 像素网格、墙体可行走区和门洞坐标，并要求 AI 只出无光中性底片；进引擎后再切成 20×12 瓦片装入 TileMapLayer，把美术底图、物理碰撞和光影遮挡完全解耦
+  [按翻页 → 进 P10 实时灯光滤镜与手电遮挡算法]""",
     )
 
 
-def build_p12(prs: Presentation) -> None:
-    """P12: Tech Part 2 — 2 Real Macau Public Works Cyanotype Blueprints (Zero-Shader 3-State Filter & Real-Time Flashlight Algorithm)."""
+def build_p10(prs: Presentation) -> None:
+    """P10: Tech Part 2 — 2 Real Macau Public Works Cyanotype Blueprints (Zero-Shader 3-State Filter & Real-Time Flashlight Algorithm)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 12, active_stage=3, title="实时灯光滤镜与手电遮挡算法", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 10, active_stage=2, title="实时灯光滤镜与手电遮挡算法", accent_bar=INK_LAMP)
 
     cw, ch, cy = 5.68, 5.22, 1.28
-    bp_half = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", cw, ch, "p12_bp_half", 0.12, 0.12, 0.12, 0.12)
+    bp_half = nine_slice_rgba(PROP_DIR / "prop_blueprint_rgba.png", cw, ch, "p10_bp_half", 0.12, 0.12, 0.12, 0.12)
 
     # Left Blueprint: CanvasModulate Zero-Shader 3-State Filter
     lx = 0.84
     slide.shapes.add_picture(str(bp_half), Inches(lx), Inches(cy), Inches(cw), Inches(ch))
     add_textbox(slide, lx + 0.36, cy + 0.30, cw - 0.72, 0.42, "零 Shader 全屏滤镜三态", size_pt=20.5, color=INK_WALL, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
 
-    p_raw = make_framed_media(ROOT / "assets" / "tilesets" / "room304_011.png", 3.36, 1.89, "p12_raw", border_style="dark_stone")
+    p_raw = make_framed_media(ROOT / "assets" / "tilesets" / "room304_011.png", 3.36, 1.89, "p10_raw", border_style="dark_stone")
     slide.shapes.add_picture(str(p_raw), Inches(lx + (cw - 3.36) / 2), Inches(cy + 0.84), Inches(3.36), Inches(1.89))
     add_textbox(slide, lx + 0.36, cy + 2.80, cw - 0.72, 0.34, "↓   叠加 CanvasModulate 实时色温滤镜   ↓", size_pt=13.2, color=INK_LAMP, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
 
@@ -1218,7 +1074,7 @@ def build_p12(prs: Presentation) -> None:
     sw, sh_im = 1.54, 0.87
     sx = lx + 0.40
     for s_lbl, s_path in (("正常暖光", p_norm), ("停电冷暗", p_dark), ("危险红警", p_red)):
-        slide.shapes.add_picture(str(make_framed_media(s_path, sw, sh_im, f"p12_{s_lbl}", border_style="archival")), Inches(sx), Inches(cy + 3.22), Inches(sw), Inches(sh_im))
+        slide.shapes.add_picture(str(make_framed_media(s_path, sw, sh_im, f"p10_{s_lbl}", border_style="archival")), Inches(sx), Inches(cy + 3.22), Inches(sw), Inches(sh_im))
         add_textbox(slide, sx, cy + 4.14, sw, 0.28, s_lbl, size_pt=12.8, color=INK_WALL, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
         sx += sw + 0.13
     add_textbox(slide, lx + 0.36, cy + 4.54, cw - 0.72, 0.34, "1 张无光底片动态跑 3 态 · 省 2/3 美术作图量", size_pt=13.5, color=INK_BP_SUB, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
@@ -1228,7 +1084,7 @@ def build_p12(prs: Presentation) -> None:
     slide.shapes.add_picture(str(bp_half), Inches(rx), Inches(cy), Inches(cw), Inches(ch))
     add_textbox(slide, rx + 0.36, cy + 0.30, cw - 0.72, 0.42, "手电实时覆盖与遮挡算法", size_pt=20.5, color=INK_WALL, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
 
-    p_shd = make_framed_media(IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", cw - 0.78, 1.98, "p12_shadow", border_style="dark_stone")
+    p_shd = make_framed_media(IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", cw - 0.78, 1.98, "p10_shadow", border_style="dark_stone")
     slide.shapes.add_picture(str(p_shd), Inches(rx + 0.39), Inches(cy + 0.84), Inches(cw - 0.78), Inches(1.98))
 
     steps = [
@@ -1253,11 +1109,155 @@ def build_p12(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P12｜程序技术 ②：实时灯光滤镜与手电遮挡算法】主讲：李丞渊 ｜ 25 秒（累计 5:32）
+        """【P10｜程序技术 ②：实时灯光滤镜与手电遮挡算法】主讲：李丞渊 ｜ 24 秒（累计 4:06）
 ▶ 大字提词：
-  • 左边是「零 Shader 灯光滤镜」：只靠一张素颜底片，叠加 Godot 内置 CanvasModulate 色温滤镜，就能实时切正常暖光、停电冷暗和危险红警三态，省掉三分之二作图量
-  • 右边是「手电筒实时覆盖与遮挡」：脚本从人物透明通道自动算手电挂点，鼠标实时定向 PointLight2D 扇形光锥，再由 LightOccluder2D 多边形实时裁出墙角和铁床阴影，家具一挪动影子立刻跟着变
-  [按翻页 → 进 P13 开发历程]""",
+  • 正因为底图完全无光，我们在引擎侧实现了两套极轻量的实时光影方案：
+  • 左边「零 Shader 灯光滤镜」：1 张素颜底片叠 Godot CanvasModulate 滤镜动态切正常、停电、危险红警三态，省三分之二作图量
+  • 右边「手电实时覆盖与遮挡」：Alpha 扫帧算筒口挂点、鼠标定向 PointLight2D 扇形光锥、LightOccluder2D 实时裁墙角和铁床阴影
+  [按翻页 → 进 P11 美术设计]""",
+    )
+
+
+def build_p11(prs: Presentation) -> None:
+    """P11: Standalone Art Design — 3 Real Macau Postcards (1:1 Real-to-Pixel) + 1985 Dossier CTM Red Payphone (NO glass HUD!)."""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    apply_content_chrome(slide, 11, active_stage=3, title="美术设计 · 实景 1:1 还原", accent_bar=INK_LAMP)
+
+    pairs = [
+        ("大三巴牌坊", ROOT / "docs" / "user_references" / "macau_landmarks" / "stpaul_night_cc.jpg", ROOT / "assets" / "ui" / "menu_macau_026.png", (0.45, 0.0, 1.0, 0.90), "p11_stpaul"),
+        ("松山防空洞", ROOT / "docs" / "user_references" / "2026-11-09_bunker" / "user_field_photo_group_at_entrance.jpg", ROOT / "assets" / "tilesets" / "bunker_entrance_2d_019.png", None, "p11_bunker"),
+        ("路环黑沙海滩", ROOT / "docs" / "user_references" / "macau_landmarks" / "hacsa_night_cc.jpg", ROOT / "assets" / "tilesets" / "hacsa_beach_038.png", None, "p11_hacsa"),
+    ]
+
+    cw, ch, gap = 2.66, 5.18, 0.16
+    cx, cy = 0.84, 1.32
+    pc_art = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", cw, ch, "p11_postcard_266x518", 0.14, 0.24, 0.22, 0.14)
+
+    for place, real_p, pix_p, pix_crop, tag in pairs:
+        slide.shapes.add_picture(str(pc_art), Inches(cx), Inches(cy), Inches(cw), Inches(ch))
+        add_textbox(slide, cx + 0.20, cy + 0.28, cw - 0.40, 0.36, place, size_pt=16.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+
+        iw, ih = cw - 0.52, 1.56
+        p_r = make_framed_media(real_p, iw, ih, f"{tag}_real", border_style="archival")
+        p_g = make_framed_media(pix_p, iw, ih, f"{tag}_pix", crop_box=pix_crop, border_style="archival")
+        slide.shapes.add_picture(str(p_r), Inches(cx + 0.26), Inches(cy + 0.72), Inches(iw), Inches(ih))
+        add_textbox(slide, cx + 0.20, cy + 2.30, cw - 0.40, 0.26, "实景采风  ↓", size_pt=11.5, color=INK_CRIMSON, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
+        slide.shapes.add_picture(str(p_g), Inches(cx + 0.26), Inches(cy + 2.62), Inches(iw), Inches(ih))
+        add_textbox(slide, cx + 0.20, cy + 4.24, cw - 0.40, 0.28, "1:1 像素还原", size_pt=11.5, color=INK_COBALT, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
+        cx += cw + gap
+
+    # Right highlight: Real 1985 Macau Archival Dossier showcasing the CTM Red Payphone (NO glass HUD!)
+    rx, rw = 9.32, 3.18
+    dos_ctm = nine_slice_rgba(PROP_DIR / "prop_dossier_rgba.png", rw, ch, "p11_ctm_dossier", 0.22, 0.24, 0.20, 0.14)
+    slide.shapes.add_picture(str(dos_ctm), Inches(rx), Inches(cy), Inches(rw), Inches(ch))
+    add_textbox(slide, rx + 0.18, cy + 0.15, 1.18, 0.32, "拟真特写", size_pt=11.5, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+
+    p_ctm = make_framed_media(IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png", rw - 0.60, 2.26, "p11_ctm", crop_box=(0.24, 0.08, 0.76, 0.80), border_style="archival")
+    slide.shapes.add_picture(str(p_ctm), Inches(rx + 0.30), Inches(cy + 0.74), Inches(rw - 0.60), Inches(2.26))
+    add_textbox(slide, rx + 0.30, cy + 3.12, rw - 0.60, 0.42, "CTM 投币电话盘", size_pt=18.5, color=INK_CRIMSON, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
+    add_textbox(slide, rx + 0.30, cy + 3.60, rw - 0.60, 1.06, "大地图复古像素\n交互切入高精拟真\n拉满老澳门质感", size_pt=13.5, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.36)
+
+    set_notes(
+        slide,
+        """【P11｜美术设计】主讲：李丞渊 ｜ 24 秒（累计 4:30）
+▶ 大字提词：
+  • 技术底盘铺好后，来看视听呈现。先看美术：从大三巴牌坊、我们亲手夜探的松山防空洞铁门，到路环黑沙海滩，都是对照实景做的 1:1 像素还原
+  • 交互上刻意做了质感反差：大地图走经典微恐像素，一点开右侧澳门 CTM 投币电话盘就切进高精拟真画面，把老澳门生活肌理做透
+  [按翻页 → 进 P12 声音设计（准备点击底部试听按键！）]""",
+    )
+
+
+def build_p12(prs: Presentation, media_jobs: list[dict]) -> None:
+    """P12: Standalone Audio Design — 3 Real Macau Props (Bus Plate + 1985 Dossier + Wing Lok Ticket) + 4 Real Clickable WAV Players!"""
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    apply_content_chrome(slide, 12, active_stage=3, title="声音设计 · 现场试听", accent_bar=INK_LAMP)
+
+    wav_bus = CACHE_DIR / "audio_bus_4lang.wav"
+    wav_bef = CACHE_DIR / "audio_cantonese_before.wav"
+    wav_aft = CACHE_DIR / "audio_cantonese_after.wav"
+    wav_op = CACHE_DIR / "audio_opera_12s.wav"
+
+    cw, ch, cy = 3.74, 5.14, 1.36
+
+    # 1. Left: Real Pre-2011 Macau Enameled Bus Stop Sign (Real 4-lang bus broadcast + real clickable WAV!)
+    bus_tall = nine_slice_rgba(PROP_DIR / "prop_bus_rgba.png", cw, ch, "p12_bus_tall", 0.25, 0.14, 0.28, 0.16)
+    slide.shapes.add_picture(str(bus_tall), Inches(0.84), Inches(cy), Inches(cw), Inches(ch))
+    add_textbox(slide, 1.62, cy + 0.24, 2.60, 0.40, "33 路 · 实景报站", size_pt=15.0, color=INK_WALL, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 1.12, cy + 1.12, 3.18, 0.46, "真实四语报站原声", size_pt=19.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+    add_textbox(slide, 1.12, cy + 1.64, 3.18, 0.64, "粤语 · 葡语 · 普通话 · 英语\n还原真实澳门巴士听觉记忆", size_pt=13.0, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.30)
+    w_bus = ensure_waveform_png(wav_bus, "bus4", (18, 42, 86), (206, 200, 186, 110), 2.94, 1.00)
+    slide.shapes.add_picture(str(w_bus), Inches(1.24), Inches(cy + 2.50), Inches(2.94), Inches(1.00))
+    btn_bus = ensure_audio_btn_png("bus", "点击试听报站", (17, 33, 82), 2.14, 0.52)
+    media_jobs.append({
+        "slide_idx": 12,
+        "kind": "audio",
+        "path": str(wav_bus.resolve()),
+        "icon": str(btn_bus.resolve()),
+        "x_pt": 1.64 * 72.0,
+        "y_pt": (cy + 3.86) * 72.0,
+        "w_pt": 2.14 * 72.0,
+        "h_pt": 0.52 * 72.0,
+    })
+
+    # 2. Middle: Real 1985 Macau Historical Archives Dossier (Before vs After Cantonese AB comparison — 2 real clickable WAVs!)
+    slide.shapes.add_picture(str(PROP_DIR / "prop_dossier_rgba.png"), Inches(4.80), Inches(cy), Inches(cw), Inches(ch))
+    add_textbox(slide, 5.04, cy + 0.16, 1.34, 0.34, "配音调校档案", size_pt=12.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 5.10, cy + 1.12, 3.14, 0.46, "五人逐句调校粤语", size_pt=19.5, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+    add_textbox(slide, 5.10, cy + 1.64, 3.14, 0.62, "从早期串音到地道口音\n大模型配音 + 音色转换", size_pt=13.0, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.30)
+    w_bef = ensure_waveform_png(wav_bef, "cb", (141, 31, 25), (186, 168, 138, 110), 2.90, 0.64)
+    w_aft = ensure_waveform_png(wav_aft, "ca", (17, 33, 82), (186, 168, 138, 110), 2.90, 0.64)
+    slide.shapes.add_picture(str(w_bef), Inches(5.22), Inches(cy + 2.36), Inches(2.90), Inches(0.64))
+    slide.shapes.add_picture(str(w_aft), Inches(5.22), Inches(cy + 3.12), Inches(2.90), Inches(0.64))
+    btn_bef = ensure_audio_btn_png("bef", "早期串音", (141, 31, 25), 1.40, 0.50)
+    btn_aft = ensure_audio_btn_png("aft", "调校终版", (17, 33, 82), 1.40, 0.50)
+    media_jobs.append({
+        "slide_idx": 12,
+        "kind": "audio",
+        "path": str(wav_bef.resolve()),
+        "icon": str(btn_bef.resolve()),
+        "x_pt": 5.18 * 72.0,
+        "y_pt": (cy + 3.90) * 72.0,
+        "w_pt": 1.40 * 72.0,
+        "h_pt": 0.50 * 72.0,
+    })
+    media_jobs.append({
+        "slide_idx": 12,
+        "kind": "audio",
+        "path": str(wav_aft.resolve()),
+        "icon": str(btn_aft.resolve()),
+        "x_pt": 6.76 * 72.0,
+        "y_pt": (cy + 3.90) * 72.0,
+        "w_pt": 1.40 * 72.0,
+        "h_pt": 0.50 * 72.0,
+    })
+
+    # 3. Right: Real Wing Lok Theatre Hand-Torn Perforated Opera Ticket (Butterfly Dream + real clickable WAV!)
+    slide.shapes.add_picture(str(PROP_DIR / "prop_ticket_rgba.png"), Inches(8.76), Inches(cy), Inches(cw), Inches(ch))
+    add_textbox(slide, 8.88, cy + 1.08, 0.44, 3.10, "永\n樂\n戲\n院\n·\n夜\n場", size_pt=12.8, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.22)
+    add_textbox(slide, 9.64, cy + 0.60, 2.48, 0.56, "《蝴蝶梦》老粤剧", size_pt=18.5, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
+    add_textbox(slide, 9.64, cy + 1.54, 2.48, 0.72, "经典粤剧融入雨夜\n阴湿怀旧一秒入戏", size_pt=13.2, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.34)
+    w_op = ensure_waveform_png(wav_op, "opera", (112, 28, 24), (202, 184, 160, 110), 2.38, 1.02)
+    slide.shapes.add_picture(str(w_op), Inches(9.70), Inches(cy + 2.50), Inches(2.38), Inches(1.02))
+    btn_op = ensure_audio_btn_png("opera", "点击试听戏韵", (76, 23, 21), 2.08, 0.52)
+    media_jobs.append({
+        "slide_idx": 12,
+        "kind": "audio",
+        "path": str(wav_op.resolve()),
+        "icon": str(btn_op.resolve()),
+        "x_pt": 9.85 * 72.0,
+        "y_pt": (cy + 3.86) * 72.0,
+        "w_pt": 2.08 * 72.0,
+        "h_pt": 0.52 * 72.0,
+    })
+
+    set_notes(
+        slide,
+        """【P12｜声音设计 · 现场可点击播放】主讲：李丞渊 ｜ 32 秒（累计 5:02）
+▶ 现场交互操作（左巴士牌 / 中旧卷宗 / 右老戏票底部 4 个按钮均为真实内嵌音频，点击即响！）：
+  1) 点左卡「点击试听报站」：听真实的澳门巴士四语扶手播报；
+  2) 点中卡「早期串音」→ 再点「调校终版」：对比同句台词早期串音 vs 五位澳门同学反复调教后的纯正粤语；
+  3) 视剩余时间点右卡「点击试听戏韵」播 3 秒老唱片粤剧《蝴蝶梦》。
+  [按翻页 → 进 P13 开发历程与关键决策]""",
     )
 
 
@@ -1285,7 +1285,7 @@ def build_p13(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P13｜开发历程与关键决策 → ★ 唯一一次交棒！】主讲：李丞渊 ｜ 30 秒（累计 6:02）
+        """【P13｜开发历程与关键决策 → ★ 唯一一次交棒！】主讲：李丞渊 ｜ 28 秒（累计 5:30）
 ▶ 大字提词（清晰一条线讲故事，不扯零碎小细节）：
   • 最开始我们试过做一款 3D 海岛游戏，但短时间开发 Bug 太多，果断止损转 2D；因为五个队员都来自澳门，便参考《港诡实录》立项《澳诡实录》
   • 接着结合亲身经历搜集资料、AI 辅助起草剧情与画风并人工核对；中期觉得澳门元素偏少，果断加入 16 个打卡点和互动 NPC，让玩家真正走进澳门
@@ -1325,7 +1325,7 @@ def build_p14(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P14｜团队分工】主讲：洪鈿琰 ｜ 20 秒（累计 6:22）
+        """【P14｜团队分工】主讲：洪鈿琰 ｜ 20 秒（累计 5:50）
 ▶ 大字提词：
   • 微笑接麦：20 天冲刺里我们分工极度务实——李丞渊单人全栈写代码和光影管线，省去多人合代码内耗
   • 我们另外四位老友分别盯紧体验打磨、粤语听审纠偏、画面品控和零攻略全流程盲测，比如拍照加取景框、早期试音和反复核对粤语，全靠五个人一起磨出来
@@ -1390,7 +1390,7 @@ def build_p15(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P15｜独立澳门 IP 与我们的初心（情感升华）】主讲：洪鈿琰 ｜ 35 秒（累计 6:57，或控在 6:40）
+        """【P15｜独立澳门 IP 与我们的初心（情感升华）】主讲：洪鈿琰 ｜ 40 秒（累计 6:30）
 ▶ 大字提词（真诚走心，放慢语速）：
   • 商业化与延展：校友「何小涌」用一个澳门乌龟做成全澳熟知的原创 IP，给了我们很大启发——我们想把《澳诡实录》打造成属于澳门青年的独立原创 IP，用 16 处图鉴融入澳门「1+4」文旅打卡，后续再展开中葡文化续作
   • 情感升华（对我们 5 个人的意义）：离开澳门来内地求学后，五个高中老友用这 20 天从零重来的熬夜并肩，把对家乡街巷和粤语的想念做成看得见、玩得到的作品——它既是我们五个人的青春留念，也是澳门年轻一代做原创文化 IP 的第一步
@@ -1577,9 +1577,9 @@ def main() -> None:
     build_p7(prs)
     build_p8(prs)
     build_p9(prs)
-    build_p10(prs, media_jobs=media_jobs)
+    build_p10(prs)
     build_p11(prs)
-    build_p12(prs)
+    build_p12(prs, media_jobs=media_jobs)
     build_p13(prs)
     build_p14(prs)
     build_p15(prs)
