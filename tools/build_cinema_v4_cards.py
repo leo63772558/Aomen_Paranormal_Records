@@ -64,13 +64,14 @@ def render_png(browser: Path, html_text: str, out_png: Path, transparent: bool =
 
 # ZERO unnecessary tiny English filler — BIG, CLEAN, COMMANDING CHINESE TITLES!
 BLACK_CARDS = [
+    ("v4_card_opening", "原本，只是周末两日游", "normal", 88),
     ("v4_card_night", "入夜，一切都变了", "crimson", 88),
     ("v4_card_landmarks", "所有地标 · 高度还原", "gold", 94),
     ("v4_card_opera", "非遗粤剧 · 肉铺追魂", "gold", 88),
     ("v4_card_bus33", "33 路末班车", "normal", 96),
 ]
 
-# Prominent opening Macau landmark location overlays (Act I HKZM Bridge + Transmac Bus!)
+# Prominent opening Macau landmark location overlays (68px HUGE centered top banner!)
 LOCATION_OVERLAYS = [
     ("ov_hkzm_bus", "港珠澳大桥 · 金巴跨海"),
     ("ov_transmac_bus", "澳门口岸 · 新福利巴士 MOP $6"),
@@ -141,25 +142,34 @@ html, body {{
         render_png(browser, html, out, transparent=False)
         print(f"OK  {out.name}")
 
-    # 2. Prominent Act I opening Macau landmark tags (so judges IMMEDIATELY notice HKZM Bridge & Transmac Bus!)
+    # 2. HUGE 68px centered top-banner opening Macau landmark tags (unmistakable from back row, zero face/coin-box blocking!)
     for name, label in LOCATION_OVERLAYS:
         html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 html, body {{
   margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden;
   background: transparent;
 }}
+.top-veil {{
+  position: absolute; top: 0; left: 0; width: 1920px; height: 190px;
+  background: linear-gradient(180deg, rgba(6,13,10,0.92) 0%, rgba(6,13,10,0.62) 56%, rgba(6,13,10,0.0) 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  padding-top: 26px; box-sizing: border-box;
+}}
 .loc {{
-  position: absolute; left: 56px; top: 44px;
-  padding: 16px 34px;
-  background: linear-gradient(90deg, rgba(8,18,14,0.92) 0%, rgba(8,18,14,0.80) 82%, rgba(8,18,14,0.0) 100%);
-  border-left: 6px solid #EBC46E;
   font-family: 'STZhongsong', 'FangSong', 'SimSun', serif;
-  font-size: 42px; font-weight: 700; letter-spacing: 5px;
-  color: #FBF1D4;
-  text-shadow: 0 3px 12px rgba(0,0,0,0.96);
+  font-size: 68px; font-weight: 700; letter-spacing: 8px;
+  padding-left: 8px;
+  color: #FCE9B0;
+  text-shadow: 0 0 28px rgba(224,174,78,0.52), 0 4px 16px rgba(0,0,0,0.98);
+  line-height: 1.15;
+}}
+.rule {{
+  margin-top: 14px;
+  width: 340px; height: 3px;
+  background: linear-gradient(90deg, rgba(232,184,88,0) 0%, rgba(232,184,88,0.96) 50%, rgba(232,184,88,0) 100%);
 }}
 </style></head><body>
-<div class="loc">{label}</div>
+<div class="top-veil"><div class="loc">{label}</div><div class="rule"></div></div>
 </body></html>"""
         out = CARDS_DIR / f"{name}.png"
         render_png(browser, html, out, transparent=True)
