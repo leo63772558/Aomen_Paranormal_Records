@@ -534,7 +534,13 @@ func _shot_s11_handprint_hd() -> void:
 			await get_tree().physics_frame
 			await RenderingServer.frame_post_draw
 			var shot_img := get_viewport().get_texture().get_image()
-			shot_img.save_png(out_dir.path_join("f_%04d.png" % i))
+			if shot_img.get_format() != Image.FORMAT_RGB8:
+				shot_img.convert(Image.FORMAT_RGB8)
+			var hdr := ("P6\n%d %d\n255\n" % [shot_img.get_width(), shot_img.get_height()]).to_ascii_buffer()
+			var f := FileAccess.open(out_dir.path_join("f_%04d.ppm" % i), FileAccess.WRITE)
+			f.store_buffer(hdr)
+			f.store_buffer(shot_img.get_data())
+			f.close()
 		print("HANDPRINT_HD_DONE frames=108 size=%dx%d" % [get_viewport().size.x, get_viewport().size.y])
 		return
 	await _smooth_aim(scene.player, -1.28, -1.60, 18)

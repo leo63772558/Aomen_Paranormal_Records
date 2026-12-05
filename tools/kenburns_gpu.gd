@@ -138,6 +138,12 @@ func _render_all() -> void:
 		_apply_frame(i)
 		await RenderingServer.frame_post_draw
 		var out_img := sub_vp.get_texture().get_image()
-		out_img.save_png(out_dir.path_join("f_%04d.png" % i))
+		if out_img.get_format() != Image.FORMAT_RGB8:
+			out_img.convert(Image.FORMAT_RGB8)
+		var hdr := ("P6\n%d %d\n255\n" % [out_img.get_width(), out_img.get_height()]).to_ascii_buffer()
+		var f := FileAccess.open(out_dir.path_join("f_%04d.ppm" % i), FileAccess.WRITE)
+		f.store_buffer(hdr)
+		f.store_buffer(out_img.get_data())
+		f.close()
 	print("KENBURNS_DONE frames=%d size=%dx%d" % [total_frames, sub_vp.size.x, sub_vp.size.y])
 	get_tree().quit(0)

@@ -112,8 +112,20 @@ def _png_is_1080p(path: Path) -> bool:
     return (w, h) == (1920, 1080)
 
 
+def _seq_pattern(seq_dir: Path) -> Path:
+    if (seq_dir / "f_0000.ppm").exists():
+        return seq_dir / "f_%04d.ppm"
+    return seq_dir / "f_%04d.png"
+
+
+def _ppm_is_1080p(path: Path) -> bool:
+    if not path.exists():
+        return False
+    return path.read_bytes()[:20].startswith(b"P6\n1920 1080\n255\n")
+
+
 def render_all_kenburns() -> None:
-    """Render silky-smooth GPU hardware floating-point subpixel 60fps 1920x1080 PNG sequences via Godot SubViewport."""
+    """Render silky-smooth GPU hardware floating-point subpixel 60fps 1920x1080 lossless sequences via Godot SubViewport."""
     jobs = [
         ("card_01", CARDS_DIR / "card_01_weekend.png", 0.90, 1.00, 1.030, 0.50, 0.50, 0.22, 0.00, 0.20, False),
         ("card_02", CARDS_DIR / "card_02_real_places.png", 0.90, 1.00, 1.038, 0.50, 0.50, 0.20, 0.00, 0.18, False),
@@ -125,9 +137,13 @@ def render_all_kenburns() -> None:
     for name, src, dur, z0, z1, fx, fy, fib, fow, fob, vig in jobs:
         out_seq = SEQS_DIR / name
         want = int(round(dur * 60))
-        existing = sorted(out_seq.glob("f_*.png")) if out_seq.exists() else []
-        if len(existing) == want and _png_is_1080p(existing[0]) and _png_is_1080p(existing[-1]):
-            print(f"SKIP GPU 1920x1080 60fps subpixel {name} ({want} frames cached)")
+        existing_png = sorted(out_seq.glob("f_*.png")) if out_seq.exists() else []
+        existing_ppm = sorted(out_seq.glob("f_*.ppm")) if out_seq.exists() else []
+        if len(existing_png) == want and _png_is_1080p(existing_png[0]) and _png_is_1080p(existing_png[-1]):
+            print(f"SKIP GPU 1920x1080 60fps subpixel {name} ({want} PNG frames cached)")
+            continue
+        if len(existing_ppm) == want and _ppm_is_1080p(existing_ppm[0]) and _ppm_is_1080p(existing_ppm[-1]):
+            print(f"SKIP GPU 1920x1080 60fps subpixel {name} ({want} PPM frames cached)")
             continue
         if out_seq.exists():
             shutil.rmtree(out_seq)
@@ -154,13 +170,17 @@ def render_all_kenburns() -> None:
         )
         if "KENBURNS_DONE" not in log_text:
             raise RuntimeError(f"KenBurns failed on {name}: {log_text}")
-        cnt = len(list(out_seq.glob("f_*.png")))
-        print(f"OK   GPU 1920x1080 60fps subpixel {name} ({cnt} frames)")
+        cnt = len(list(out_seq.glob("f_*.ppm")))
+        print(f"OK   GPU 1920x1080 60fps subpixel {name} ({cnt} lossless PPM frames)")
 
 
 def capture_bus_handprint_1080p() -> Path:
-    """Capture native 1920x1080 lossless PNG sequence of Bus 33 pale window handprints on hidden desktop."""
+    """Capture native 1920x1080 lossless PPM sequence of Bus 33 pale window handprints on hidden desktop."""
     clean_dir = HANDPRINT_DIR / "clean"
+    existing = sorted(clean_dir.glob("f_*.ppm")) if clean_dir.exists() else []
+    if len(existing) == 108 and _ppm_is_1080p(existing[0]) and _ppm_is_1080p(existing[-1]):
+        print("SKIP captured s11_handprint_hd native 1920x1080 lossless (108 PPM frames cached)")
+        return clean_dir
     if HANDPRINT_DIR.exists():
         shutil.rmtree(HANDPRINT_DIR)
     clean_dir.mkdir(parents=True, exist_ok=True)
@@ -179,8 +199,8 @@ def capture_bus_handprint_1080p() -> Path:
     )
     if "HANDPRINT_HD_DONE" not in log_text:
         raise RuntimeError(f"Handprint capture failed: {log_text}")
-    cnt = len(list(clean_dir.glob("f_*.png")))
-    print(f"OK   captured s11_handprint_hd native 1920x1080 lossless ({cnt} frames)")
+    cnt = len(list(clean_dir.glob("f_*.ppm")))
+    print(f"OK   captured s11_handprint_hd native 1920x1080 lossless ({cnt} PPM frames)")
     return clean_dir
 
 
@@ -325,7 +345,7 @@ def render_single_pass_master(handprint_dir: Path, mixed_wav: Path) -> None:
         ("src", 1204.00, 2.20, 2.20, ""),                                                               # 26.30-28.50 16-liang balance scale unlock
         ("src", 1206.70, 2.30, 2.30, "fade=t=out:st=2.14:d=0.16:color=black"),                          # 28.50-30.80 Cleaver Butcher chase
         ("seq", SEQS_DIR / "card_03", 0.90),                                                            # 30.80-31.70 Card 3: 33 路末班车 · 听声辨伪
-        ("src", 1280.00, 2.90, 2.90, "fade=t=in:st=0:d=0.14:color=black"),                              # 31.70-34.60 Bus 33「枉死坡」LED (2K human)
+        ("src", 1278.50, 2.90, 2.90, "fade=t=in:st=0:d=0.14:color=black"),                              # 31.70-34.60 Bus 33「枉死坡」LED (2K human)
         ("seq", handprint_dir, 1.80),                                                                   # 34.60-36.40 Bus 33 pale window handprints (1080p lossless)
         ("src", 1284.40, 2.80, 2.80, ""),                                                               # 36.40-39.20 Bus 33 pull red bell & rear exit (2K human)
         ("src", 1560.20, 1.70, 1.70, ""),                                                               # 39.20-40.90 Ch6 Jiamin pipe knock
@@ -346,7 +366,7 @@ def render_single_pass_master(handprint_dir: Path, mixed_wav: Path) -> None:
         tag = f"[v{idx}]"
         if item[0] == "seq":
             _, seq_dir, dur = item
-            ff_inputs += ["-framerate", "60", "-i", str(seq_dir / "f_%04d.png")]
+            ff_inputs += ["-framerate", "60", "-i", str(_seq_pattern(seq_dir))]
             fc_parts.append(
                 f"[{idx}:v]scale=1920:1080:flags=lanczos,fps=60,setsar=1,trim=duration={dur:.3f},setpts=PTS-STARTPTS{tag}"
             )
