@@ -62,3 +62,21 @@
 - CC0 与 Public Domain 素材（唐楼／墓室／防空洞探索 BGM、CC0 追逐曲、78 转粤剧唱片、全部 foley 与生物音）不附署名义务，保留本台账用于证明来源合法。
 - 早期来源不明的 `chase_urgent_026.wav`、`jumpscare_shriek_026.wav` 已移出资产树，仅封存于 `tools/recovery/audio_provenance_unverified_20261117.zip` 供审计，不得再分发。
 - 28 条 AI 粤语配音由 Apache-2.0 模型生成；克隆所用"洁净 V2 参考声纹"若来自团队成员本人录音，需团队内部确认可用范围；若来自外部真人声音，则涉及《民法典》1023 条声音权益，须另行授权或替换。
+
+## V6 答辩宣传片真人作曲 BGM 与预告片音效台账（2026-12-06）
+
+宣传片 V6 彻底停用所有 AI / 合成 Demo BGM，全部采用以下真人作曲与实录音效（下载脚本见 `tools/fetch_v6_real_audio.py`）：
+
+| 本地缓存文件 | 作品 / 作曲者 | 来源 | 许可协议 | 宣传片用途 |
+| --- | --- | --- | --- | --- |
+| `sb_with_these_hands.mp3` | *With These Hands* — Scott Buckley | https://www.scottbuckley.com.au/library/with-these-hands/ | CC BY 4.0 | 序章温情开场（港珠澳大桥、新福利投币与约定） |
+| `sb_moonlight.mp3` | *Moonlight* — Scott Buckley | https://www.scottbuckley.com.au/library/moonlight/ | CC BY 4.0 | 阿豪重伤队友原声铺底 & 终章「阿豪呢？」至片尾书挡 |
+| `sb_simulacra.mp3` | *Simulacra* — Scott Buckley | https://www.scottbuckley.com.au/library/simulacra/ | CC BY 4.0 | 三地标扫线悬疑律动、99 级阿豪追逐战鼓、33 路至高压电弧高潮 |
+| `impact_big_1486.mp3` | *Big cinematic impact* (Mixkit #1486) | https://mixkit.co/free-sound-effects/cinematic/ | Mixkit Free Sound Effects License | 入夜、304 猫眼鬼眼弹出、99 级追逐切入、33 路与电弧重击 |
+| `riser_trailer_2350.mp3` | *Cinematic trailer riser* (Mixkit #2350) | https://mixkit.co/free-sound-effects/riser/ | Mixkit Free Sound Effects License | 304 猫眼变焦爬升 & 终章高压电弧击杀前爬升 |
+| `whoosh_impact_488.mp3` | *Cinematic whoosh deep impact* (Mixkit #488) | https://mixkit.co/free-sound-effects/cinematic/ | Mixkit Free Sound Effects License | 三地标金线扫线与切入「八仙饭店」扫场重击 |
+| `horror_drum_hit_490.mp3` | *Hard horror hit drum* (Mixkit #490) | https://mixkit.co/free-sound-effects/heartbeat/ | Mixkit Free Sound Effects License | 猫眼点击心跳、99 级追逐鼓点、屠夫破门与窗手印重拍 |
+| `terror_radio_1157.mp3` | *Terror radio frequency* (Mixkit #1157) | https://mixkit.co/free-sound-effects/horror/ | Mixkit Free Sound Effects License | 八仙饭店旧晶体管收音机变焦前杂音调频 |
+| `zhihao_04_dying.wav` / `zhihao_03_ghost_reverb.wav` | 团队成员真人粤语配音（阿豪重伤 & 99 级怨灵） | `docs/overhaul_v6/voice_audition/mastered/` | 团队内部原创录音 | 阿豪遇害绝笔与 99 级石阶怨灵追逐真实人声 |
+
+> 公开外发或上传视频平台时，按 CC BY 4.0 在简介栏注明：*Music by Scott Buckley (With These Hands, Moonlight, Simulacra) — www.scottbuckley.com.au (CC BY 4.0)*。
