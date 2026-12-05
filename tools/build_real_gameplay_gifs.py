@@ -20,6 +20,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC_2K = ROOT / "配音试玩.mp4"
+SRC_AI_SCALE = ROOT / "docs" / "build_reports" / "trailer_work" / "trimmed" / "10_s08_balance_butcher.mp4"
 FFMPEG = Path(r"C:\Users\29613\AppData\Local\JianyingPro\Apps\9.2.0.13524\ffmpeg.exe")
 
 MEDIA_DIR = ROOT / "finals_pack" / "05_本地试玩成品包_不入Git" / "答辩视频与GIF"
@@ -42,6 +43,8 @@ class GifSpec:
     fps: int
     stats_mode: str = "diff"
     dither: str = "sierra2_4a"
+    source_path: Path | None = None
+    crop_filter: str = CROP_2K
 
 
 GIF_SPECS: list[GifSpec] = [
@@ -61,14 +64,16 @@ GIF_SPECS: list[GifSpec] = [
     GifSpec(
         tag="gif2_scale_butcher",
         out_path=MEDIA_DIR / "P5_GIF2_第三章_十六两杆秤弹锁屠夫.gif",
-        start_s=1202.20,
-        dur_s=6.80,
-        speed=1.08,
+        start_s=0.00,
+        dur_s=4.00,
+        speed=1.00,
         width=768,
         height=432,
-        fps=14,
+        fps=15,
         stats_mode="full",
         dither="bayer:bayer_scale=4",
+        source_path=SRC_AI_SCALE,
+        crop_filter="",
     ),
     GifSpec(
         tag="gif3_pressure_valve",
@@ -134,24 +139,31 @@ def build_one_gif(spec: GifSpec) -> None:
     spec.out_path.parent.mkdir(parents=True, exist_ok=True)
     WORK_DIR.mkdir(parents=True, exist_ok=True)
     pal_png = WORK_DIR / f"{spec.tag}_pal.png"
+    src_video = spec.source_path if spec.source_path is not None else SRC_2K
+    if not src_video.exists():
+        raise FileNotFoundError(f"Missing video source for {spec.tag}: {src_video}")
 
     pts_expr = f"setpts={(1.0 / spec.speed):.5f}*(PTS-STARTPTS)"
     out_dur = spec.dur_s / spec.speed
-    base_vf = (
-        f"{CROP_2K},"
-        f"{pts_expr},"
-        f"fps={spec.fps},"
-        f"scale={spec.width}:{spec.height}:flags=lanczos,"
-        f"trim=duration={out_dur:.3f},"
-        f"setpts=PTS-STARTPTS"
-    )
+    vf_parts: list[str] = []
+    if spec.crop_filter:
+        vf_parts.append(spec.crop_filter)
+    vf_parts.extend([
+        pts_expr,
+        f"fps={spec.fps}",
+        f"scale={spec.width}:{spec.height}:flags=lanczos",
+        f"trim=duration={out_dur:.3f}",
+        "setpts=PTS-STARTPTS",
+    ])
+    base_vf = ",".join(vf_parts)
+
+    seek_args = ["-ss", f"{spec.start_s:.3f}", "-t", f"{spec.dur_s + 0.12:.3f}"] if spec.start_s > 0.0 else []
 
     # Pass 1: build dedicated 256-color palette for this exact gameplay clip
     run_ff(
         [
-            "-ss", f"{spec.start_s:.3f}",
-            "-t", f"{spec.dur_s + 0.12:.3f}",
-            "-i", str(SRC_2K),
+            *seek_args,
+            "-i", str(src_video),
             "-an",
             "-vf", f"{base_vf},palettegen=max_colors=256:reserve_transparent=0:stats_mode={spec.stats_mode}",
             str(pal_png),
@@ -159,12 +171,11 @@ def build_one_gif(spec: GifSpec) -> None:
         f"palette {spec.tag}",
     )
 
-    # Pass 2: encode smooth looping GIF with Sierra2-4A error-diffusion dithering + rectangle diff optimization
+    # Pass 2: encode smooth looping GIF with ordered Bayer dithering + rectangle diff optimization
     run_ff(
         [
-            "-ss", f"{spec.start_s:.3f}",
-            "-t", f"{spec.dur_s + 0.12:.3f}",
-            "-i", str(SRC_2K),
+            *seek_args,
+            "-i", str(src_video),
             "-i", str(pal_png),
             "-an",
             "-lavfi", f"[0:v]{base_vf}[x];[x][1:v]paletteuse=dither={spec.dither}:diff_mode=rectangle",
@@ -194,13 +205,14 @@ def build_one_gif(spec: GifSpec) -> None:
 
 
 def main() -> None:
-    if not SRC_2K.exists():
-        raise FileNotFoundError(f"Missing real 2K gameplay source: {SRC_2K}")
-    for spec in GIF_SPECS:
+    import sys
+    only_tags = set(sys.argv[1:])
+    specs = [s for s in GIF_SPECS if not only_tags or s.tag in only_tags]
+    for spec in specs:
         build_one_gif(spec)
 
-    print("\n=== ALL 6 REAL-GAMEPLAY GIFS BUILT ===")
-    for spec in GIF_SPECS:
+    print("\n=== GIF BUILD COMPLETE ===")
+    for spec in specs:
         mb = spec.out_path.stat().st_size / (1024 * 1024)
         print(f"  {spec.out_path.name:42s} {mb:6.2f} MB  ({spec.width}x{spec.height} @ {spec.fps}fps)")
 
