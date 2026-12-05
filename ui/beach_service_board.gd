@@ -78,7 +78,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_label({"key_box":"高地保管箱 · 提盖与止扣", "car":"救援车灯 · 实物旋钮", "plan":"沿海工事示意图 · 核对通路"}[mode], Vector2(18, 8), 18)
-	_label("Esc / B 返回", Vector2(480, 306), 12)
+	_label("右上返回" if GameState.touch_mode_active else "Esc / B 返回", Vector2(480, 306), 12)
 	status = RichTextLabel.new()
 	status.position = Vector2(401, 56)
 	status.size = Vector2(198, 227)
@@ -340,4 +340,4 @@ func _follow_route(at: Vector2) -> void:
 		if trace_progress == ROUTE.size():
 			grabbed = false
 			beach.verify_maintenance_plan()
-			status.text = "找到高位通道了。按 Esc 看现场的井梯标记。"
+			status.text = "找到高位通道了。" + ("点右上返回看现场的井梯标记。" if GameState.touch_mode_active else "按 Esc 看现场的井梯标记。")

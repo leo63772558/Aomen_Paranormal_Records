@@ -90,6 +90,7 @@ body.aomen-touch-on #aomen-mobile-ui {
   top: calc(8px + var(--safe-top));
   left: calc(10px + var(--safe-left));
   right: calc(10px + var(--safe-right));
+  z-index: 60;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -99,6 +100,26 @@ body.aomen-touch-on #aomen-mobile-ui {
 
 body.aomen-portrait #ao-top-bar {
   top: calc(var(--deck-top, 260px) + 8px);
+  gap: 6px;
+}
+
+body.aomen-portrait .ao-top-group {
+  gap: 5px;
+}
+
+body.aomen-portrait .ao-top-group.left {
+  flex: 1 1 auto;
+}
+
+body.aomen-portrait .ao-top-group.right {
+  flex: 0 0 auto;
+}
+
+body.aomen-portrait .ao-pill {
+  min-width: calc(36px * var(--ts));
+  height: calc(29px * var(--ts));
+  padding: 0 calc(8px * var(--ts));
+  font-size: calc(11.5px * var(--ts));
 }
 
 .ao-top-group {
@@ -156,6 +177,7 @@ body.aomen-portrait #ao-top-bar {
 #ao-play-layer {
   position: absolute;
   inset: 0;
+  z-index: 40;
   pointer-events: none;
 }
 
@@ -175,7 +197,7 @@ body.aomen-portrait #ao-play-layer {
 
 body.aomen-portrait #ao-joy-zone {
   width: 48%;
-  height: calc(100% - 44px - var(--safe-bottom));
+  height: calc(100% - var(--deck-top-bar, 48px) - var(--safe-bottom));
 }
 
 #ao-joy-base {
@@ -247,7 +269,7 @@ body.aomen-portrait #ao-joy-zone {
 
 body.aomen-portrait #ao-aim-zone {
   width: 52%;
-  height: calc(100% - 44px - var(--safe-bottom));
+  height: calc(100% - var(--deck-top-bar, 48px) - var(--safe-bottom));
 }
 
 #ao-aim-reticle {
@@ -286,7 +308,11 @@ body.aomen-portrait #ao-aim-zone {
 }
 
 body.aomen-portrait #ao-action-arc {
-  bottom: calc(56px + var(--safe-bottom));
+  bottom: calc(48px + var(--safe-bottom));
+}
+
+body.aomen-portrait.aomen-deck-compact #ao-action-arc {
+  bottom: calc(30px + var(--safe-bottom));
 }
 
 .ao-btn {
@@ -404,6 +430,64 @@ body.aomen-portrait #ao-action-arc {
 
 body.aomen-portrait #ao-modal-back {
   top: calc(var(--deck-top, 260px) + 10px);
+  z-index: 65;
+}
+
+#ao-dialogue-deck {
+  display: none;
+  position: absolute;
+  left: calc(16px + var(--safe-left));
+  right: calc(16px + var(--safe-right));
+  top: calc(var(--deck-top, 260px) + 52px);
+  bottom: calc(34px + var(--safe-bottom));
+  z-index: 42;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+body.aomen-portrait #ao-dialogue-deck.is-visible {
+  display: flex;
+}
+
+#ao-dlg-tip {
+  font-size: 13px;
+  color: rgba(235, 227, 200, 0.85);
+  text-align: center;
+  line-height: 1.5;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+#ao-btn-dlg-next {
+  pointer-events: auto;
+  touch-action: none;
+  min-width: 196px;
+  max-width: 82%;
+  height: calc(46px * var(--ts));
+  padding: 0 22px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ao-border-hot);
+  background: radial-gradient(circle at 50% 25%, rgba(28, 62, 47, 0.94), rgba(10, 24, 18, 0.96));
+  color: var(--ao-gold);
+  font-family: inherit;
+  font-size: calc(15px * var(--ts));
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 12px rgba(244, 220, 149, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ao-btn-dlg-next.is-hidden {
+  display: none !important;
+}
+
+#ao-btn-dlg-next:active,
+#ao-btn-dlg-next.is-down {
+  transform: scale(0.96);
+  background: rgba(36, 74, 56, 0.96);
 }
 </style>
 
@@ -428,6 +512,11 @@ body.aomen-portrait #ao-modal-back {
   </div>
 
   <button type="button" class="ao-pill is-hidden" id="ao-modal-back">返回</button>
+
+  <div id="ao-dialogue-deck">
+    <div id="ao-dlg-tip">轻点下方继续</div>
+    <button type="button" id="ao-btn-dlg-next">继续 / 下一页 ▼</button>
+  </div>
 
   <div id="ao-play-layer">
     <div id="ao-joy-zone">
@@ -466,7 +555,25 @@ body.aomen-portrait #ao-modal-back {
 
   var params = new URLSearchParams(window.location.search);
   var urlTouch = params.get('touch');
-  var hardwareTouch = (navigator.maxTouchPoints > 0) || ('ontouchstart' in window) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+  function computeHardwareTouch() {
+    var ua = navigator.userAgent || '';
+    var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|HarmonyOS|OpenHarmony|MQQBrowser/i.test(ua);
+    var isIPadDesktopUA = /Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+    if (isMobileUA || isIPadDesktopUA) return true;
+    var coarsePrimary = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var finePrimary = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+    var anyCoarse = !!(window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches);
+    var noHoverPrimary = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+    var touchEvents = (navigator.maxTouchPoints > 0) || ('ontouchstart' in window);
+    if (coarsePrimary && (noHoverPrimary || !finePrimary)) return true;
+    if (touchEvents && !finePrimary && anyCoarse) return true;
+    return false;
+  }
+
+  var hardwareTouch = computeHardwareTouch();
+  var rootEl = document.documentElement;
+  var canFullscreen = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen) && (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false) && !/iPhone|iPod/i.test(navigator.userAgent || '');
   var audioUnlocked = false;
 
   function unlockAudio() {
@@ -501,11 +608,16 @@ body.aomen-portrait #ao-modal-back {
     flashCharges: 0,
     flashCooldown: 0,
     canCombineBag: false,
+    canBag: false,
     bagCount: 0,
     canMap: false,
+    canJournal: false,
     canCamera: false,
     canHint: false,
     dialogueChoices: 0,
+    dialogueCanAdvance: false,
+    cutsceneCanAdvance: false,
+    cutscenePauseable: false,
     prefMode: 'auto',
     prefAutoSprint: true,
     prefScale: 1.0
@@ -556,6 +668,7 @@ body.aomen-portrait #ao-modal-back {
   }
 
   function isTouchActive() {
+    hardwareTouch = computeHardwareTouch();
     if (urlTouch === '1') return true;
     if (urlTouch === '0') return false;
     if (state.prefMode === 'on') return true;
@@ -563,16 +676,21 @@ body.aomen-portrait #ao-modal-back {
     return hardwareTouch;
   }
 
+  function isPortraitLayout(active, w, h) {
+    return !!(active && (h > w * 1.12));
+  }
+
   function updateLayout() {
     var active = isTouchActive();
     document.body.classList.toggle('aomen-touch-on', active);
-    document.documentElement.style.setProperty('--ts', String(state.prefScale || 1.0));
 
     var w = window.innerWidth || 640;
     var h = window.innerHeight || 360;
-    var portrait = active && (h > w * 1.12);
+    var portrait = isPortraitLayout(active, w, h);
     document.body.classList.toggle('aomen-portrait', portrait);
 
+    var effScale = Number(state.prefScale || 1.0);
+    var deckH = h;
     if (canvas && wrap) {
       if (portrait) {
         var safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
@@ -582,16 +700,30 @@ body.aomen-portrait #ao-modal-back {
         var targetTop = safeTop + 6;
         var shiftY = Math.round(targetTop - canvasGameTop);
         var wrapH = Math.round(targetTop + gameH + 2);
+        deckH = Math.max(120, h - wrapH);
         wrap.style.height = wrapH + 'px';
         canvas.style.transform = 'translateY(' + shiftY + 'px)';
         document.documentElement.style.setProperty('--deck-top', wrapH + 'px');
+        if (deckH < 300) {
+          effScale = Math.min(effScale, Math.max(0.76, deckH / 320));
+        }
+        document.body.classList.toggle('aomen-deck-compact', deckH < 320);
       } else {
         wrap.style.height = '';
         canvas.style.transform = '';
+        document.body.classList.remove('aomen-deck-compact');
       }
     }
+    document.documentElement.style.setProperty('--ts', effScale.toFixed(3));
 
-    resetJoyVisual();
+    if (portrait && topBar && topBar.style.display !== 'none') {
+      var topH = Math.max(44, Math.ceil((topBar.offsetHeight || 34) + 14));
+      document.documentElement.style.setProperty('--deck-top-bar', topH + 'px');
+    } else {
+      document.documentElement.style.setProperty('--deck-top-bar', '46px');
+    }
+
+    if (joyPointerId === null) resetJoyVisual();
   }
 
   // Elements
@@ -613,6 +745,10 @@ body.aomen-portrait #ao-modal-back {
   var btnSprint = document.getElementById('ao-btn-sprint');
   var btnExitHide = document.getElementById('ao-btn-exit-hide');
   var btnModalBack = document.getElementById('ao-modal-back');
+  var portraitHint = document.getElementById('portrait-hint');
+  var dialogueDeck = document.getElementById('ao-dialogue-deck');
+  var dlgTip = document.getElementById('ao-dlg-tip');
+  var btnDlgNext = document.getElementById('ao-btn-dlg-next');
 
   var pillPhone = document.getElementById('ao-pill-phone');
   var pillBag = document.getElementById('ao-pill-bag');
@@ -636,15 +772,17 @@ body.aomen-portrait #ao-modal-back {
   }
 
   function syncUiFromState() {
-    updateLayout();
     var mode = state.mode || 'menu';
     var inExplore = (mode === 'explore');
     var inHidden = (mode === 'hidden');
     var inCamera = (mode === 'camera');
-    var inModal = (mode === 'modal' || mode === 'dialogue');
+    var inDialogue = (mode === 'dialogue');
+    var inCutscene = (mode === 'cutscene');
+    var inModal = (mode === 'modal' || inDialogue);
     var showPlay = inExplore || inHidden || inCamera;
+    var showTopPause = inExplore || (inCutscene && !!state.cutscenePauseable);
 
-    topBar.style.display = inExplore ? 'flex' : 'none';
+    topBar.style.display = showTopPause ? 'flex' : 'none';
     playLayer.style.display = showPlay ? 'block' : 'none';
     joyZone.style.display = inExplore ? 'block' : 'none';
     aimZone.style.display = inExplore ? 'block' : 'none';
@@ -680,13 +818,35 @@ body.aomen-portrait #ao-modal-back {
     btnSprint.classList.toggle('is-hidden', !inExplore);
     btnExitHide.classList.toggle('is-hidden', !inHidden);
 
-    pillPhone.classList.toggle('is-hidden', !state.hasPhone);
+    pillPhone.classList.toggle('is-hidden', !inExplore || !state.hasPhone);
+    pillBag.classList.toggle('is-hidden', !inExplore || !state.canBag);
     pillBag.classList.toggle('pulse-gold', !!state.canCombineBag);
     pillBag.textContent = state.canCombineBag ? '背包✦' : (state.bagCount > 0 ? ('背包(' + state.bagCount + ')') : '背包');
-    pillMap.classList.toggle('is-hidden', !state.canMap);
-    pillCamera.classList.toggle('is-hidden', !state.canCamera);
-    pillHint.classList.toggle('is-hidden', !state.canHint);
-    pillFs.textContent = document.fullscreenElement ? '退全屏' : '全屏';
+    pillMap.classList.toggle('is-hidden', !inExplore || !state.canMap);
+    pillJournal.classList.toggle('is-hidden', !inExplore || !state.canJournal);
+    pillCamera.classList.toggle('is-hidden', !inExplore || !state.canCamera);
+    pillHint.classList.toggle('is-hidden', !inExplore || !state.canHint);
+    pillFs.classList.toggle('is-hidden', !canFullscreen);
+    pillFs.textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '退全屏' : '全屏';
+
+    var showPortraitDialogue = (inDialogue || (inCutscene && !!state.cutsceneCanAdvance));
+    dialogueDeck.classList.toggle('is-visible', showPortraitDialogue);
+    if (showPortraitDialogue) {
+      var canAdv = inDialogue ? !!state.dialogueCanAdvance : !!state.cutsceneCanAdvance;
+      btnDlgNext.classList.toggle('is-hidden', !canAdv);
+      btnDlgNext.textContent = (inDialogue && state.dialogueChoices > 0 && !canAdv) ? '请点上方选项' : (inDialogue ? '继续 / 下一页 ▼' : '继续 ▼');
+      dlgTip.textContent = canAdv ? '单手竖屏可直接点击下方按钮推进' : '请在上方画面中轻点选择';
+    }
+
+    if (portraitHint) {
+      if (inDialogue) portraitHint.textContent = '竖屏掌机模式 · 横置手机可切换全屏视野 · 右上可关闭/返回';
+      else if (mode === 'modal' || mode === 'pipe_knock') portraitHint.textContent = '直接在上方画面点选或拖动操作 · 点右上方「返回」退出当前面板';
+      else if (inCamera) portraitHint.textContent = '在上方取景框拖动对准后，点右下方「拍照」快门';
+      else if (mode === 'menu') portraitHint.textContent = '轻触上方菜单开始游戏 · 横置手机可享全屏视野';
+      else portraitHint.textContent = '竖屏掌机模式 · 横置手机可切换全屏视野 · 右半区划动调手电';
+    }
+
+    updateLayout();
 
     if (!inExplore && joyPointerId === null) {
       inputState.mx = 0;
@@ -873,6 +1033,10 @@ body.aomen-portrait #ao-modal-back {
     pulseAction(btnModalBack.dataset.backAction || 'pause');
   });
 
+  bindButton(btnDlgNext, function () {
+    pulseAction('interact');
+  });
+
   var actionPills = topBar.querySelectorAll('.ao-pill[data-act]');
   for (var i = 0; i < actionPills.length; i++) {
     (function (btn) {
@@ -882,11 +1046,14 @@ body.aomen-portrait #ao-modal-back {
 
   bindButton(pillFs, function () {
     try {
-      if (!document.fullscreenElement) {
+      if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
         var el = document.documentElement;
         if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
       } else if (document.exitFullscreen) {
         document.exitFullscreen().catch(function () {});
+      } else if (document.webkitExitFullscreen) {
+        document.webkitExitFullscreen();
       }
     } catch (_e) {}
   });
@@ -894,16 +1061,27 @@ body.aomen-portrait #ao-modal-back {
   document.addEventListener('touchstart', unlockAudio, { passive: true });
   window.addEventListener('resize', updateLayout);
   window.addEventListener('orientationchange', function () { setTimeout(updateLayout, 120); });
+  if (window.matchMedia) {
+    ['(pointer: coarse)', '(pointer: fine)', '(hover: none)'].forEach(function (q) {
+      var mq = window.matchMedia(q);
+      if (mq && mq.addEventListener) mq.addEventListener('change', updateLayout);
+    });
+  }
   window.addEventListener('blur', releaseAllHeld);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) releaseAllHeld();
   });
   document.addEventListener('fullscreenchange', syncUiFromState);
+  document.addEventListener('webkitfullscreenchange', syncUiFromState);
 
   window.__AOMEN_BRIDGE__ = {
     poll: function () {
+      var active = isTouchActive();
+      var w = window.innerWidth || 640;
+      var h = window.innerHeight || 360;
       var payload = {
-        ta: isTouchActive(),
+        ta: active,
+        pt: isPortraitLayout(active, w, h),
         mx: inputState.mx,
         my: inputState.my,
         sp: inputState.sp,

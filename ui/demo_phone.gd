@@ -40,7 +40,7 @@ func _ready() -> void:
 
 	# Subtle top-right close hint & side utility controls resting cleanly on the dark wooden backdrop
 	var footer := Label.new()
-	footer.text = "Q / Tab / Esc 收起手机"
+	footer.text = "右上返回" if GameState.touch_mode_active else "Q / Tab / Esc 收起手机"
 	footer.position = Vector2(464, 12)
 	footer.add_theme_font_size_override("font_size", 11)
 	footer.add_theme_color_override("font_color", Color("c8c2ae"))
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 	# Compact left desk tag showing handset owner & flash status
 	var left_tag := Label.new()
-	left_tag.text = "嘉敏的手机\n[ R ] 强闪防身"
+	left_tag.text = "嘉敏的手机\n" + ("右下「强闪」防身" if GameState.touch_mode_active else "[ R ] 强闪防身")
 	left_tag.position = Vector2(18, 250)
 	left_tag.size = Vector2(168, 36)
 	left_tag.add_theme_font_size_override("font_size", 11)

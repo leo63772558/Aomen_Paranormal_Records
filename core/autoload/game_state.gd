@@ -14,6 +14,7 @@ var phone_supplied_chapters: Dictionary = {}
 var reduced_flash := false
 var large_dialogue_text := false
 var touch_mode_active: bool = false
+var touch_portrait: bool = false
 var touch_controls_preference: String = "auto"
 var touch_auto_sprint: bool = true
 var touch_scale: float = 1.0
@@ -471,6 +472,7 @@ func _process(delta: float) -> void:
 		var parsed = JSON.parse_string(raw)
 		if parsed is Dictionary:
 			touch_mode_active = bool(parsed.get("ta", false))
+			touch_portrait = touch_mode_active and bool(parsed.get("pt", false))
 			touch_move_vector = Vector2(float(parsed.get("mx", 0.0)), float(parsed.get("my", 0.0)))
 			touch_sprint_held = bool(parsed.get("sp", false))
 			touch_aim_vector = Vector2(float(parsed.get("ax", 0.0)), float(parsed.get("ay", 0.0)))
@@ -520,11 +522,30 @@ func _clean_prompt_verb(raw_prompt: String) -> String:
 		return ""
 	return text
 
+func is_touch_landscape() -> bool:
+	return touch_mode_active and not touch_portrait
+
+func control_hint(desktop_text: String, touch_text: String) -> String:
+	return touch_text if touch_mode_active else desktop_text
+
 func _collect_touch_ui_state() -> Dictionary:
 	var hud_valid := is_instance_valid(active_hud) and active_hud.is_inside_tree()
 	var player_valid := is_instance_valid(active_player) and active_player.is_inside_tree()
+	var current_scene := get_tree().current_scene
+	var bus_cutscene := false
+	if not hud_valid and is_instance_valid(current_scene) and str(current_scene.get("stage")) == "bus":
+		var dlg: Variant = current_scene.get("bus_dialogue")
+		bus_cutscene = dlg is Control and is_instance_valid(dlg) and dlg.visible
+	var landmark_waiting := false
+	for node in get_tree().get_nodes_in_group("landmark_transition"):
+		if is_instance_valid(node) and node.has_method("is_waiting_input") and bool(node.is_waiting_input()):
+			landmark_waiting = true
+			break
+
 	var mode := "explore"
-	if not hud_valid and not player_valid:
+	if bus_cutscene or landmark_waiting:
+		mode = "cutscene"
+	elif not hud_valid and not player_valid:
 		mode = "menu"
 	elif hud_valid and active_hud.panel_open and (bool(active_hud.get("is_widget_modal")) or not str(active_hud.get("archive_page")).is_empty()):
 		mode = "modal"
@@ -545,6 +566,22 @@ func _collect_touch_ui_state() -> Dictionary:
 	var cleaned_prompt := _clean_prompt_verb(raw_prompt)
 	var has_phone := current_role == "dawen" and bool(opening_flags.get("jiamin_phone_found", false)) and has_demo_item("jiamin_phone")
 	var can_hint: bool = hud_valid and active_hud.has_method("_hint_available") and bool(active_hud._hint_available())
+	var dlg_choices := int(active_hud.choice_count) if (hud_valid and mode == "dialogue") else 0
+	var dlg_can_advance := false
+	if hud_valid and mode == "dialogue":
+		var p_idx := int(active_hud.get("page_index"))
+		var p_arr: Array = active_hud.get("pages") if active_hud.get("pages") is Array else []
+		dlg_can_advance = (dlg_choices == 0) or (p_idx < p_arr.size() - 1)
+	var can_bag := mode == "explore" and not opening_items.is_empty() and current_room_id != "ch4_bus_loop"
+	var can_journal := false
+	if mode == "explore":
+		if has_phone or current_room_id == "ch4_bus_loop":
+			can_journal = true
+		elif hud_valid:
+			var jf: Variant = active_hud.get("journal_page_factory")
+			var np: Variant = active_hud.get("journal_note_provider")
+			can_journal = (jf is Callable and jf.is_valid()) or (np is Callable and np.is_valid()) or not str(active_hud.get("journal_note")).is_empty()
+	var can_map := mode == "explore" and ((has_demo_item("trip_map") and current_room_id in ["ch0_hk_home", "ch0_hk_work", "ch0_street", "ch0_foyer", "ch0_corridor"]) or has_phone)
 	return {
 		"mode": mode,
 		"prompt": cleaned_prompt,
@@ -556,11 +593,16 @@ func _collect_touch_ui_state() -> Dictionary:
 		"flashCharges": phone_flash_charges,
 		"flashCooldown": snappedf(phone_flash_cooldown, 0.1),
 		"canCombineBag": has_demo_item("service_grip") and has_demo_item("service_spindle"),
+		"canBag": can_bag,
 		"bagCount": opening_items.size(),
-		"canMap": has_demo_item("trip_map") or bool(opening_flags.get("jiamin_phone_found", false)),
+		"canMap": can_map,
+		"canJournal": can_journal,
 		"canCamera": current_room_id == "ch0_street" and not bool(opening_flags.get("photo_taken", false)),
 		"canHint": can_hint,
-		"dialogueChoices": int(active_hud.choice_count) if (hud_valid and mode == "dialogue") else 0,
+		"dialogueChoices": dlg_choices,
+		"dialogueCanAdvance": dlg_can_advance,
+		"cutsceneCanAdvance": bus_cutscene or landmark_waiting,
+		"cutscenePauseable": false,
 		"prefMode": touch_controls_preference,
 		"prefAutoSprint": touch_auto_sprint,
 		"prefScale": touch_scale,

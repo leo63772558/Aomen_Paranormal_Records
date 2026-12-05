@@ -236,7 +236,7 @@ func interact_intro(id: String) -> void:
 				AudioManager.play_world_effect("entrance_door")
 				_say("香港 · 工程维修间", "陈大文收起自己的工具钳，在值班表上划掉最后一项。门口传来脚步，有人轻轻敲了两下。")
 			else:
-				_say("工作台", "工具钳已经收进背包。按 B 可以查看。")
+				_say("工作台", "工具钳已经收进背包。" + ("点左上「背包」可以查看。" if GameState.touch_mode_active else "按 B 可以查看。"))
 		"board":
 			_say("维修班 · 陈大文", "最后一单已经结工。明后两天休假。")
 		"invite":
@@ -280,7 +280,7 @@ func _photo(texture: Texture2D) -> void:
 	var board := Control.new()
 	_widget(board)
 	hud.label("福荣里三楼旧合照", Vector2(18, 7), Vector2(380, 24), 16, Color("e8d8a2"), board)
-	hud.label("Esc 返回", Vector2(530, 8), Vector2(72, 22), 12, Color("c1c8b3"), board)
+	hud.label(hud.esc_hint(), Vector2(530, 8), Vector2(72, 22), 12, Color("c1c8b3"), board)
 	
 	# Photo card container on the left (vintage archival 3:2 frame)
 	var photo_card := PanelContainer.new()
@@ -441,14 +441,14 @@ func _create_bus_controls() -> void:
 	btn_col.add_theme_constant_override("separation", 6)
 	content.add_child(btn_col)
 	bus_coin_btn = Button.new()
-	bus_coin_btn.text = "投币 6 元 [ E ]"
+	bus_coin_btn.text = "投币 6 元" if GameState.touch_mode_active else "投币 6 元 [ E ]"
 	bus_coin_btn.custom_minimum_size = Vector2(144, 30)
 	bus_coin_btn.visible = false
 	_style_macau_button(bus_coin_btn, true)
 	bus_coin_btn.pressed.connect(_pay_bus_fare)
 	btn_col.add_child(bus_coin_btn)
 	bus_next_btn = Button.new()
-	bus_next_btn.text = "换乘新福利 [ E ]"
+	bus_next_btn.text = "换乘新福利" if GameState.touch_mode_active else "换乘新福利 [ E ]"
 	bus_next_btn.custom_minimum_size = Vector2(144, 32)
 	_style_macau_button(bus_next_btn, false)
 	bus_next_btn.pressed.connect(func():
@@ -528,7 +528,7 @@ func _board_transmac_bus() -> void:
 	if is_instance_valid(bus_coin_btn):
 		bus_coin_btn.visible = true
 	if is_instance_valid(bus_next_btn):
-		bus_next_btn.text = "下车去大三巴 [ E ]"
+		bus_next_btn.text = "下车去大三巴" if GameState.touch_mode_active else "下车去大三巴 [ E ]"
 		bus_next_btn.custom_minimum_size = Vector2(144, 30)
 		bus_next_btn.disabled = true
 
@@ -591,14 +591,20 @@ func _close() -> void:
 	if is_inside_tree():
 		_refresh_objective()
 
+func _return_to_title() -> void:
+	_close()
+	GameState.save_opening_checkpoint()
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+
 func _pause() -> void:
 	if arrival_transition:
 		return
 	player.clear_motion()
 	player.controls_enabled = false
+	var exit_btn := {"text": "保存并回到标题", "callback": _return_to_title} if OS.has_feature("web") else {"text": "退出游戏", "callback": func(): get_tree().quit()}
 	hud.open_panel("暂停", "香港 · 出发前夜", [
 		{"text": "继续", "callback": _close},
-		{"text": "退出游戏", "callback": func(): get_tree().quit()}
+		exit_btn
 	])
 	get_tree().paused = true
 

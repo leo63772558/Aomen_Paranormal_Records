@@ -29,7 +29,7 @@ func _ready() -> void:
 	var header := _label("复听旧式微型卡带录音机 · 松山子弹房", Vector2(18, 10), 15, Color("ecd8a0"))
 	header.size.x = 460
 	if not embedded_in_bag:
-		_label("Esc 返回", Vector2(534, 12), 12, Color("bfb89e"))
+		_label("右上返回" if GameState.touch_mode_active else "Esc 返回", Vector2(534, 12), 12, Color("bfb89e"))
 
 	# Authentic physical microcassette recorder sprite nestled on the brushed dark-metal deck left bay
 	var recorder := TextureRect.new()

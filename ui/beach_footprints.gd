@@ -39,7 +39,7 @@ func _ready() -> void:
 	title_lbl.add_theme_color_override("font_color", Color("ebd69c"))
 	var left_cap := _label("手机 · 37码户外靴网购订单与鞋底实拍", Vector2(22, 58), 9)
 	left_cap.add_theme_color_override("font_color", Color("d8c89a"))
-	var esc_lbl := _label("Esc 返回", Vector2(546, 7), 11)
+	var esc_lbl := _label("右上返回" if GameState.touch_mode_active else "Esc 返回", Vector2(546, 7), 11)
 	esc_lbl.add_theme_color_override("font_color", Color("bfbca8"))
 
 	for index in range(FIELD_IDS.size()):

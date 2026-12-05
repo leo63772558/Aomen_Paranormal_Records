@@ -256,4 +256,4 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	draw_rect(Rect2(0, 304, 618, 34), Color(0.015, 0.027, 0.023, 0.94))
 	draw_string(font, Vector2(15, 325), feedback, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("eee0bc"))
-	draw_string(font, Vector2(535, 325), "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("cfc3a6"))
+	draw_string(font, Vector2(535, 325), "右上返回" if GameState.touch_mode_active else "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("cfc3a6"))

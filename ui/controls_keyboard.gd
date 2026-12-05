@@ -83,7 +83,7 @@ var _btn_pref_mode: Button
 
 
 func _ready() -> void:
-	mouse_filter = Control.MOUSE_FILTER_PASS if GameState.touch_mode_active else Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS if (GameState.touch_mode_active or OS.has_feature("web")) else Control.MOUSE_FILTER_IGNORE
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_touch_controls()
 
@@ -135,18 +135,28 @@ func _make_touch_btn(at: Vector2, sz: Vector2) -> Button:
 
 func _refresh_touch_labels() -> void:
 	var active := GameState.touch_mode_active
-	mouse_filter = Control.MOUSE_FILTER_PASS if active else Control.MOUSE_FILTER_IGNORE
-	for btn in _touch_buttons:
-		btn.visible = active
+	var allow_pref_on_web := active or OS.has_feature("web")
+	mouse_filter = Control.MOUSE_FILTER_PASS if allow_pref_on_web else Control.MOUSE_FILTER_IGNORE
 	if is_instance_valid(_btn_auto_sprint):
+		_btn_auto_sprint.visible = active
 		_btn_auto_sprint.text = "方向盘推满冲刺：" + ("开" if GameState.touch_auto_sprint else "关")
 	if is_instance_valid(_btn_scale):
+		_btn_scale.visible = active
 		var sz_name := "小" if GameState.touch_scale < 0.95 else ("大" if GameState.touch_scale > 1.05 else "中")
 		_btn_scale.text = "触屏按键尺寸：" + sz_name
 	if is_instance_valid(_btn_pref_mode):
+		_btn_pref_mode.visible = allow_pref_on_web
+		if active:
+			_btn_pref_mode.position = Vector2(308, 90)
+			_btn_pref_mode.size = Vector2(180, 26)
+			_btn_pref_mode.add_theme_font_size_override("font_size", 10)
+		else:
+			_btn_pref_mode.position = Vector2(342, 2)
+			_btn_pref_mode.size = Vector2(148, 16)
+			_btn_pref_mode.add_theme_font_size_override("font_size", 8)
 		var mode_labels := {"auto": "自动识别", "on": "始终显示", "off": "隐藏"}
 		var mode_name := str(mode_labels.get(GameState.touch_controls_preference, "自动识别"))
-		_btn_pref_mode.text = "触屏按键显示：" + mode_name
+		_btn_pref_mode.text = "触屏按键：" + mode_name if not active else ("触屏按键显示：" + mode_name)
 
 
 func _input(event: InputEvent) -> void:

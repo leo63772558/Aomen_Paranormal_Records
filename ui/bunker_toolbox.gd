@@ -224,7 +224,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(22, 319), feedback, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("efe3c4"))
 	draw_rect(Rect2(510, 8, 96, 22), Color(0.025, 0.045, 0.04, 0.86))
 	draw_rect(Rect2(510, 8, 96, 22), Color("625842"), false, 1.0)
-	draw_string(font, Vector2(519, 24), "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e6d9bd"))
+	draw_string(font, Vector2(519, 24), "右上返回" if GameState.touch_mode_active else "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e6d9bd"))
 
 func lid_quad() -> PackedVector2Array:
 	var angle := deg_to_rad(132.0) * open_progress

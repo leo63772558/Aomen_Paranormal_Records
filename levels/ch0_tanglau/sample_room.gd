@@ -324,10 +324,20 @@ func _notification(what: int) -> void:
 		show_pause()
 
 func show_pause() -> void:
-	show_modal("暂停", "WASD 移动（可斜走）　鼠标观察\nE 调查／翻页　F 手电　Q 线索记录\nShift 跑　Ctrl 蹲\n\n当前是试玩样板，退出后从头开始。", [
+	var body := (
+		"左半屏方向盘移动　右半屏划动转手电\n右下交互／手电／蹲行　顶部背包与暂停\n\n当前是试玩样板，退出后从头开始。"
+		if GameState.touch_mode_active else
+		"WASD 移动（可斜走）　鼠标观察\nE 调查／翻页　F 手电　Q 线索记录\nShift 跑　Ctrl 蹲\n\n当前是试玩样板，退出后从头开始。"
+	)
+	var exit_btn := (
+		{"text": "回到标题", "callback": func(): close_modal(); get_tree().change_scene_to_file("res://ui/main_menu.tscn"), "width": 110}
+		if OS.has_feature("web") else
+		{"text": "退出", "callback": func(): get_tree().quit(), "width": 100}
+	)
+	show_modal("暂停", body, [
 		{"text": "继续观察", "callback": close_modal},
 		{"text": "重新开始", "callback": restart_sample},
-		{"text": "退出", "callback": func(): get_tree().quit(), "width": 100}])
+		exit_btn])
 
 func restart_sample() -> void:
 	close_modal()

@@ -160,7 +160,7 @@ func _build_ui() -> void:
 	add_child(status_label)
 
 	var hangup := Button.new()
-	hangup.text = "挂断听筒 [ Esc ]"
+	hangup.text = "挂断听筒" if GameState.touch_mode_active else "挂断听筒 [ Esc ]"
 	hangup.position = Vector2(422, 288)
 	hangup.size = Vector2(170, 26)
 	hangup.focus_mode = Control.FOCUS_NONE

@@ -468,7 +468,7 @@ func interact_target(id: String) -> void:
 				var finger_art := load("res://assets/props/jiamin_severed_finger_v6.png") as Texture2D if ResourceLoader.exists("res://assets/props/jiamin_severed_finger_v6.png") else null
 				var desc := "血盆边缘还掉着一根惨白的断指——左手尾指戴着嘉敏那枚细银尾戒，指节旁还粘着出发前贴的米色创可贴！大文倒吸一口冷气，她曾在这里撞破屠夫惨案并拼死逃了出去。"
 				if taken_now:
-					desc += "\n\n【重要证物已收起】按 B 可在背包复查。"
+					desc += "\n\n【重要证物已收起】" + ("点「背包」可复查。" if GameState.touch_mode_active else "按 B 可在背包复查。")
 				show_text("嘉敏带尾戒的断指", desc, [], _maybe_prompt_inference, finger_art)
 			, basin_art)
 		"balance_rule":
@@ -542,7 +542,7 @@ func _open_timetable() -> void:
 		flip.text = "收好时刻表"
 		flip.disabled = false
 	)
-	hud.label("Esc 返回", Vector2(496, 302), Vector2(110, 20), 12, Color("d6ceb9"), board)
+	hud.label(hud.esc_hint(), Vector2(496, 302), Vector2(110, 20), 12, Color("d6ceb9"), board)
 
 func _record_evidence(flag_id: String) -> void:
 	if not GameState.opening_flags[flag_id]:

@@ -78,7 +78,7 @@ func _ready() -> void:
 	add_child(hud)
 	hud.close_requested.connect(close_panel)
 	hud.pause_requested.connect(pause_menu)
-	hud.objective.text = "按 W 下探 · 鼠标朝向石阶深处"
+	hud.objective.text = "向上移动下探 · 右半屏朝向石阶深处" if GameState.touch_mode_active else "按 W 下探 · 鼠标朝向石阶深处"
 	hud.notify("无论身后谁叫你，都别回头。")
 
 func _setup_fullbody_phantom_frames() -> void:
@@ -156,6 +156,7 @@ func _clear_phantom() -> void:
 func _physics_process(delta: float) -> void:
 	if phase == Phase.LOST or phase == Phase.LEFT:
 		return
+	player.preserve_aim_on_touch = (phase in [Phase.LOOP, Phase.RETURN] or whisper_timer > 0.0)
 	steps_reached = clampi(floori((START_Y - player.position.y) / STEP_DISTANCE + 0.06), 0, 100)
 	if phase == Phase.DOWN and steps_from_pursuit and family.is_empty() and not eighty_nine_shown and steps_reached >= 7:
 		_start_stair_pursuit()
@@ -239,23 +240,27 @@ func _physics_process(delta: float) -> void:
 	if phase == Phase.LOOP:
 		_update_loop(delta)
 	if phase == Phase.RETURN:
-		if not _check_facing(delta, "别回头。鼠标留在人物上方。", "你转过头时，那道鬼影已经扑到了脸前。"):
+		var warn := "别回头。右半屏保持上划朝向。" if GameState.touch_mode_active else "别回头。鼠标留在人物上方。"
+		if not _check_facing(delta, warn, "你转过头时，那道鬼影已经扑到了脸前。"):
 			return
 		# Keep the single pursuer menacingly close on the return walk without blocking natural catch-up.
 		for figure in family:
 			var trailing_y := player.position.y - 148.0
 			if is_instance_valid(figure) and figure.position.y < trailing_y:
 				figure.position.y = lerpf(figure.position.y, trailing_y, delta * 3.0)
-		hud.objective.text = "按住 S 退回机房 · 鼠标留在人物上方"
+		hud.objective.text = "方向盘向下退回机房 · 勿转身" if GameState.touch_mode_active else "按住 S 退回机房 · 鼠标留在人物上方"
 	elif phase == Phase.DOWN:
 		var shown_step := steps_reached
 		if steps_reached in [74, 75, 76, 86, 87, 88] and not GameState.reduced_flash:
 			var tick := (Time.get_ticks_msec() / 190) % 4
 			if tick == 0:
 				shown_step = 99 if steps_reached < 80 else 89
-		hud.objective.text = "第 %d 级 · Shift + W 甩开红影" % shown_step if not family.is_empty() else "第 %d 级 · W 下探" % shown_step
+		if GameState.touch_mode_active:
+			hud.objective.text = "第 %d 级 · 推满方向盘甩开红影" % shown_step if not family.is_empty() else "第 %d 级 · 向上下探" % shown_step
+		else:
+			hud.objective.text = "第 %d 级 · Shift + W 甩开红影" % shown_step if not family.is_empty() else "第 %d 级 · W 下探" % shown_step
 	elif phase == Phase.LOOP:
-		hud.objective.text = "第 99 级 · 按住 S 倒退，鼠标留在人物上方"
+		hud.objective.text = "第 99 级 · 方向盘向下倒退，勿转身" if GameState.touch_mode_active else "第 99 级 · 按住 S 倒退，鼠标留在人物上方"
 	hud.state_text.text = "已退 %d / 10 级" % clampi(99 - steps_reached, 0, 10) if phase == Phase.LOOP else ("离机房还有 %d 级" % steps_reached if phase == Phase.RETURN else "")
 	if phase == Phase.DOWN and absi(steps_reached - 89) <= 1 and not stair_art.marked:
 		hud.prompt.text = "[ E ] 在墙边留下记号"
@@ -374,19 +379,20 @@ func _wake_landing_family() -> void:
 		figure.active = true
 
 func _update_loop(delta: float) -> void:
-	if not _check_facing(delta, "别回头。鼠标留在人物上方。", "回头时，墙边的怨灵已经贴到了脸前。"):
+	var warn := "别回头。右半屏保持上划朝向。" if GameState.touch_mode_active else "别回头。鼠标留在人物上方。"
+	if not _check_facing(delta, warn, "回头时，墙边的怨灵已经贴到了脸前。"):
 		return
 	if steps_reached >= 100:
 		player.position.y = STAIRS.y_at(99) - 2
 		player.reset_physics_interpolation()
-		hud.notify("又走到了同一块缺角。前面的路在打圈，快按 S 倒退！")
+		hud.notify("又走到了同一块缺角。前面的路在打圈，快向下倒退！" if GameState.touch_mode_active else "又走到了同一块缺角。前面的路在打圈，快按 S 倒退！")
 	elif steps_reached <= 89 and player.look_dir.dot(Vector2.UP) > 0.45:
 		phase = Phase.RETURN
 		for figure in family:
 			figure.speed_scale = 0.80
 		AudioManager.set_bunker_ambience(true)
 		AudioManager.play_at(self, "gate_iron", Vector2(323, START_Y), -12.0)
-		hud.notify("循环断了。怨灵还在逼近——按住 S 加速倒退，听到机房风声就快到门口了！")
+		hud.notify("循环断了。怨灵还在逼近——保持向下加速倒退，听到机房风声就快到门口了！" if GameState.touch_mode_active else "循环断了。怨灵还在逼近——按住 S 加速倒退，听到机房风声就快到门口了！")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo() or hud.panel_open:
@@ -409,7 +415,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _at_machine_room():
 		finish_route()
 	elif phase == Phase.LOOP:
-		hud.notify("机房拓记：脚印往回，脸朝深处。按住 S 后退，鼠标保持朝前。")
+		hud.notify("机房拓记：脚印往回，脸朝深处。方向盘向下后退，手电朝上不回头。" if GameState.touch_mode_active else "机房拓记：脚印往回，脸朝深处。按住 S 后退，鼠标保持朝前。")
 
 func show_panel(title: String, body: String, choices: Array = []) -> void:
 	player.controls_enabled = false
@@ -425,8 +431,14 @@ func close_panel() -> void:
 	player.controls_enabled = true
 	player.clear_motion()
 
+func _return_to_title() -> void:
+	close_panel()
+	GameState.save_opening_checkpoint()
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+
 func pause_menu() -> void:
-	show_panel("暂停", "洞内阶梯 · 松山", [{"text":"继续", "callback":close_panel}, {"text":"退出游戏", "callback":func(): get_tree().quit()}])
+	var exit_btn := {"text":"保存并回标题", "callback":_return_to_title} if OS.has_feature("web") else {"text":"退出游戏", "callback":func(): get_tree().quit()}
+	show_panel("暂停", "洞内阶梯 · 松山", [{"text":"继续", "callback":close_panel}, exit_btn])
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_instance_valid(hud) and is_instance_valid(player) and not hud.panel_open and not get_tree().paused and phase not in [Phase.LOST, Phase.LEFT]:

@@ -74,7 +74,7 @@ func _gui_input(event: InputEvent) -> void:
 				if connected == SOLUTION:
 					completed.emit.call_deferred()
 				else:
-					feedback = "仪表未恢复。检查维修记录，右键线头拔下重接。"
+					feedback = "仪表未恢复。检查维修记录，点已接的左侧线头拔下重接。"
 					queue_redraw()
 		accept_event()
 	elif event is InputEventMouseMotion and not dragging.is_empty():
@@ -100,7 +100,8 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	draw_texture_rect(CABINET, Rect2(Vector2.ZERO, size), false)
 	draw_rect(Rect2(24, 6, 570, 23), Color(0, 0, 0, 0.74))
-	draw_string(font, Vector2(34, 23), "三楼支路接线盒    拖动绝缘接头    Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("eee2bd"))
+	var exit_lbl := "右上返回" if GameState.touch_mode_active else "Esc 返回"
+	draw_string(font, Vector2(34, 23), "三楼支路接线盒    拖动绝缘接头    " + exit_lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("eee2bd"))
 	draw_rect(Rect2(112, 38, 394, 82), Color(0.12, 0.105, 0.075, 0.91))
 	draw_rect(Rect2(112, 38, 394, 82), Color("8f8264"), false, 1.0)
 	draw_string(font, Vector2(125, 59), "维修记录 · A、B、C 分别对应三个楼层", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("e8d9b7"))

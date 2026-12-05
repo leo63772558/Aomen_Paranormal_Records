@@ -27,7 +27,7 @@ var dragging := false
 var fitted := false
 var done := false
 var pulse_clock := 0.0
-var status := "① 将右侧透明测绘描图拖至左图，用右键/滚轮旋转，令三斜痕与侧门框重合。"
+var status := "① 将右侧透明测绘描图拖至左图，用左下按钮旋转，令三斜痕与侧门框重合。" if GameState.touch_mode_active else "① 将右侧透明测绘描图拖至左图，用右键/滚轮旋转，令三斜痕与侧门框重合。"
 var focus_suspended := false
 var focus_previous_mode := Node.PROCESS_MODE_INHERIT
 

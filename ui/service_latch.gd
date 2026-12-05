@@ -123,7 +123,7 @@ func _draw() -> void:
 	draw_texture_rect(background, Rect2(Vector2(-maxf(slide - 57.0, 0.0), 0), size), false)
 	draw_rect(Rect2(0, 0, 618, 28), Color(0, 0, 0, 0.85))
 	draw_string(font, Vector2(15, 20), "通道 · 配重插栓", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("e8d4a2"))
-	draw_string(font, Vector2(535, 20), "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d9d1b7"))
+	draw_string(font, Vector2(535, 20), "右上返回" if GameState.touch_mode_active else "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d9d1b7"))
 	draw_rect(PLATE, Color(0.95, 0.84, 0.52, 0.82 if (attached and not relieved) else (0.14 if relieved else 0.30)), false, 2.0 if (attached and not relieved) else 1.0)
 	draw_string(font, PLATE.position + Vector2(24, 81), "① 先点此顶住门板" if (attached and not relieved) else "顶住门板", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("f6e4a8") if (attached and not relieved) else Color("efe1b5"))
 	if handle != null and GameState.has_demo_item("service_handle"):

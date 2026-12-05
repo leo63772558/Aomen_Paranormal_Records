@@ -543,7 +543,7 @@ func _collect_demo_prop(item_id: String) -> void:
 		AudioManager.play_world_effect("recording_fragment")
 		show_text("嘉敏的求生留言", "录音机录下了嘉敏在子弹房匆忙逃离前的留言：\n\n「大文……阿豪……别从正门下来！这里有三道红衣人影堵死了楼梯口，我把录音机丢这儿了，正往排风竖井逃出去，直接去大关斜巷旧肉铺那边找路！」\n\n身后铁门砰地反锁——三道红衣影从坑道暗处围了过来！", [], start_red_passage, "陈大文", DemoItems.texture(item_id))
 	else:
-		show_text(DemoItems.title(item_id), DemoItems.description(item_id) + "\n\n已收进背包。按 B 回看。", [], Callable(), "陈大文", DemoItems.texture(item_id))
+		show_text(DemoItems.title(item_id), DemoItems.description(item_id) + ("\n\n已收进背包。点顶部「背包」回看。" if GameState.touch_mode_active else "\n\n已收进背包。按 B 回看。"), [], Callable(), "陈大文", DemoItems.texture(item_id))
 
 func add_bunker_prop(at: Vector2, is_oil: bool) -> StaticBody2D:
 	var body := StaticBody2D.new()
@@ -956,7 +956,7 @@ func _process(_delta: float) -> void:
 			elif player.position.x >= GIRL_FOOT.x - 50:
 				camera_view.hint_text = "请站到嘉敏左侧的推荐拍摄位"
 			else:
-				camera_view.hint_text = "移动鼠标，将嘉敏与上方建筑移入框内"
+				camera_view.hint_text = "手指拖动，将嘉敏与上方建筑移入框内" if GameState.touch_mode_active else "移动鼠标，将嘉敏与上方建筑移入框内"
 			camera_view.queue_redraw()
 		return
 	if work_in_progress:
@@ -1571,7 +1571,7 @@ func show_old_photo() -> void:
 	var board := Control.new()
 	open_demo_widget(board)
 	hud.label("福荣里三楼旧合照 · 嘉敏出发前带来的那张", Vector2(18, 7), Vector2(480, 24), 15, Color("e1d684"), board)
-	hud.label("Esc 返回", Vector2(530, 8), Vector2(72, 22), 12, Color("d1c5a8"), board)
+	hud.label(hud.esc_hint(), Vector2(530, 8), Vector2(72, 22), 12, Color("d1c5a8"), board)
 
 	# Photo card container on the left (vintage archival 3:2 frame)
 	var photo_card := PanelContainer.new()
@@ -1719,7 +1719,7 @@ func show_crypt_witness() -> void:
 	hud.panel_content.add_child(image)
 	hud.label("大三巴秘道 · 白骨传闻", Vector2(335, 72), Vector2(240, 24), 16, Color("3b2a1b"), hud.panel_content)
 	hud.label("旧街坊口述：唐楼小孩常说\n床底秘道有位黑袍老伯陪他\n说话；父亲举灯下去，看到的\n却是一具披着黑袍的白骨！\n\n1961年牌坊后确曾挖出遗骨。", Vector2(335, 108), Vector2(245, 155), 13, Color("3b2a1b"), hud.panel_content)
-	hud.label("Esc 返回", Vector2(505, 306), Vector2(100, 18), 12, Color("3b2a1b"), hud.panel_content)
+	hud.label(hud.esc_hint(), Vector2(505, 306), Vector2(100, 18), 12, Color("3b2a1b"), hud.panel_content)
 
 func show_crypt_evidence(kind: String) -> void:
 	var flags := {"photo":"crypt_photo_seen", "plan":"crypt_plan_seen", "doodle":"crypt_doodle_seen"}
@@ -1739,7 +1739,7 @@ func show_crypt_evidence(kind: String) -> void:
 	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.panel_content.add_child(image)
-	hud.label("已收进背包。回到资料桌对照三份证据。   Esc 返回", Vector2(100,311), Vector2(440,20), 13, Color("e1d684"), hud.panel_content)
+	hud.label("已收进背包。回到资料桌对照三份证据。   " + hud.esc_hint(), Vector2(100,311), Vector2(440,20), 13, Color("e1d684"), hud.panel_content)
 
 func show_crypt_comparison() -> void:
 	if not (GameState.opening_flags.crypt_photo_seen and GameState.opening_flags.crypt_plan_seen and GameState.opening_flags.crypt_doodle_seen):
@@ -1947,7 +1947,7 @@ func copy_interview_index() -> void:
 	body_lbl.add_theme_font_override("font", hand_font)
 	body_lbl.add_theme_constant_override("line_spacing", 4)
 	body_lbl.rotation = -0.01
-	var foot_lbl: Label = hud.label("—— 1998 采访底稿 · 已拍照留存 · Esc 返回", Vector2(174,306), Vector2(300,18), 11, Color("4a3524"), hud.panel_content)
+	var foot_lbl: Label = hud.label("—— 1998 采访底稿 · 已拍照留存 · " + hud.esc_hint(), Vector2(174,306), Vector2(300,18), 11, Color("4a3524"), hud.panel_content)
 	foot_lbl.add_theme_font_override("font", hand_font)
 	update_objective()
 
@@ -1997,14 +1997,14 @@ func show_hill_stele() -> void:
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.panel_content.add_child(image)
 	hud.label("数至九十九，莫踏百级门；\n\n灯照前方路，退步不回身。", Vector2(205,125), Vector2(300,100), 16, Color("d5c9a8"), hud.panel_content)
-	hud.label("Esc 返回", Vector2(280,313), Vector2(100,18), 12, Color("d5c9a8"), hud.panel_content)
+	hud.label(hud.esc_hint(), Vector2(280,313), Vector2(100,18), 12, Color("d5c9a8"), hud.panel_content)
 	update_objective()
 
 func begin_hill_demo() -> void:
 	if not GameState.opening_flags.hill_warning_seen:
 		hill_demo_active = true
 		hill_reverse_time = 0.0
-		hud.notify("安全区练习：把鼠标朝身后转动，观察香烟警告。")
+		hud.notify("安全区练习：右半屏向下划动转身，观察香烟警告。" if GameState.touch_mode_active else "安全区练习：把鼠标朝身后转动，观察香烟警告。")
 
 func show_bunker_lock() -> void:
 	GameState.opening_flags.bunker_gate_examined = true
@@ -2835,7 +2835,7 @@ func update_objective() -> void:
 	elif stage_kind == "exit_lane":
 		hud.objective.text = "沿石阶调查牌坊方向" if GameState.opening_flags.help_attempted else "尝试用公用电话求助"
 	elif stage_kind == "yard":
-		hud.objective.text = "走向右侧拱门 · Shift 奔跑 · E 穿过" if not GameState.opening_flags.yard_escaped else "暂时脱离危险"
+		hud.objective.text = ("走向右侧拱门 · 推满冲刺穿过" if GameState.touch_mode_active else "走向右侧拱门 · Shift 奔跑 · E 穿过") if not GameState.opening_flags.yard_escaped else "暂时脱离危险"
 	elif stage_kind == "maintenance":
 		hud.objective.text = "调查检修通道，寻找嘉敏的去向"
 	elif stage_kind == "room304":
@@ -2845,7 +2845,7 @@ func update_objective() -> void:
 	elif stage_kind == "foyer":
 		hud.objective.text = "到楼梯口，准备上三零四" if GameState.opening_flags.floor3_power else ("查测试表、找备件，恢复梯灯与三楼门扣" if GameState.opening_flags.meter_cover_open else "检查一楼墙边的电表箱")
 	elif not GameState.opening_flags.photo_taken:
-		hud.objective.text = "C 举起手机，为嘉敏拍一张旅行照"
+		hud.objective.text = "点顶部「取景」，为嘉敏拍一张旅行照" if GameState.touch_mode_active else "C 举起手机，为嘉敏拍一张旅行照"
 	elif not GameState.opening_flags.pastry_shared:
 		hud.objective.text = "走近嘉敏，接过她递来的葡挞"
 	elif not GameState.opening_flags.knock_agreed:
@@ -2887,8 +2887,14 @@ func _investigation_steps() -> PackedStringArray:
 		])
 	return PackedStringArray()
 
+func return_to_title_from_pause() -> void:
+	close_dialog(false)
+	checkpoint()
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+
 func pause_menu() -> void:
-	show_text("暂停", "WASD 移动　E 交谈／翻页\nC 举起手机　鼠标取景／左键拍照\nQ / Tab 手机　B 背包　M 地图　J 线索\nH 查看当前谜题提示", [{"text":"继续", "callback":close_dialog}, {"text":"重玩开场", "callback":confirm_restart_opening}, {"text":"退出", "callback":func():get_tree().quit(), "width":100}])
+	var exit_btn := {"text":"保存并回标题", "callback":return_to_title_from_pause, "width":120} if OS.has_feature("web") else {"text":"退出", "callback":func():get_tree().quit(), "width":100}
+	show_text("暂停", "WASD 移动　E 交谈／翻页\nC 举起手机　鼠标取景／左键拍照\nQ / Tab 手机　B 背包　M 地图　J 线索\nH 查看当前谜题提示", [{"text":"继续", "callback":close_dialog}, {"text":"重玩开场", "callback":confirm_restart_opening}, exit_btn])
 
 func confirm_restart_opening() -> void:
 	show_text("重玩开场", "将先备份当前存档与照片，再从香港序章开始。确认后，继续游戏会读取新进度。", [

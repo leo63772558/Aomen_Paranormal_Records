@@ -796,6 +796,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and not selected_id.is_empty():
 		interact_target(selected_id)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("inventory") and not GameState.opening_items.is_empty():
+		player.controls_enabled = false
+		player.clear_motion()
+		hud.open_widget(preload("res://ui/demo_bag.gd").new())
+		get_tree().paused = true
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		_pause_menu()
 		get_viewport().set_input_as_handled()

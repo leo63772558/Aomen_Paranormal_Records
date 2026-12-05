@@ -117,11 +117,33 @@ def polish_html(html_path: Path) -> None:
     custom_style = (
         "<style>\n"
         "  body { background: radial-gradient(circle at 50% 35%, #11221a 0%, #070e0a 100%) !important; }\n"
+        "  #status { background: radial-gradient(circle at 50% 35%, #11221a 0%, #070e0a 100%) !important; }\n"
+        "  #status-progress { bottom: 13% !important; height: 10px !important; max-width: 420px; width: 72% !important; accent-color: #d6c286; }\n"
         "  #status-indeterminate > div { background-color: #8fb894 !important; border-color: #d6c286 !important; }\n"
+        "  #ao-load-info { position: absolute; left: 16px; right: 16px; bottom: calc(13% - 48px); text-align: center; color: #e8dec0; font-size: 13px; line-height: 1.55; letter-spacing: 0.4px; text-shadow: 0 1px 4px #000; pointer-events: none; }\n"
+        "  #ao-load-sub { color: #b7c6b3; font-size: 11px; margin-top: 2px; }\n"
         "</style>\n</head>"
     )
     if "</head>" in html and "#status-indeterminate" in html:
         html = html.replace("</head>", custom_style, 1)
+
+    if '<div id="status-notice"></div>' in html:
+        html = html.replace(
+            '<div id="status-notice"></div>',
+            '<div id="ao-load-info"><div id="ao-load-pct">正在连接《澳诡实录》网页资源…</div><div id="ao-load-sub">首次加载约 130 MB，请保持网络畅通 · 建议开启声音</div></div>\n\t\t\t<div id="status-notice"></div>',
+            1,
+        )
+
+    progress_target = "statusProgress.value = current;\n\t\t\t\t\tstatusProgress.max = total;"
+    if progress_target in html:
+        html = html.replace(
+            progress_target,
+            progress_target + "\n\t\t\t\t\tvar pctEl = document.getElementById('ao-load-pct');\n"
+            "\t\t\t\t\tif (pctEl) { var pct = Math.min(100, Math.round((current / total) * 100)); var curMb = (current / 1048576).toFixed(1); var totMb = (total / 1048576).toFixed(1); pctEl.textContent = '正在加载网页资源… ' + pct + '%（' + curMb + ' / ' + totMb + ' MB）'; }",
+            1,
+        )
+    else:
+        raise RuntimeError("Unexpected Godot template progress snippet in index.html; cannot inject live MB progress.")
 
     file_guard_script = (
         "<script>\n"

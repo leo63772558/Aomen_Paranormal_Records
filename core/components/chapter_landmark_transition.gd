@@ -30,6 +30,7 @@ static func play(
 	var fx := preload("res://core/components/chapter_landmark_transition.gd").new()
 	fx.layer = 20
 	fx.process_mode = Node.PROCESS_MODE_ALWAYS
+	fx.add_to_group("landmark_transition")
 	host.add_child(fx)
 	fx._start(chapter_badge, route_title, subtitle, second_beat, sfx_id, image_path)
 	return fx
@@ -176,7 +177,7 @@ func _start(
 
 	_hint_lbl = Label.new()
 	_hint_lbl.name = "ContinueHint"
-	_hint_lbl.text = "按 [ E ] / 空格 / 左键点击 继续"
+	_hint_lbl.text = "轻触屏幕或下方「继续」推进" if GameState.touch_mode_active else "按 [ E ] / 空格 / 左键点击 继续"
 	_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint_lbl.add_theme_font_override("font", font)
 	_hint_lbl.add_theme_font_size_override("font_size", 11)
@@ -209,6 +210,9 @@ func _process(_delta: float) -> void:
 		_hint_lbl.modulate.a = 0.62 + 0.38 * (0.5 + 0.5 * sin(float(Time.get_ticks_msec()) * 0.0055))
 
 
+func is_waiting_input() -> bool:
+	return _waiting_input and not _closing
+
 func _input(event: InputEvent) -> void:
 	if not _waiting_input or _closing or _fast_mode:
 		return
@@ -218,6 +222,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
 			accept = true
+	elif event is InputEventScreenTouch and event.pressed:
+		accept = true
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept = true
 	if accept:

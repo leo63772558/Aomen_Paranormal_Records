@@ -320,7 +320,7 @@ func _draw() -> void:
 
 	draw_rect(Rect2(0, 0, 618, 29), Color(0, 0, 0, 0.72))
 	draw_string(font, Vector2(14, 20), "松山防空洞 · 铁链与锈锁", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("e8d7a6"))
-	draw_string(font, Vector2(532, 20), "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d6ccb3"))
+	draw_string(font, Vector2(532, 20), "右上返回" if GameState.touch_mode_active else "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("d6ccb3"))
 	draw_rect(Rect2(0, 29, 618, 29), Color(0.035, 0.065, 0.052, 0.93))
 	draw_string(font, Vector2(14, 49), _step_hint(), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("f2dda4"))
 

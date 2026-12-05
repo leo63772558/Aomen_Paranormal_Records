@@ -42,6 +42,7 @@ var offset_initialized: bool = false
 var mouse_aim_position := Vector2.ZERO
 var has_mouse_aim := false
 var touch_aim_hold_time: float = 0.0
+var preserve_aim_on_touch: bool = false
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var pivot: Node2D = $FlashlightPivot
@@ -238,7 +239,7 @@ func _physics_process(delta: float) -> void:
 			has_mouse_aim = false
 		elif touch_aim_hold_time > 0.0:
 			touch_aim_hold_time = maxf(0.0, touch_aim_hold_time - delta)
-		elif GameState.touch_mode_active and movement_dir.length_squared() > 0.04:
+		elif GameState.touch_mode_active and not preserve_aim_on_touch and movement_dir.length_squared() > 0.04:
 			look_dir = Vector2.from_angle(lerp_angle(look_dir.angle(), movement_dir.angle(), 1.0 - exp(-14.0 * delta)))
 		elif has_mouse_aim:
 			var target := get_canvas_transform().affine_inverse() * mouse_aim_position

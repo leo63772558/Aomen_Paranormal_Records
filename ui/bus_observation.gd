@@ -57,7 +57,7 @@ func _ready() -> void:
 		add_child(confirm)
 		comparison_status = caption
 	var exit := Button.new()
-	exit.text = "收起观察   [ Esc ]"
+	exit.text = "收起观察" if GameState.touch_mode_active else "收起观察   [ Esc ]"
 	exit.position = Vector2(20, 285)
 	exit.size = Vector2(200, 30)
 	_style_button(exit, false)

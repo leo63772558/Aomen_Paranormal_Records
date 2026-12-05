@@ -82,7 +82,7 @@ func _ready() -> void:
 	header.add_theme_color_override("font_color", Color("ecd99f"))
 	add_child(header)
 	var back_hint := Label.new()
-	back_hint.text = "Esc / J 返回" if journal_mode else "Esc / B 返回"
+	back_hint.text = "右上返回" if GameState.touch_mode_active else ("Esc / J 返回" if journal_mode else "Esc / B 返回")
 	back_hint.position = Vector2(510, 11)
 	back_hint.add_theme_font_size_override("font_size", 12)
 	back_hint.add_theme_color_override("font_color", Color("b2c2b4"))

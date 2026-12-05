@@ -123,7 +123,7 @@ func _install(slot: int) -> void:
 	if slot < 0 or selected.is_empty():
 		return
 	if parts.values().has(slot):
-		status = "这个槽位有备件。右键取下后再装。"
+		status = "这个槽位有备件。先点已装槽位取下后再装。"
 		return
 	parts[selected] = slot
 	var installed_id := selected

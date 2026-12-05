@@ -62,8 +62,12 @@ func _ready() -> void:
 	footer.size = Vector2(640, 30)
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(footer)
-	label("WASD 移动  ·  鼠标观察  ·  E 调查  ·  F 手电", Vector2(12, 338), Vector2(325, 16), 10, Color("9aafa5"))
-	label("Shift 跑  Ctrl 蹲  B 背包  Esc 暂停", Vector2(408, 338), Vector2(230, 16), 10, Color("9aafa5"))
+	if GameState.touch_mode_active:
+		label("左方向盘移动  ·  右划调手电  ·  右下交互", Vector2(12, 338), Vector2(360, 16), 10, Color("9aafa5"))
+		label("右弧手电/蹲/冲  顶部背包/暂停", Vector2(408, 338), Vector2(230, 16), 10, Color("9aafa5"))
+	else:
+		label("WASD 移动  ·  鼠标观察  ·  E 调查  ·  F 手电", Vector2(12, 338), Vector2(325, 16), 10, Color("9aafa5"))
+		label("Shift 跑  Ctrl 蹲  B 背包  Esc 暂停", Vector2(408, 338), Vector2(230, 16), 10, Color("9aafa5"))
 	prompt = label("", Vector2(170, 289), Vector2(340, 22), 12, Color("f3dfaa"))
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast = label("", Vector2(105, 45), Vector2(430, 25), 12, Color("f0d2a0"))

@@ -523,10 +523,16 @@ func close_panel() -> void:
 	player.controls_enabled = not action_busy and phase != Phase.PREVIEW
 	player.clear_motion()
 
+func _return_to_title() -> void:
+	close_panel()
+	GameState.save_opening_checkpoint()
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+
 func pause_menu() -> void:
 	if phase == Phase.LOST:
 		return
-	show_panel("暂停", "松山防空洞 · 排风竖井", [{"text":"继续", "callback":close_panel}, {"text":"退出游戏", "callback":func(): get_tree().quit()}])
+	var exit_btn := {"text":"保存并回标题", "callback":_return_to_title} if OS.has_feature("web") else {"text":"退出游戏", "callback":func(): get_tree().quit()}
+	show_panel("暂停", "松山防空洞 · 排风竖井", [{"text":"继续", "callback":close_panel}, exit_btn])
 
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or not is_instance_valid(hud) or not is_instance_valid(player) or hud.panel_open or get_tree().paused:

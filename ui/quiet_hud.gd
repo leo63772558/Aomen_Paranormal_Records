@@ -713,6 +713,9 @@ func open_widget(widget: Control, dimensions := Vector2(618, 330)) -> void:
 	widget.size = dimensions
 	panel_content.add_child(widget)
 
+func esc_hint(desktop_text := "Esc 返回") -> String:
+	return "右上返回" if GameState.touch_mode_active else desktop_text
+
 func set_phone_keytip(enabled: bool) -> void:
 	phone_keytip_enabled = enabled
 	phone_keytip.visible = enabled and not panel_open and not GameState.touch_mode_active
@@ -730,7 +733,7 @@ func close_panel() -> void:
 	is_widget_modal = false
 	archive_page = ""
 	modal.hide()
-	title_mark.show()
+	title_mark.visible = not GameState.is_touch_landscape()
 	resources.visible = resources_visible_preference
 	prompt.show()
 	phone_keytip.visible = phone_keytip_enabled and not GameState.touch_mode_active
@@ -759,14 +762,12 @@ func _hint_available() -> bool:
 
 func _update_investigation_hint(delta: float) -> void:
 	investigation_hint.hide()
-	if GameState.profile != "test":
-		return
 	if not _hint_available():
 		return
 	hint_duration = maxf(0.0, hint_duration - delta)
 	if hint_duration > 0.0:
 		investigation_hint.show()
-	else:
+	elif GameState.profile == "test":
 		hint_idle += delta
 		if hint_index == 0 and hint_idle >= OFFER_HINT_AFTER:
 			investigation_hint.text = "[ H ] 查看调查提示"
@@ -878,10 +879,21 @@ func _process(delta: float) -> void:
 		toast_time = maxf(0.0, toast_time - delta)
 	var show_toast := toast_time > 0.0 and not panel_open and not toast.text.is_empty()
 	toast.visible = show_toast
+	var touch_land := GameState.is_touch_landscape()
 	if is_instance_valid(toast_panel):
 		toast_panel.visible = show_toast
-		toast_panel.position.y = 70.0 if defense_notice.visible else 46.0
+		var base_toast_y := 70.0 if defense_notice.visible else 46.0
+		toast_panel.position.y = (base_toast_y + 12.0) if touch_land else base_toast_y
 		toast_panel.modulate.a = clampf(toast_time / 0.45, 0.0, 1.0)
+	if is_instance_valid(defense_notice):
+		defense_notice.position = Vector2(16, 68) if touch_land else Vector2(65, 46)
+	if is_instance_valid(objective):
+		objective.position = Vector2(165, 334) if touch_land else Vector2(65, 333)
+		objective.size = Vector2(280, 20) if touch_land else Vector2(510, 20)
+		objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if touch_land else HORIZONTAL_ALIGNMENT_LEFT
+	if is_instance_valid(state_text):
+		state_text.position = Vector2(165, 312) if touch_land else Vector2(65, 312)
+		state_text.size = Vector2(280, 20) if touch_land else Vector2(510, 20)
 	if is_instance_valid(bottom_scrim):
 		var show_bottom := not panel_open and (
 			(objective.visible and not objective.text.is_empty())
@@ -894,7 +906,8 @@ func _process(delta: float) -> void:
 		state_scrim.visible = show_state
 		if show_state:
 			var s_font := root.get_theme_default_font()
-			var sw: float = clampf(s_font.get_string_size(state_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0, 140.0, 535.0)
+			var max_sw := 290.0 if touch_land else 535.0
+			var sw: float = clampf(s_font.get_string_size(state_text.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 20.0, 120.0, max_sw)
 			state_scrim.size = Vector2(sw, 22.0)
 			state_scrim.position = Vector2(state_text.position.x - 8.0, state_text.position.y - 2.0)
 	if is_instance_valid(prompt_scrim):
@@ -909,13 +922,27 @@ func _process(delta: float) -> void:
 		bag_toast_time = maxf(0.0, bag_toast_time - delta)
 	if is_instance_valid(bag_toast_panel):
 		bag_toast_panel.visible = bag_toast_time > 0.0 and not panel_open
+		bag_toast_panel.position = Vector2(216, 46) if touch_land else Vector2(416, 286)
 	if is_instance_valid(title_mark):
-		title_mark.visible = not panel_open and not GameState.touch_mode_active
+		title_mark.visible = not panel_open and not touch_land
 	if is_instance_valid(resources):
-		resources.position = Vector2(16, 40) if GameState.touch_mode_active else Vector2(65, 25)
+		resources.position = Vector2(22, 56) if touch_land else Vector2(65, 25)
+	if is_instance_valid(phone_keytip):
+		phone_keytip.visible = phone_keytip_enabled and not panel_open and not GameState.touch_mode_active
+	if is_instance_valid(root):
+		var known := [objective, state_text, prompt, toast, defense_notice, live_noise_notice, investigation_hint, bag_dock, phone_keytip]
+		for child in root.get_children():
+			if child is Label and child not in known:
+				if not child.has_meta("_orig_pos"):
+					child.set_meta("_orig_pos", child.position)
+				var orig: Vector2 = child.get_meta("_orig_pos")
+				if touch_land and orig.y < 42.0 and orig.x < 240.0:
+					child.position = Vector2(262.0, 44.0) if (is_instance_valid(resources) and resources.visible) else Vector2(20.0, 42.0)
+				else:
+					child.position = orig
 	if is_instance_valid(bag_dock):
 		var count := GameState.opening_items.size()
-		if count > 0 and not panel_open and not GameState.touch_mode_active:
+		if count > 0 and not panel_open and not touch_land:
 			var can_combine := GameState.has_demo_item("service_grip") and GameState.has_demo_item("service_spindle")
 			var bag_prefix := "背包" if GameState.touch_mode_active else "[ B ] 背包"
 			if can_combine:
@@ -932,19 +959,21 @@ func _on_item_acquired_toast(item_id: String, _count: int) -> void:
 	if not is_instance_valid(bag_toast_panel) or not DemoItems.ENTRIES.has(item_id):
 		return
 	bag_toast_icon.texture = DemoItems.texture(item_id)
+	var bag_action := "点「背包」" if GameState.touch_mode_active else "按 [ B ] 打开背包"
 	if item_id in ["service_grip", "service_spindle"] and GameState.has_demo_item("service_grip") and GameState.has_demo_item("service_spindle"):
-		bag_toast_label.text = "零件已集齐！\n按 [ B ] 打开背包组合手柄"
+		bag_toast_label.text = "零件已集齐！\n" + bag_action + "组合手柄"
 		bag_toast_time = 4.6
-		notify("已集齐「旧握柄」与「方轴」！请按 [ B ] 打开背包点击「立即组装」。")
+		notify("已集齐「旧握柄」与「方轴」！请" + bag_action + "点击「立即组装」。")
 	else:
-		bag_toast_label.text = "收入背包：%s\n按 [ B ] 放大查看或使用" % DemoItems.title(item_id)
+		bag_toast_label.text = "收入背包：%s\n%s放大查看或使用" % [DemoItems.title(item_id), bag_action]
 		bag_toast_time = 3.2
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
 		return
 	if event.is_action_pressed("investigation_hint") and _hint_available():
-		investigation_hint.text = hint_steps[hint_index] + ("　[ H ] 下一条" if hint_index < hint_steps.size() - 1 else "")
+		var next_hint := ("　点顶部「提示」看下一条" if GameState.touch_mode_active else "　[ H ] 下一条") if hint_index < hint_steps.size() - 1 else ""
+		investigation_hint.text = hint_steps[hint_index] + next_hint
 		hint_index = mini(hint_index + 1, hint_steps.size() - 1)
 		hint_duration = 8.0
 		get_viewport().set_input_as_handled()

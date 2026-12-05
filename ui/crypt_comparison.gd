@@ -58,7 +58,7 @@ func _draw() -> void:
 	draw_texture_rect(TABLE_BG, Rect2(Vector2.ZERO, size), false, Color(0.28, 0.30, 0.27, 1.0))
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.04, 0.62))
 	draw_string(font, Vector2(18, 24), "大三巴地宫 · 1961 掘骨旧照与测绘叠图比对", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("f0dca2"))
-	draw_string(font, Vector2(526, 24), "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("c4ccb8"))
+	draw_string(font, Vector2(522 if GameState.touch_mode_active else 526, 24), "右上返回" if GameState.touch_mode_active else "Esc 返回", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("c4ccb8"))
 
 	# Vintage photo cards with dark drop shadow and antique parchment border
 	for card in [Rect2(14, 72, 288, 172), Rect2(314, 72, 288, 172)]:

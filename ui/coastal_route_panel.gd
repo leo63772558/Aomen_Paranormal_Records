@@ -85,7 +85,7 @@ func _ready() -> void:
 		_label(starts[row], Vector2(63 if rescue else 48, y), 16, tint)
 		_label(ends[row], Vector2(414, y), 16, tint)
 	_label("下管（///）直通右侧防爆隔离舱；嘉敏已敲出两短一长，快去配电柜合高压闸引怪电击！" if rescue else "沿干燥检修拱道穿过小拱门。", Vector2(24, 278), 14 if rescue else 15)
-	_label("Esc 返回", Vector2(518, 278), 14)
+	_label("右上返回" if GameState.touch_mode_active else "Esc 返回", Vector2(518, 278), 14)
 
 func _label(value: String, at: Vector2, font_size: int, tint := Color("eff0df")) -> void:
 	var label := Label.new()

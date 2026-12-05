@@ -102,7 +102,7 @@ func _ready() -> void:
 	gauge_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	message = _label("按住或点击手轮调压；看水流与表针变化。", Vector2(24, 285), 14)
-	_label("Esc 返回", Vector2(514, 301), 13)
+	_label("右上返回" if GameState.touch_mode_active else "Esc 返回", Vector2(514, 301), 13)
 	_refresh()
 	flow_redraw = details.queue_redraw
 	pivot_offset = Vector2(300, 160)
