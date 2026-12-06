@@ -789,7 +789,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_accept") and signal_taps.size() >= 3:
 			_finish_signal_test()
 			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("ui_cancel"):
+		elif event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 			_cancel_signal_test()
 			get_viewport().set_input_as_handled()
 		return
@@ -1807,10 +1807,10 @@ func _build_ending_backdrop(ending_id: String) -> void:
 	match ending_id:
 		"ending_truth":
 			cg_path = "res://assets/ui/ending_truth_v10.png"
-			AudioManager.set_scene_ambience("beach")
+			AudioManager.set_scene_ambience("ending_beach")
 		"ending_escape":
 			cg_path = "res://assets/ui/ending_escape_v10.png"
-			AudioManager.set_scene_ambience("street")
+			AudioManager.set_scene_ambience("ending_street")
 		_:
 			cg_path = "res://assets/ui/ending_missing_v10.png"
 			AudioManager.set_scene_ambience("")

@@ -82,7 +82,8 @@ func play_track(index: int) -> void:
 	playhead = 0.0
 	sound.stop()
 	sound.stream = streams[index]
-	sound.play()
+	if not AudioManager.silent_run:
+		sound.play()
 
 func confirm_match() -> void:
 	if confirmed:

@@ -1755,7 +1755,9 @@ func show_crypt_comparison() -> void:
 
 func remove_crypt_clip() -> void:
 	show_text("拆除卡扣", "")
+	hud.is_widget_modal = true
 	hud.modal.size = Vector2(630,350)
+	hud.modal.set_deferred("size", Vector2(630,350))
 	hud.panel_content.custom_minimum_size = Vector2(618,338)
 	var clip = preload("res://ui/crypt_clip.gd").new()
 	clip.name = "CryptClip"

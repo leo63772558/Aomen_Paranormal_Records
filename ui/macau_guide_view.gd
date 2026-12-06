@@ -106,6 +106,13 @@ func _build_ui() -> void:
 	_build_inspector()
 
 
+func close_subview() -> bool:
+	if is_instance_valid(inspector) and inspector.visible:
+		inspector.hide()
+		return true
+	return false
+
+
 func _build_inspector() -> void:
 	inspector = PanelContainer.new()
 	inspector.position = Vector2(36, 46)

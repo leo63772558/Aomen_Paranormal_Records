@@ -565,6 +565,8 @@ func _collect_touch_ui_state() -> Dictionary:
 		raw_prompt = active_hud.prompt.text
 	var cleaned_prompt := _clean_prompt_verb(raw_prompt)
 	var has_phone := current_role == "dawen" and bool(opening_flags.get("jiamin_phone_found", false)) and has_demo_item("jiamin_phone")
+	var dawen_own_phone := current_role == "dawen" and current_room_id == "ch0_ah_kin" and bool(opening_flags.get("ah_hao_dead", false))
+	var can_flash := (has_phone or dawen_own_phone) and player_valid and bool(active_player.allow_phone_defense)
 	var can_hint: bool = hud_valid and active_hud.has_method("_hint_available") and bool(active_hud._hint_available())
 	var dlg_choices := int(active_hud.choice_count) if (hud_valid and mode == "dialogue") else 0
 	var dlg_can_advance := false
@@ -572,7 +574,7 @@ func _collect_touch_ui_state() -> Dictionary:
 		var p_idx := int(active_hud.get("page_index"))
 		var p_arr: Array = active_hud.get("pages") if active_hud.get("pages") is Array else []
 		dlg_can_advance = (dlg_choices == 0) or (p_idx < p_arr.size() - 1)
-	var can_bag := mode == "explore" and not opening_items.is_empty() and current_room_id != "ch4_bus_loop"
+	var can_bag := mode == "explore" and not opening_items.is_empty() and current_room_id not in ["ch4_bus_loop", "ch0_ah_kin"]
 	var can_journal := false
 	if mode == "explore":
 		if has_phone or current_room_id == "ch4_bus_loop":
@@ -590,6 +592,7 @@ func _collect_touch_ui_state() -> Dictionary:
 		"flashlightOn": bool(active_player.flashlight_on) if player_valid else false,
 		"allowFlashlight": bool(active_player.allow_flashlight) if player_valid else false,
 		"hasPhone": has_phone,
+		"canFlash": can_flash,
 		"flashCharges": phone_flash_charges,
 		"flashCooldown": snappedf(phone_flash_cooldown, 0.1),
 		"canCombineBag": has_demo_item("service_grip") and has_demo_item("service_spindle"),

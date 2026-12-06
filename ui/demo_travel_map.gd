@@ -130,6 +130,13 @@ func _build_side_dossier_card() -> void:
 	info_body.add_theme_font_size_override("normal_font_size", 10)
 	info_body.add_theme_constant_override("line_separation", 2)
 	info_body.add_theme_color_override("default_color", PAPER)
+	info_body.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventScreenDrag:
+			var sb := info_body.get_v_scroll_bar()
+			if is_instance_valid(sb):
+				sb.value = clampf(sb.value - ev.relative.y, sb.min_value, sb.max_value)
+				info_body.accept_event()
+	)
 	vbox.add_child(info_body)
 
 func _map_rect() -> Rect2:
@@ -181,6 +188,8 @@ func _process(delta: float) -> void:
 func _gui_input(event: InputEvent) -> void:
 	var mrect := _map_rect()
 	if event is InputEventMouseMotion:
+		if event.device == InputEvent.DEVICE_ID_EMULATION or GameState.touch_mode_active:
+			return
 		var next_hover := -1
 		for i in range(STOPS.size()):
 			if event.position.distance_to(_stop_pos(i, mrect)) <= 15.0:
@@ -193,7 +202,8 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		for i in range(STOPS.size()):
-			if event.position.distance_to(_stop_pos(i, mrect)) <= 17.0:
+			if event.position.distance_to(_stop_pos(i, mrect)) <= 19.0:
+				hovered_stop = -1
 				selected_stop = i
 				AudioManager.play_dialogue_advance()
 				_refresh_card()

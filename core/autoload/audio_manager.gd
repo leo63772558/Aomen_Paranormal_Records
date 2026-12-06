@@ -152,7 +152,7 @@ func _ready() -> void:
 	silent_run = AudioServer.get_driver_name() == "Dummy"
 	for bus_name in ["Music", "Ambience", "SFX", "Voice"]:
 		if AudioServer.get_bus_index(bus_name) == -1:
-			AudioServer.add_bus()
+			AudioServer.add_bus(AudioServer.bus_count)
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
 			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
 	_load_volume_preferences()
@@ -260,11 +260,11 @@ func _enable_wav_loop(st: AudioStreamWAV) -> void:
 	if st == null:
 		return
 	st.loop_begin = 0
-	var bytes_per_sample := 2 if st.format == AudioStreamWAV.FORMAT_16_BITS else 1
-	var channels := 2 if st.stereo else 1
-	var frames := st.data.size() / maxi(1, bytes_per_sample * channels)
+	var frames := int(round(st.get_length() * float(st.mix_rate)))
 	if frames <= 0:
-		frames = int(round(st.get_length() * float(st.mix_rate)))
+		var bytes_per_sample := 2 if st.format == AudioStreamWAV.FORMAT_16_BITS else 1
+		var channels := 2 if st.stereo else 1
+		frames = st.data.size() / maxi(1, bytes_per_sample * channels)
 	st.loop_end = maxi(1, frames)
 	st.loop_mode = AudioStreamWAV.LOOP_FORWARD
 
@@ -299,18 +299,20 @@ func start_chase_music(profile: String = "default") -> void:
 		if stream == null and track_path != CHASE_TRACKS["default"]:
 			stream = load(CHASE_TRACKS["default"]) as AudioStreamWAV
 		if stream != null:
-			_enable_wav_loop(stream)
+			var looped_stream := stream.duplicate() as AudioStreamWAV
+			_enable_wav_loop(looped_stream)
 			if chase_music.playing:
 				chase_music.stop()
-			chase_music.stream = stream
+			chase_music.stream = looped_stream
 			current_chase_profile = resolved_profile
 	if chase_music.stream != null and not silent_run and not chase_music.playing:
 		chase_music.play()
 	if is_instance_valid(heartbeat_player) and not heartbeat_player.playing:
 		var hb: AudioStreamWAV = load("res://assets/audio/demo/heartbeat_tension.wav") as AudioStreamWAV
 		if hb != null:
-			_enable_wav_loop(hb)
-			heartbeat_player.stream = hb
+			var looped_hb := hb.duplicate() as AudioStreamWAV
+			_enable_wav_loop(looped_hb)
+			heartbeat_player.stream = looped_hb
 			if not silent_run:
 				heartbeat_player.play()
 
@@ -342,18 +344,22 @@ func _set_exploration_bgm(kind: String) -> void:
 		"crypt": "res://assets/audio/demo/bgm_crypt_drone.wav",
 		"bunker": "res://assets/audio/demo/bgm_bunker_dread.wav",
 		"street": "res://assets/audio/demo/bgm_hong_kong_evening.wav",
+		"ending_street": "res://assets/audio/demo/bgm_hong_kong_evening.wav",
 		"tenement": "res://assets/audio/demo/bgm_tenement_horror.wav",
 		"butcher_opera": "res://assets/audio/demo/bgm_tenement_horror.wav",
 		"beach": "res://assets/audio/demo/bgm_after_the_tide.wav",
+		"ending_beach": "res://assets/audio/demo/bgm_after_the_tide.wav",
 		"coastal": "res://assets/audio/demo/bgm_after_the_tide.wav",
 		"finale": "res://assets/audio/demo/bgm_under_the_concrete.wav"
 	}.get(kind, "")
+	var is_ending := kind in ["ending_beach", "ending_street"]
+	exploration_bgm.process_mode = Node.PROCESS_MODE_ALWAYS if is_ending else Node.PROCESS_MODE_PAUSABLE
 	exploration_bgm.volume_db = -24.0 if kind == "butcher_opera" else (-16.0 if kind == "night_bus" else -11.0)
 	if bgm_path.is_empty():
 		exploration_bgm.stop()
 		exploration_bgm.stream = null
 		return
-	if exploration_bgm.stream != null and exploration_bgm.stream.resource_path == bgm_path:
+	if exploration_bgm.stream != null and str(exploration_bgm.get_meta("bgm_path", "")) == bgm_path:
 		if not silent_run and not exploration_bgm.playing and not (is_instance_valid(chase_music) and chase_music.playing):
 			exploration_bgm.play()
 		return
@@ -361,8 +367,10 @@ func _set_exploration_bgm(kind: String) -> void:
 	exploration_bgm.stream = null
 	var st := load(bgm_path)
 	if st is AudioStreamWAV:
-		_enable_wav_loop(st)
-		exploration_bgm.stream = st
+		var looped_st := st.duplicate() as AudioStreamWAV
+		_enable_wav_loop(looped_st)
+		exploration_bgm.set_meta("bgm_path", bgm_path)
+		exploration_bgm.stream = looped_st
 		if not silent_run and not (is_instance_valid(chase_music) and chase_music.playing):
 			exploration_bgm.play()
 
@@ -374,6 +382,7 @@ func set_scene_ambience(kind: String) -> void:
 		"bunker":"res://assets/audio/recorded/bunker_ambience.ogg",
 		"crypt":"res://assets/audio/recorded/crypt_ambience.ogg",
 		"beach":"res://assets/audio/demo/beach_waves_ambience.wav",
+		"ending_beach":"res://assets/audio/demo/beach_waves_ambience.wav",
 		"coastal":"res://assets/audio/recorded/crypt_ambience.ogg",
 		"finale":"res://assets/audio/recorded/crypt_ambience.ogg",
 		"bus":"res://assets/audio/demo/bridge_bus_ambience.wav",
@@ -381,11 +390,12 @@ func set_scene_ambience(kind: String) -> void:
 	}.get(kind, "")
 	if path.is_empty():
 		ambience.stop()
+		ambience.set_meta("ambience_path", "")
 		return
-	# Keep Cantonese opera radio playing continuously even during reading/puzzle modals (never power-cut!)
-	ambience.process_mode = Node.PROCESS_MODE_ALWAYS if kind == "butcher_opera" else Node.PROCESS_MODE_PAUSABLE
+	# Keep Cantonese opera radio & ending waves playing continuously even during reading/ending modals!
+	ambience.process_mode = Node.PROCESS_MODE_ALWAYS if kind in ["butcher_opera", "ending_beach", "ending_street"] else Node.PROCESS_MODE_PAUSABLE
 	ambience.volume_db = -4.0 if kind == "butcher_opera" else (-7.5 if kind == "bus" else -10.0)
-	if ambience.playing and ambience.stream != null and ambience.stream.resource_path == path:
+	if ambience.playing and str(ambience.get_meta("ambience_path", "")) == path:
 		return
 	if silent_run:
 		return
@@ -393,11 +403,14 @@ func set_scene_ambience(kind: String) -> void:
 	var raw_stream := load(path)
 	if raw_stream is AudioStreamOggVorbis:
 		raw_stream.loop = true
+		ambience.set_meta("ambience_path", path)
 		ambience.stream = raw_stream
 		ambience.play()
 	elif raw_stream is AudioStreamWAV:
-		_enable_wav_loop(raw_stream)
-		ambience.stream = raw_stream
+		var looped_amb := raw_stream.duplicate() as AudioStreamWAV
+		_enable_wav_loop(looped_amb)
+		ambience.set_meta("ambience_path", path)
+		ambience.stream = looped_amb
 		ambience.play()
 
 func _pick_world_channel() -> AudioStreamPlayer:
@@ -421,7 +434,7 @@ func play_world_effect(effect_id: String, pause_with_world := false) -> void:
 	last_world_effect = effect_id
 	# These completed interaction cues finish under the reading panel they open;
 	# wardrobe/world movement sounds retain ordinary world-pause behaviour.
-	var continues_under_panel := effect_id in ["camera_shutter", "metal_cover", "entrance_door", "power_switch", "lock_mechanism", "photo_knock", "gate_chain", "gate_iron", "recording_fragment", "jiamin_phone_scream", "peephole_grudge_croak", "capture_hit", "capture_rush", "jumpscare_shriek", "jumpscare_wraith", "jumpscare_priest", "jumpscare_family", "jumpscare_butcher", "jumpscare_drowned", "oil_drops", "balance_weight", "balance_settle", "archive_key_pickup", "archive_ticket_pickup", "valve_turn_heavy", "valve_resist_clank", "wood_creak", "wood_door_open", "wood_door_close", "metal_latch", "metal_spring", "key_jingle", "iron_slam", "tool_clink", "scare_bulb_pop", "scare_door_bang", "scare_extra_step", "scare_whisper_ear", "scare_pipe_scrape", "scare_radio_static", "electric_arc_blast", "boss_roar_impact", "phone_busy", "use_keypad_dead"]
+	var continues_under_panel := effect_id in ["camera_shutter", "metal_cover", "entrance_door", "power_switch", "lock_mechanism", "photo_knock", "gate_chain", "gate_iron", "recording_fragment", "jiamin_phone_scream", "peephole_grudge_croak", "capture_hit", "capture_rush", "jumpscare_shriek", "jumpscare_wraith", "jumpscare_priest", "jumpscare_family", "jumpscare_butcher", "jumpscare_drowned", "oil_drops", "balance_weight", "balance_settle", "archive_key_pickup", "archive_ticket_pickup", "valve_turn_heavy", "valve_resist_clank", "wood_creak", "wood_door_open", "wood_door_close", "metal_latch", "metal_spring", "key_jingle", "iron_slam", "tool_clink", "scare_bulb_pop", "scare_door_bang", "scare_extra_step", "scare_whisper_ear", "scare_pipe_scrape", "scare_radio_static", "electric_arc_blast", "boss_roar_impact", "phone_busy", "use_keypad_dead", "use_install_snap", "ghost_taunt_whisper", "pickup_coin", "rotary_ring"]
 	if effect_id == "phone_busy":
 		stop_world_effect("phone_busy")
 	var channel := _pick_world_channel()

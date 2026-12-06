@@ -210,6 +210,7 @@ func _ready() -> void:
 	root.add_child(modal)
 	panel_content = Control.new()
 	panel_content.custom_minimum_size = Vector2(618, 164)
+	panel_content.mouse_filter = Control.MOUSE_FILTER_PASS
 	modal.add_child(panel_content)
 
 func label(text: String, at: Vector2, dimensions: Vector2, size_value: int = 14, color: Color = Color("e0e4d4"), parent: Control = null) -> Label:
@@ -501,6 +502,7 @@ func open_panel(title: String, body: String, choices: Array = [], photo: bool = 
 	panel_body.fit_content = false
 	panel_body.bbcode_enabled = false
 	panel_body.scroll_active = false
+	panel_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var body_font_size := 16 if GameState.large_dialogue_text else 14
 	panel_body.add_theme_font_size_override("normal_font_size", body_font_size)
 	panel_body.add_theme_color_override("default_color", Color("edf0e0"))
@@ -1016,6 +1018,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			close_requested.emit()
 		else:
 			pause_requested.emit()
+	elif panel_open and not is_widget_modal and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed and (page_index < pages.size() - 1 or choice_count == 0):
+		get_viewport().set_input_as_handled()
+		advance()
 	elif panel_open and event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		advance()

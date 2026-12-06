@@ -154,7 +154,7 @@ func _exit_tree() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled or (event is InputEventKey and event.echo):
 		return
-	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and not GameState.touch_mode_active:
 		mouse_aim_position = event.position
 		has_mouse_aim = true
 	for action in DIRECTIONS:

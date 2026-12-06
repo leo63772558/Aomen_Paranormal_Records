@@ -16,6 +16,13 @@ REPORT_DIR = ROOT / "docs" / "build_reports"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".wasm": "application/wasm",
+        ".js": "application/javascript; charset=utf-8",
+        ".pck": "application/octet-stream",
+    }
+
     def log_message(self, format, *args):
         pass
 
@@ -58,6 +65,44 @@ def _tap_canvas_game_point(page, gx: float, gy: float) -> None:
 def _run_desktop_check(browser, url: str, page_errors: list[str], console_errors: list[str]) -> None:
     ctx = browser.new_context(viewport={"width": 1280, "height": 720}, has_touch=False, is_mobile=False)
     page = ctx.new_page()
+    worklet_http = []
+    page.on("request", lambda r: worklet_http.append(r.url) if "worklet.js" in r.url else None)
+    page.add_init_script("""
+        window.__VERIFY_DEST__ = new Map();
+        const OrigAC = window.AudioContext || window.webkitAudioContext;
+        if (OrigAC) {
+            const HookAC = function(opts) {
+                const inst = (arguments.length > 0) ? new OrigAC(opts) : new OrigAC();
+                let nid = 0;
+                const tag = (n) => { if (!n.__vid) n.__vid = n.constructor.name + '#' + (++nid); return n.__vid; };
+                tag(inst.destination);
+                const origC = AudioNode.prototype.connect;
+                const origD = AudioNode.prototype.disconnect;
+                if (!window.__VERIFY_HOOKED__) {
+                    window.__VERIFY_HOOKED__ = true;
+                    AudioNode.prototype.connect = function(t, ...rest) {
+                        if (t === inst.destination) {
+                            const a = inst.createAnalyser();
+                            a.fftSize = 2048;
+                            origC.call(this, a);
+                            origC.call(a, inst.destination);
+                            window.__VERIFY_DEST__.set(tag(this), a);
+                            return t;
+                        }
+                        return origC.apply(this, arguments);
+                    };
+                    AudioNode.prototype.disconnect = function(...rest) {
+                        if (rest.length === 0) window.__VERIFY_DEST__.delete(tag(this));
+                        return origD.apply(this, rest);
+                    };
+                }
+                return inst;
+            };
+            HookAC.prototype = OrigAC.prototype;
+            window.AudioContext = HookAC;
+            if (window.webkitAudioContext) window.webkitAudioContext = HookAC;
+        }
+    """)
     page.on("pageerror", lambda err: page_errors.append(f"[desktop] {err}"))
     page.on("console", lambda msg: console_errors.append(f"[desktop] {msg.text}") if msg.type == "error" else None)
     page.goto(url, wait_until="domcontentloaded")
@@ -65,12 +110,36 @@ def _run_desktop_check(browser, url: str, page_errors: list[str], console_errors
     touch_visible = page.evaluate("() => getComputedStyle(document.getElementById('aomen-mobile-ui')).display !== 'none'")
     if touch_visible:
         raise AssertionError("Desktop non-touch viewport unexpectedly showed mobile touch overlay!")
+    audio_info = page.evaluate("""() => {
+        const peaks = {};
+        let maxPeak = 0;
+        for (const [id, a] of window.__VERIFY_DEST__.entries()) {
+            const buf = new Float32Array(a.fftSize);
+            a.getFloatTimeDomainData(buf);
+            let m = 0;
+            for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+            peaks[id] = +m.toFixed(5);
+            maxPeak = Math.max(maxPeak, m);
+        }
+        return {
+            peaks,
+            maxPeak: +maxPeak.toFixed(5),
+            trackedCtxs: (window.__AOMEN_AUDIO_CTXS__ || []).length,
+            hasUnlock: typeof window.__AOMEN_UNLOCK_AUDIO__ === 'function'
+        };
+    }""")
+    if audio_info["trackedCtxs"] < 1 or not audio_info["hasUnlock"]:
+        raise AssertionError(f"Audio bootstrapper missing or untracked: {audio_info}")
+    if audio_info["maxPeak"] <= 0.005:
+        raise AssertionError(f"Web audio output is SILENT at destination! info={audio_info}")
+    if worklet_http:
+        raise AssertionError(f"Audio worklets were fetched over HTTP instead of Blob URLs: {worklet_http}")
     page.screenshot(path=str(REPORT_DIR / "web_verify_menu.png"))
     _tap_canvas_game_point(page, 155.0, 200.0)
     page.wait_for_timeout(3200)
     page.screenshot(path=str(REPORT_DIR / "web_verify_street.png"))
     ctx.close()
-    print("DESKTOP_OK touch_visible=False")
+    print(f"DESKTOP_OK touch_visible=False audio_peak={audio_info['maxPeak']} dest={audio_info['peaks']} worklet_http=0")
 
 
 def _run_mobile_viewport(browser, url: str, name: str, width: int, height: int, page_errors: list[str], console_errors: list[str], interactive_test: bool = False) -> None:

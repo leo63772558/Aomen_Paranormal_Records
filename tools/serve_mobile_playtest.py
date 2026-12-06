@@ -232,17 +232,17 @@ def _make_qr_matrix(text: str) -> list[list[int]]:
                 v ^= 0x537 << (bit - 10)
         fmt = ((d << 10) | v) ^ 0x5412
         for i in range(6):
-            bit = (fmt >> i) & 1
+            bit = (fmt >> (14 - i)) & 1
             grid[8][i] = bit
             grid[n - 1 - i][8] = bit
-        grid[8][7] = (fmt >> 6) & 1
-        grid[n - 7][8] = (fmt >> 6) & 1
+        grid[8][7] = (fmt >> 8) & 1
+        grid[n - 7][8] = (fmt >> 8) & 1
         grid[8][8] = (fmt >> 7) & 1
         grid[8][n - 8] = (fmt >> 7) & 1
-        grid[7][8] = (fmt >> 8) & 1
-        grid[8][n - 7] = (fmt >> 8) & 1
+        grid[7][8] = (fmt >> 6) & 1
+        grid[8][n - 7] = (fmt >> 6) & 1
         for i in range(9, 15):
-            bit = (fmt >> i) & 1
+            bit = (fmt >> (14 - i)) & 1
             grid[14 - i][8] = bit
             grid[8][n - 15 + i] = bit
 
@@ -400,7 +400,11 @@ class MobilePlaytestHandler(http.server.SimpleHTTPRequestHandler):
     }
 
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        clean_path = self.path.split("?", 1)[0].lower()
+        if clean_path in ("/", "/qr", "/qr/") or clean_path.endswith((".html", ".js")):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        else:
+            self.send_header("Cache-Control", "public, max-age=3600")
         super().end_headers()
 
     def log_message(self, format: str, *args) -> None:

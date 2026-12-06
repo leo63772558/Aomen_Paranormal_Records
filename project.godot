@@ -14,6 +14,9 @@ EventBus="*res://core/autoload/event_bus.gd"
 AudioManager="*res://core/autoload/audio_manager.gd"
 AutoBot="*res://core/autoload/auto_bot.gd"
 
+[audio]
+buses/default_bus_layout="res://core/data/default_bus_layout.tres"
+
 [display]
 window/size/viewport_width=640
 window/size/viewport_height=360

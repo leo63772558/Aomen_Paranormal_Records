@@ -16,7 +16,10 @@
 }
 
 html, body {
+  position: fixed;
+  inset: 0;
   width: 100%;
+  height: 100%;
   height: 100dvh;
   margin: 0;
   padding: 0;
@@ -46,6 +49,7 @@ body.aomen-portrait #canvas-wrap {
 #portrait-deck {
   display: none;
   position: fixed;
+  top: var(--deck-top, 260px);
   left: 0;
   right: 0;
   bottom: 0;
@@ -319,6 +323,7 @@ body.aomen-portrait.aomen-deck-compact #ao-action-arc {
   position: absolute;
   pointer-events: auto;
   touch-action: none;
+  white-space: pre-line;
   border-radius: 50%;
   border: 1.5px solid var(--ao-border);
   background: var(--ao-bg);
@@ -392,10 +397,10 @@ body.aomen-portrait.aomen-deck-compact #ao-action-arc {
 }
 
 #ao-btn-sprint {
-  right: calc(122px * var(--ts));
+  right: calc(114px * var(--ts));
   bottom: calc(56px * var(--ts));
-  width: calc(clamp(40px, 9.5vmin, 50px) * var(--ts));
-  height: calc(clamp(40px, 9.5vmin, 50px) * var(--ts));
+  width: calc(clamp(38px, 9.2vmin, 48px) * var(--ts));
+  height: calc(clamp(38px, 9.2vmin, 48px) * var(--ts));
   font-size: calc(11px * var(--ts));
   opacity: 0.86;
 }
@@ -489,7 +494,74 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   transform: scale(0.96);
   background: rgba(36, 74, 56, 0.96);
 }
+
+#ao-landscape-dlg-next {
+  position: absolute;
+  right: calc(14px + var(--safe-right));
+  bottom: calc(14px + var(--safe-bottom));
+  z-index: 62;
+  pointer-events: auto;
+  touch-action: none;
+  min-width: 112px;
+  height: calc(38px * var(--ts));
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ao-border-hot);
+  background: radial-gradient(circle at 50% 25%, rgba(28, 62, 47, 0.92), rgba(10, 24, 18, 0.95));
+  color: var(--ao-gold);
+  font-family: inherit;
+  font-size: calc(13px * var(--ts));
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#ao-landscape-dlg-next.is-hidden,
+body.aomen-portrait #ao-landscape-dlg-next {
+  display: none !important;
+}
+
+#ao-audio-pill {
+  position: fixed;
+  top: calc(10px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  pointer-events: auto;
+  touch-action: manipulation;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ao-border-hot);
+  background: rgba(11, 28, 21, 0.94);
+  color: var(--ao-gold);
+  font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', serif;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(244, 220, 149, 0.3);
+  display: none;
+  align-items: center;
+  gap: 5px;
+}
+
+#ao-audio-pill.is-visible {
+  display: inline-flex;
+}
+
+#ao-safe-probe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
 </style>
+
+<div id="ao-safe-probe" aria-hidden="true"></div>
+<button type="button" id="ao-audio-pill" tabindex="-1">点击开启声音</button>
 
 <div id="portrait-deck" aria-hidden="true">
   <div id="portrait-hint">竖屏掌机模式 · 横置手机可切换全屏视野 · 右半区划动调手电</div>
@@ -498,24 +570,25 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
 <div id="aomen-mobile-ui" aria-hidden="true">
   <div id="ao-top-bar">
     <div class="ao-top-group left" id="ao-top-left">
-      <button type="button" class="ao-pill" data-act="phone" id="ao-pill-phone">手机</button>
-      <button type="button" class="ao-pill" data-act="inventory" id="ao-pill-bag">背包</button>
-      <button type="button" class="ao-pill" data-act="map" id="ao-pill-map">地图</button>
-      <button type="button" class="ao-pill" data-act="journal" id="ao-pill-journal">笔记</button>
-      <button type="button" class="ao-pill" data-act="camera_mode" id="ao-pill-camera">取景</button>
-      <button type="button" class="ao-pill" data-act="investigation_hint" id="ao-pill-hint">提示</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="phone" id="ao-pill-phone">手机</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="inventory" id="ao-pill-bag">背包</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="map" id="ao-pill-map">地图</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="journal" id="ao-pill-journal">笔记</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="camera_mode" id="ao-pill-camera">取景</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="investigation_hint" id="ao-pill-hint">提示</button>
     </div>
     <div class="ao-top-group right">
-      <button type="button" class="ao-pill" id="ao-pill-fullscreen">全屏</button>
-      <button type="button" class="ao-pill" data-act="pause" id="ao-pill-pause">暂停</button>
+      <button type="button" tabindex="-1" class="ao-pill" id="ao-pill-fullscreen">全屏</button>
+      <button type="button" tabindex="-1" class="ao-pill" data-act="pause" id="ao-pill-pause">暂停</button>
     </div>
   </div>
 
-  <button type="button" class="ao-pill is-hidden" id="ao-modal-back">返回</button>
+  <button type="button" tabindex="-1" class="ao-pill is-hidden" id="ao-modal-back">返回</button>
+  <button type="button" tabindex="-1" class="is-hidden" id="ao-landscape-dlg-next">继续 ▼</button>
 
   <div id="ao-dialogue-deck">
     <div id="ao-dlg-tip">轻点下方继续</div>
-    <button type="button" id="ao-btn-dlg-next">继续 / 下一页 ▼</button>
+    <button type="button" tabindex="-1" id="ao-btn-dlg-next">继续 / 下一页 ▼</button>
   </div>
 
   <div id="ao-play-layer">
@@ -531,12 +604,12 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     </div>
 
     <div id="ao-action-arc">
-      <button type="button" class="ao-btn" id="ao-btn-primary">交互</button>
-      <button type="button" class="ao-btn ao-sub" id="ao-btn-flashlight">手电</button>
-      <button type="button" class="ao-btn ao-sub" id="ao-btn-crouch">蹲行</button>
-      <button type="button" class="ao-btn ao-sub" id="ao-btn-flash">强闪<span class="ao-badge" id="ao-flash-badge">2</span></button>
-      <button type="button" class="ao-btn ao-sub" id="ao-btn-sprint">冲刺</button>
-      <button type="button" class="ao-btn ao-sub is-hidden" id="ao-btn-exit-hide">出来</button>
+      <button type="button" tabindex="-1" class="ao-btn" id="ao-btn-primary">交互</button>
+      <button type="button" tabindex="-1" class="ao-btn ao-sub" id="ao-btn-flashlight">手电</button>
+      <button type="button" tabindex="-1" class="ao-btn ao-sub" id="ao-btn-crouch">蹲行</button>
+      <button type="button" tabindex="-1" class="ao-btn ao-sub" id="ao-btn-flash">强闪<span class="ao-badge" id="ao-flash-badge">2</span></button>
+      <button type="button" tabindex="-1" class="ao-btn ao-sub" id="ao-btn-sprint">冲刺</button>
+      <button type="button" tabindex="-1" class="ao-btn ao-sub is-hidden" id="ao-btn-exit-hide">出来</button>
     </div>
   </div>
 </div>
@@ -571,24 +644,61 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     return false;
   }
 
+  var uaStr = navigator.userAgent || '';
+  var isIPadOS = /Macintosh/i.test(uaStr) && (navigator.maxTouchPoints || 0) > 1;
+  var isWeChat = /MicroMessenger/i.test(uaStr);
   var hardwareTouch = computeHardwareTouch();
   var rootEl = document.documentElement;
-  var canFullscreen = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen) && (document.fullscreenEnabled !== false) && (document.webkitFullscreenEnabled !== false) && !/iPhone|iPod/i.test(navigator.userAgent || '');
-  var audioUnlocked = false;
+  var canFullscreen = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen)
+    && (document.fullscreenEnabled !== false)
+    && (document.webkitFullscreenEnabled !== false)
+    && !/iPhone|iPod/i.test(uaStr)
+    && !isIPadOS
+    && !isWeChat;
+
+  var audioPill = document.getElementById('ao-audio-pill');
+  var safeProbe = document.getElementById('ao-safe-probe');
+
+  function syncAudioPill() {
+    if (!audioPill) return;
+    var statusEl = document.getElementById('status');
+    var loadingVisible = !!(statusEl && getComputedStyle(statusEl).visibility !== 'hidden' && getComputedStyle(statusEl).display !== 'none');
+    var ctxs = window.__AOMEN_AUDIO_CTXS__ || [];
+    var needsUnlock = false;
+    for (var i = 0; i < ctxs.length; i++) {
+      if (ctxs[i] && ctxs[i].state !== 'running') {
+        needsUnlock = true;
+        break;
+      }
+    }
+    audioPill.classList.toggle('is-visible', !loadingVisible && needsUnlock);
+  }
+  window.__AOMEN_SYNC_AUDIO_UI__ = syncAudioPill;
 
   function unlockAudio() {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
+    if (typeof window.__AOMEN_UNLOCK_AUDIO__ === 'function') {
+      window.__AOMEN_UNLOCK_AUDIO__();
+    }
+    syncAudioPill();
+  }
+
+  function keepCanvasFocus() {
     try {
-      var list = [];
-      if (window.SDL2 && window.SDL2.audioContext) list.push(window.SDL2.audioContext);
-      if (window.GodotAudio && window.GodotAudio.ctx) list.push(window.GodotAudio.ctx);
-      for (var i = 0; i < list.length; i++) {
-        if (list[i] && typeof list[i].resume === 'function' && list[i].state === 'suspended') {
-          list[i].resume().catch(function () {});
-        }
+      if (canvas && document.activeElement && document.activeElement !== canvas) {
+        if (typeof document.activeElement.blur === 'function') document.activeElement.blur();
+        if (typeof canvas.focus === 'function') canvas.focus({ preventScroll: true });
       }
     } catch (_e) {}
+  }
+
+  function measureSafeTop() {
+    try {
+      if (safeProbe) {
+        var pt = parseFloat(getComputedStyle(safeProbe).paddingTop);
+        if (isFinite(pt) && pt > 0) return pt;
+      }
+    } catch (_e) {}
+    return 0;
   }
 
   function haptic(ms) {
@@ -605,6 +715,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     flashlightOn: true,
     allowFlashlight: false,
     hasPhone: false,
+    canFlash: false,
     flashCharges: 0,
     flashCooldown: 0,
     canCombineBag: false,
@@ -636,6 +747,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   var manualSprint = false;
   var joySprint = false;
   var heldActions = {};
+  var buttonResetters = [];
 
   function pushAction(action, pressed) {
     inputState.ev.push({ a: action, p: !!pressed });
@@ -652,7 +764,13 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     pushAction(action, !!down);
   }
 
-  function releaseAllHeld() {
+  function resetAllPointers() {
+    for (var i = 0; i < buttonResetters.length; i++) {
+      try { buttonResetters[i](); } catch (_e) {}
+    }
+    joyPointerId = null;
+    aimPointerId = null;
+    if (aimReticle) aimReticle.style.display = 'none';
     for (var act in heldActions) {
       if (heldActions[act]) {
         heldActions[act] = false;
@@ -665,15 +783,20 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     inputState.my = 0;
     inputState.sp = false;
     inputState.aa = false;
+    resetJoyVisual();
   }
 
   function isTouchActive() {
-    hardwareTouch = computeHardwareTouch();
     if (urlTouch === '1') return true;
     if (urlTouch === '0') return false;
     if (state.prefMode === 'on') return true;
     if (state.prefMode === 'off') return false;
     return hardwareTouch;
+  }
+
+  function refreshHardwareTouch() {
+    hardwareTouch = computeHardwareTouch();
+    updateLayout();
   }
 
   function isPortraitLayout(active, w, h) {
@@ -690,10 +813,13 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     document.body.classList.toggle('aomen-portrait', portrait);
 
     var effScale = Number(state.prefScale || 1.0);
+    if (w <= 380) {
+      effScale = Math.min(effScale, 1.0);
+    }
     var deckH = h;
     if (canvas && wrap) {
       if (portrait) {
-        var safeTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
+        var safeTop = measureSafeTop();
         var scale = Math.min(w / 640, h / 360);
         var gameH = 360 * scale;
         var canvasGameTop = (h - gameH) * 0.5;
@@ -745,6 +871,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   var btnSprint = document.getElementById('ao-btn-sprint');
   var btnExitHide = document.getElementById('ao-btn-exit-hide');
   var btnModalBack = document.getElementById('ao-modal-back');
+  var btnLandscapeDlgNext = document.getElementById('ao-landscape-dlg-next');
   var portraitHint = document.getElementById('portrait-hint');
   var dialogueDeck = document.getElementById('ao-dialogue-deck');
   var dlgTip = document.getElementById('ao-dlg-tip');
@@ -764,12 +891,15 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     var cleaned = raw.replace(/^\[.*?\]\s*/, '').trim();
     if (!cleaned) return '交互';
     if (cleaned.length <= 5) return cleaned;
+    if (cleaned.indexOf('猫眼') >= 0 || cleaned.indexOf('查看') >= 0 || cleaned.indexOf('检查') >= 0) return '查看';
     if (cleaned.indexOf('进') >= 0 || cleaned.indexOf('躲') >= 0) return '躲藏';
     if (cleaned.indexOf('门') >= 0 || cleaned.indexOf('离开') >= 0) return '开门';
     if (cleaned.indexOf('接电') >= 0) return '接电';
     if (cleaned.indexOf('交谈') >= 0 || cleaned.indexOf('对话') >= 0) return '对话';
     return cleaned.slice(0, 4);
   }
+
+  var lastMode = 'menu';
 
   function syncUiFromState() {
     var mode = state.mode || 'menu';
@@ -780,7 +910,14 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     var inCutscene = (mode === 'cutscene');
     var inModal = (mode === 'modal' || inDialogue);
     var showPlay = inExplore || inHidden || inCamera;
-    var showTopPause = inExplore || (inCutscene && !!state.cutscenePauseable);
+    var showTopPause = inExplore || inHidden || (inCutscene && !!state.cutscenePauseable);
+
+    if (lastMode === 'explore' && !inExplore) {
+      resetAllPointers();
+    } else if (lastMode === 'hidden' && !inHidden) {
+      resetAllPointers();
+    }
+    lastMode = mode;
 
     topBar.style.display = showTopPause ? 'flex' : 'none';
     playLayer.style.display = showPlay ? 'block' : 'none';
@@ -813,7 +950,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     btnFlashlight.classList.toggle('is-on', !!state.flashlightOn);
     btnCrouch.classList.toggle('is-hidden', !inExplore);
     btnCrouch.classList.toggle('is-on', !!state.crouching);
-    btnFlash.classList.toggle('is-hidden', !inExplore || !state.hasPhone);
+    btnFlash.classList.toggle('is-hidden', !inExplore || !(state.canFlash || state.hasPhone));
     flashBadge.textContent = state.flashCooldown > 0 ? (Math.ceil(state.flashCooldown) + 's') : String(state.flashCharges || 0);
     btnSprint.classList.toggle('is-hidden', !inExplore);
     btnExitHide.classList.toggle('is-hidden', !inHidden);
@@ -831,11 +968,14 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
 
     var showPortraitDialogue = (inDialogue || (inCutscene && !!state.cutsceneCanAdvance));
     dialogueDeck.classList.toggle('is-visible', showPortraitDialogue);
+    var canAdv = inDialogue ? !!state.dialogueCanAdvance : !!state.cutsceneCanAdvance;
     if (showPortraitDialogue) {
-      var canAdv = inDialogue ? !!state.dialogueCanAdvance : !!state.cutsceneCanAdvance;
       btnDlgNext.classList.toggle('is-hidden', !canAdv);
       btnDlgNext.textContent = (inDialogue && state.dialogueChoices > 0 && !canAdv) ? '请点上方选项' : (inDialogue ? '继续 / 下一页 ▼' : '继续 ▼');
       dlgTip.textContent = canAdv ? '单手竖屏可直接点击下方按钮推进' : '请在上方画面中轻点选择';
+    }
+    if (btnLandscapeDlgNext) {
+      btnLandscapeDlgNext.classList.toggle('is-hidden', !(showPortraitDialogue && canAdv));
     }
 
     if (portraitHint) {
@@ -847,11 +987,15 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     }
 
     updateLayout();
+    syncAudioPill();
 
-    if (!inExplore && joyPointerId === null) {
+    if (!inExplore) {
       inputState.mx = 0;
       inputState.my = 0;
       joySprint = false;
+      manualSprint = false;
+      inputState.sp = false;
+      inputState.aa = false;
     }
     if (!inHidden) setHeldAction('hold_breath', false);
   }
@@ -902,11 +1046,16 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     inputState.sp = !!(joySprint || manualSprint);
   }
 
-  joyZone.addEventListener('pointerdown', function (e) {
-    unlockAudio();
-    if (joyPointerId !== null) return;
+  function swallowMouse(e) {
     e.preventDefault();
     e.stopPropagation();
+  }
+
+  joyZone.addEventListener('pointerdown', function (e) {
+    unlockAudio();
+    e.preventDefault();
+    e.stopPropagation();
+    if (joyPointerId !== null) return;
     joyPointerId = e.pointerId;
     try { joyZone.setPointerCapture(e.pointerId); } catch (_err) {}
     var rect = joyZone.getBoundingClientRect();
@@ -920,12 +1069,14 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   });
 
   joyZone.addEventListener('pointermove', function (e) {
+    e.stopPropagation();
     if (e.pointerId !== joyPointerId) return;
     e.preventDefault();
     updateJoy(e.clientX, e.clientY);
   });
 
   function endJoy(e) {
+    e.stopPropagation();
     if (e.pointerId !== joyPointerId) return;
     joyPointerId = null;
     inputState.mx = 0;
@@ -936,6 +1087,8 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   }
   joyZone.addEventListener('pointerup', endJoy);
   joyZone.addEventListener('pointercancel', endJoy);
+  joyZone.addEventListener('mousedown', swallowMouse);
+  joyZone.addEventListener('mouseup', swallowMouse);
 
   // Right-side aim pad
   var aimPointerId = null;
@@ -944,9 +1097,9 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
 
   aimZone.addEventListener('pointerdown', function (e) {
     unlockAudio();
-    if (aimPointerId !== null) return;
     e.preventDefault();
     e.stopPropagation();
+    if (aimPointerId !== null) return;
     aimPointerId = e.pointerId;
     try { aimZone.setPointerCapture(e.pointerId); } catch (_err) {}
     var rect = aimZone.getBoundingClientRect();
@@ -958,6 +1111,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   });
 
   aimZone.addEventListener('pointermove', function (e) {
+    e.stopPropagation();
     if (e.pointerId !== aimPointerId) return;
     e.preventDefault();
     var rect = aimZone.getBoundingClientRect();
@@ -973,6 +1127,7 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   });
 
   function endAim(e) {
+    e.stopPropagation();
     if (e.pointerId !== aimPointerId) return;
     aimPointerId = null;
     inputState.aa = false;
@@ -980,10 +1135,20 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
   }
   aimZone.addEventListener('pointerup', endAim);
   aimZone.addEventListener('pointercancel', endAim);
+  aimZone.addEventListener('mousedown', swallowMouse);
+  aimZone.addEventListener('mouseup', swallowMouse);
 
   // Tap/hold helpers for buttons
   function bindButton(el, onDown, onUp) {
+    if (!el) return;
     var activeId = null;
+    buttonResetters.push(function () {
+      if (activeId !== null) {
+        activeId = null;
+        el.classList.remove('is-down');
+        if (onUp) onUp();
+      }
+    });
     el.addEventListener('pointerdown', function (e) {
       unlockAudio();
       e.preventDefault();
@@ -993,16 +1158,24 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
       try { el.setPointerCapture(e.pointerId); } catch (_err) {}
       el.classList.add('is-down');
       haptic(10);
+      keepCanvasFocus();
       if (onDown) onDown();
     });
+    el.addEventListener('pointermove', function (e) {
+      e.stopPropagation();
+    });
     function finish(e) {
+      e.stopPropagation();
       if (e.pointerId !== activeId) return;
       activeId = null;
       el.classList.remove('is-down');
+      keepCanvasFocus();
       if (onUp) onUp();
     }
     el.addEventListener('pointerup', finish);
     el.addEventListener('pointercancel', finish);
+    el.addEventListener('mousedown', swallowMouse);
+    el.addEventListener('mouseup', swallowMouse);
   }
 
   bindButton(btnPrimary, function () {
@@ -1037,6 +1210,18 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     pulseAction('interact');
   });
 
+  bindButton(btnLandscapeDlgNext, function () {
+    pulseAction('interact');
+  });
+
+  if (audioPill) {
+    audioPill.addEventListener('click', function (e) {
+      e.stopPropagation();
+      unlockAudio();
+      keepCanvasFocus();
+    });
+  }
+
   var actionPills = topBar.querySelectorAll('.ao-pill[data-act]');
   for (var i = 0; i < actionPills.length; i++) {
     (function (btn) {
@@ -1044,35 +1229,47 @@ body.aomen-portrait #ao-dialogue-deck.is-visible {
     })(actionPills[i]);
   }
 
-  bindButton(pillFs, function () {
-    try {
-      if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
-        var el = document.documentElement;
-        if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-      } else if (document.exitFullscreen) {
-        document.exitFullscreen().catch(function () {});
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      }
-    } catch (_e) {}
-  });
+  if (pillFs) {
+    pillFs.addEventListener('click', function (e) {
+      e.stopPropagation();
+      unlockAudio();
+      try {
+        if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+          var el = document.documentElement;
+          if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (_e) {}
+      keepCanvasFocus();
+    });
+  }
 
-  document.addEventListener('touchstart', unlockAudio, { passive: true });
-  window.addEventListener('resize', updateLayout);
-  window.addEventListener('orientationchange', function () { setTimeout(updateLayout, 120); });
+  window.addEventListener('resize', refreshHardwareTouch);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(refreshHardwareTouch, 120);
+    setTimeout(refreshHardwareTouch, 360);
+  });
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', updateLayout);
+  }
   if (window.matchMedia) {
     ['(pointer: coarse)', '(pointer: fine)', '(hover: none)'].forEach(function (q) {
       var mq = window.matchMedia(q);
-      if (mq && mq.addEventListener) mq.addEventListener('change', updateLayout);
+      if (mq && mq.addEventListener) mq.addEventListener('change', refreshHardwareTouch);
     });
   }
-  window.addEventListener('blur', releaseAllHeld);
+  window.addEventListener('blur', resetAllPointers);
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) releaseAllHeld();
+    if (document.hidden) resetAllPointers();
+    else unlockAudio();
   });
   document.addEventListener('fullscreenchange', syncUiFromState);
   document.addEventListener('webkitfullscreenchange', syncUiFromState);
+  setInterval(syncAudioPill, 1000);
 
   window.__AOMEN_BRIDGE__ = {
     poll: function () {

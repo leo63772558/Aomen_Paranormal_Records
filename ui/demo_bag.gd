@@ -105,6 +105,13 @@ func _ready() -> void:
 	item_list.add_theme_constant_override("v_separation", 5)
 	item_list.item_selected.connect(_inspect)
 	item_list.item_activated.connect(func(_idx: int): _on_primary_inspect())
+	item_list.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventScreenDrag:
+			var sb := item_list.get_v_scroll_bar()
+			if is_instance_valid(sb):
+				sb.value = clampf(sb.value - ev.relative.y, sb.min_value, sb.max_value)
+				item_list.accept_event()
+	)
 	add_child(item_list)
 
 	item_title = Label.new()
@@ -153,6 +160,13 @@ func _ready() -> void:
 	detail.add_theme_font_size_override("normal_font_size", 13)
 	detail.add_theme_constant_override("line_separation", 2)
 	detail.mouse_filter = Control.MOUSE_FILTER_STOP
+	detail.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventScreenDrag:
+			var sb := detail.get_v_scroll_bar()
+			if is_instance_valid(sb):
+				sb.value = clampf(sb.value - ev.relative.y, sb.min_value, sb.max_value)
+				detail.accept_event()
+	)
 	add_child(detail)
 
 	# Interactive Action Bar (Zoom/Open Map/Flip Back/Play Tape/Equip)
@@ -508,6 +522,10 @@ func _open_phone_subview() -> void:
 		close_subview()
 		_open_interactive_map()
 	)
+	phone_widget.journal_requested.connect(func():
+		close_subview()
+		_open_folklore_codex_lightbox()
+	)
 	container.add_child(phone_widget)
 	var close_btn := Button.new()
 	close_btn.text = "← 返回背包"
@@ -644,6 +662,9 @@ func _open_item_lightbox(item_id: String) -> void:
 
 func close_subview() -> bool:
 	if is_instance_valid(subview_layer):
+		for child in subview_layer.get_children():
+			if child.has_method("close_subview") and child.close_subview():
+				return true
 		subview_layer.queue_free()
 		subview_layer = null
 		return true

@@ -61,6 +61,7 @@ func _gui_input(event: InputEvent) -> void:
 			feedback = "工具钳咬紧锈钉边缘，正逆时针发力旋出第一枚螺钉……" if not (loose[0] and loose[1]) else "工具钳夹紧最后一枚锈钉，锈渣簌簌掉落……"
 			accept_event()
 			return
+	accept_event()
 
 func _set_turn(value: float, screw: int) -> void:
 	turns[screw] = value

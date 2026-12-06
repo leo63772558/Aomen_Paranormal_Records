@@ -60,10 +60,10 @@ func _input(event: InputEvent) -> void:
 		queue_redraw()
 		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
+	if event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and not GameState.touch_mode_active:
 		center = event.position.clamp(Vector2(108, 115), Vector2(532, 244))
 		queue_redraw()
-	elif event is InputEventMouseMotion and event.device == InputEvent.DEVICE_ID_EMULATION and touch_dragging:
+	elif event is InputEventMouseMotion and (event.device == InputEvent.DEVICE_ID_EMULATION or GameState.touch_mode_active) and touch_dragging:
 		center = event.position.clamp(Vector2(108, 115), Vector2(532, 244))
 		queue_redraw()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and (GameState.touch_mode_active or event.device == InputEvent.DEVICE_ID_EMULATION):

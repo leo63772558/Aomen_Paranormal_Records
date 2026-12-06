@@ -232,7 +232,28 @@ func _gui_input(event: InputEvent) -> void:
 					AudioManager.play_world_effect("archive_key_pickup")
 					status.text = "黄铜钥匙已取下。盖板与挂钩还在，钥匙收进了背包。"
 				return
-			grabbed = Rect2(128, 44, 254, 236).has_point(event.position) if mode == "key_box" else (event.position.distance_to(Vector2(223, 166)) < 118 if mode == "car" else event.position.distance_to(ROUTE[0]) < 25)
+			var start_radius := 36.0 if GameState.touch_mode_active else 25.0
+			if mode == "plan" and GameState.touch_mode_active and trace_progress > 0 and trace_progress < ROUTE.size():
+				var cur_node: Vector2 = ROUTE[trace_progress - 1]
+				var next_node: Vector2 = ROUTE[trace_progress]
+				if event.position.distance_to(next_node) < 36.0:
+					trace.add_point(next_node)
+					trace_progress += 1
+					if trace_progress == ROUTE.size():
+						grabbed = false
+						beach.verify_maintenance_plan()
+						status.text = "找到高位通道了。点右上返回看现场的井梯标记。"
+					else:
+						grabbed = true
+						status.text = "已接入节点 %d/%d，继续沿高位维护线滑动或点击下一拐点。" % [trace_progress, ROUTE.size()]
+					accept_event()
+					return
+				elif event.position.distance_to(cur_node) < 36.0:
+					grabbed = true
+					grab_origin = event.position
+					accept_event()
+					return
+			grabbed = Rect2(128, 44, 254, 236).has_point(event.position) if mode == "key_box" else (event.position.distance_to(Vector2(223, 166)) < 118 if mode == "car" else event.position.distance_to(ROUTE[0]) < start_radius)
 			grab_origin = event.position
 			if grabbed and is_instance_valid(motion):
 				motion.kill()
@@ -322,19 +343,23 @@ func _set_knob_mode(setting: int) -> void:
 
 func _follow_route(at: Vector2) -> void:
 	if trace_progress >= ROUTE.size(): return
+	var tol := 34.0 if GameState.touch_mode_active else 18.0
 	var from: Vector2 = ROUTE[trace_progress - 1]
 	var target: Vector2 = ROUTE[trace_progress]
-	if Geometry2D.get_closest_point_to_segment(at, from, target).distance_to(at) > 18.0:
+	if Geometry2D.get_closest_point_to_segment(at, from, target).distance_to(at) > tol:
 		grabbed = false
-		trace_progress = 0
-		trace.clear_points()
-		status.text = "手指离开了维护线路。回到左侧入口，沿折线和连接点重新核对。"
+		if not GameState.touch_mode_active:
+			trace_progress = 0
+			trace.clear_points()
+			status.text = "手指离开了维护线路。回到左侧入口，沿折线和连接点重新核对。"
+		else:
+			status.text = "偏离了路线。可以从已亮起的节点继续拖动或直接点击下一拐点。"
 		return
 	var visible_points := PackedVector2Array()
 	for index in range(trace_progress): visible_points.append(ROUTE[index])
 	visible_points.append(Geometry2D.get_closest_point_to_segment(at, from, target))
 	trace.points = visible_points
-	if target.distance_to(at) < 18.0:
+	if target.distance_to(at) < tol:
 		trace.add_point(target)
 		trace_progress += 1
 		if trace_progress == ROUTE.size():
