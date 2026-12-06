@@ -1148,11 +1148,11 @@ def build_p11(prs: Presentation) -> None:
         first=True,
     )
 
-    # Right: 3 Stacked Warm Macau Postcard Slips with Concrete, Plain, Judge-Friendly Examples (ZERO raw Godot jargon!)
+    # Right: 3 Stacked Warm Macau Postcard Slips (Aligned with real 32px grid + TileMapLayer reuse)
     stages = [
         ("01", "先画好「规矩」再出图", "每做一个房间都提前定死门开在哪、衣柜和铁床占哪几格，AI 只按坐标画无光底图，不会画歪。"),
         ("02", "自动切格划清哪里能走", "程序把整图切成 20×12 小方格，自动挖掉所有红框家具占的位置，只在黄线范围内让人走动。"),
-        ("03", "画面、撞墙、挡光分开管", "比如游戏里推开铁床露出暗门，只需挪开铁床这一块判定，人立刻能走过去、灯光也照得进。"),
+        ("03", "手绘氛围与网格精度兼得", "比传统拼小砖更有手绘质感，碰撞和挡光按坐标独立摆，几十个房间共用同一套切格组件。"),
     ]
     rw, rh, rgap = 5.20, 1.56, 0.28
     pc_step = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", rw, rh, "p11_step_pc", 0.12, 0.20, 0.22, 0.16)
@@ -1171,7 +1171,7 @@ def build_p11(prs: Presentation) -> None:
         slide,
         """【P11｜程序技术 ①：AI 地图接口规约与切格管线】主讲：李丞渊 ｜ 22 秒（累计 3:49）
 ▶ 顺畅口语稿：
-  秘密就在这：我们用 AI 辅助出图，但绝不让 AI 乱画。看左边 304 房，每做一个房间先按 32 像素定死门洞和家具位置，每件家具套红框、不能走的格子全挖掉，画面、撞墙和挡光彻底分开管——比如推开铁床露暗门，只要挪开铁床那一块判定，人立刻能走、光也照得进，绝不会错位。
+  秘密就在这：我们用 AI 辅助出图，但绝不让 AI 乱画。看左边 304 房，每做一个房间先按 32 像素定死门洞和家具位置，进程序自动切成 20×12 小方格、挖掉红框家具占位，只在黄线范围内走动——既保留了老澳门手绘房间的氛围，几十个不同房间还能共用同一套切格组件，精准又省事。
 ▶ 衔接下页：「而且底图本身完全不带光，还直接解锁了下一页的大招——」[按翻页 → 进 P12]""",
     )
 
@@ -1245,9 +1245,9 @@ def build_p12(prs: Presentation) -> None:
 
 
 def build_p13(prs: Presentation) -> None:
-    """P13 (formerly P11): Art Design — Honest Real-Photo Sources + Clean Graphic Arrows + 3 Realistic Close-Ups."""
+    """P13: Art Design — Centered 3-Column Real-Photo vs 1:1 Pixel Restoration Showcase (Close-up panel removed per user request)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 13, active_stage=3, title="美术设计 · 实景 1:1 还原与拟真特写", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 13, active_stage=3, title="美术设计 · 实景 1:1 还原", accent_bar=INK_LAMP)
 
     pairs = [
         ("大三巴牌坊", "网络实景参考", ROOT / "docs" / "user_references" / "macau_landmarks" / "stpaul_night_cc.jpg", ROOT / "assets" / "ui" / "menu_macau_026.png", (0.45, 0.0, 1.0, 0.90), "p13_stpaul"),
@@ -1255,66 +1255,33 @@ def build_p13(prs: Presentation) -> None:
         ("路环黑沙海滩", "网络实景参考", ROOT / "docs" / "user_references" / "macau_landmarks" / "hacsa_night_cc.jpg", ROOT / "assets" / "tilesets" / "hacsa_beach_038.png", None, "p13_hacsa"),
     ]
 
-    cw, ch, gap = 2.58, 5.20, 0.16
-    cx, cy = 0.84, 1.30
-    pc_art = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", cw, ch, "p13_postcard", 0.14, 0.24, 0.22, 0.14)
+    cw, ch, gap = 3.66, 5.20, 0.32
+    cx, cy = 0.86, 1.28
+    pc_art = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", cw, ch, "p13_postcard_wide", 0.14, 0.24, 0.22, 0.14)
     arr_d = ensure_arrow_graphic("down", (141, 31, 25), "p13_down")
 
     for place, src_lbl, real_p, pix_p, pix_crop, tag in pairs:
         slide.shapes.add_picture(str(pc_art), Inches(cx), Inches(cy), Inches(cw), Inches(ch))
-        add_textbox(slide, cx + 0.16, cy + 0.24, cw - 0.32, 0.36, place, size_pt=16.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
+        add_textbox(slide, cx + 0.22, cy + 0.24, cw - 0.44, 0.38, place, size_pt=19.0, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
 
-        iw, ih = cw - 0.46, 1.48
-        p_r = make_framed_media(real_p, iw, ih, f"{tag}_real", border_style="archival")
-        p_g = make_framed_media(pix_p, iw, ih, f"{tag}_pix", crop_box=pix_crop, border_style="archival")
-        slide.shapes.add_picture(str(p_r), Inches(cx + 0.23), Inches(cy + 0.68), Inches(iw), Inches(ih))
+        iw, ih = 2.98, 1.68
+        ix = cx + (cw - iw) / 2
+        p_r = make_framed_media(real_p, iw, ih, f"{tag}_real_w", border_style="archival", dpi=240)
+        p_g = make_framed_media(pix_p, iw, ih, f"{tag}_pix_w", crop_box=pix_crop, border_style="archival", dpi=240)
+        slide.shapes.add_picture(str(p_r), Inches(ix), Inches(cy + 0.68), Inches(iw), Inches(ih))
 
-        # Honest source caption + crisp custom graphic chevron arrow!
-        add_textbox(slide, cx + 0.16, cy + 2.20, cw - 0.32, 0.24, src_lbl, size_pt=10.8, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
-        slide.shapes.add_picture(str(arr_d), Inches(cx + cw / 2 - 0.13), Inches(cy + 2.45), Inches(0.26), Inches(0.26))
+        add_textbox(slide, cx + 0.22, cy + 2.40, cw - 0.44, 0.26, src_lbl, size_pt=11.8, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
+        slide.shapes.add_picture(str(arr_d), Inches(cx + cw / 2 - 0.13), Inches(cy + 2.68), Inches(0.26), Inches(0.26))
 
-        slide.shapes.add_picture(str(p_g), Inches(cx + 0.23), Inches(cy + 2.76), Inches(iw), Inches(ih))
-        add_textbox(slide, cx + 0.16, cy + 4.30, cw - 0.32, 0.28, "1:1 像素还原", size_pt=11.8, color=INK_COBALT, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
+        slide.shapes.add_picture(str(p_g), Inches(ix), Inches(cy + 2.98), Inches(iw), Inches(ih))
+        add_textbox(slide, cx + 0.22, cy + 4.70, cw - 0.44, 0.28, "1:1 像素还原", size_pt=12.6, color=INK_COBALT, bold=True, ea_font=FONT_SANS, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
         cx += cw + gap
-
-    # Right Highlight: 1985 Dossier showcasing 3 Realistic Close-Ups (1 image + 1 short line each!)
-    rx, rw = 9.08, 3.42
-    dos_cl = nine_slice_rgba(PROP_DIR / "prop_dossier_rgba.png", rw, ch, "p13_closeup_dossier", 0.20, 0.24, 0.20, 0.14)
-    slide.shapes.add_picture(str(dos_cl), Inches(rx), Inches(cy), Inches(rw), Inches(ch))
-    add_textbox(slide, rx + 0.18, cy + 0.15, 1.30, 0.32, "拟真特写", size_pt=11.8, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-    # Keep outer dossier geometry unchanged; showcase 2 enlarged, 100% uncropped close-ups safely inside y=1.96..5.72 (Valve already has big GIF on P6!)
-    p_ctm = make_framed_media(
-        IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png",
-        1.84,
-        1.55,
-        "p13_cl_ctm_v2",
-        crop_box=(0.24, 0.02, 0.76, 0.80),
-        mode="cover",
-        border_style="archival",
-        dpi=240,
-    )
-    slide.shapes.add_picture(str(p_ctm), Inches(rx + (rw - 1.84) / 2), Inches(cy + 0.66), Inches(1.84), Inches(1.55))
-    add_textbox(slide, rx + 0.24, cy + 2.23, rw - 0.48, 0.24, "CTM 投币电话盘", size_pt=12.4, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
-
-    p_phone = make_framed_media(
-        IMG_ROOT / "02_核心UI与系统展示" / "02_高拟真手机终端界面.png",
-        1.00,
-        1.63,
-        "p13_cl_phone_v2",
-        crop_box=(0.330, 0.0, 0.670, 1.0),
-        mode="cover",
-        border_style="archival",
-        dpi=240,
-    )
-    slide.shapes.add_picture(str(p_phone), Inches(rx + (rw - 1.00) / 2), Inches(cy + 2.53), Inches(1.00), Inches(1.63))
-    add_textbox(slide, rx + 0.24, cy + 4.18, rw - 0.48, 0.24, "高拟真手机终端", size_pt=12.4, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
 
     set_notes(
         slide,
-        """【P13｜美术设计 · 实景 1:1 还原与拟真特写】主讲：李丞渊 ｜ 18 秒（累计 4:26）
+        """【P13｜美术设计 · 实景 1:1 还原】主讲：李丞渊 ｜ 18 秒（累计 4:26）
 ▶ 顺畅口语稿：
-  大三巴和黑沙海滩我们对照实景做了 1:1 像素还原，中间松山防空洞更是我们自己亲身去现场探访还原的；右边大地图保持复古像素，一交互就切高精实物特写——CTM 投币电话盘和拟真手机，老澳门的质感一下就立住了。
+  大三巴和黑沙海滩我们对照实景做了 1:1 像素还原，中间松山防空洞更是我们自己亲身去现场探访还原的，把整座老澳门的质感扎实立住。
 ▶ 衔接下页：「眼睛看到了澳门，耳朵也得跟上——这页我不吹，直接放给老师听！」[按翻页，手放鼠标准备点播]""",
     )
 
