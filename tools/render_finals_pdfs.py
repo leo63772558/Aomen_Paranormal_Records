@@ -322,7 +322,158 @@ def parse_table_aligns(line: str) -> list[str]:
     return aligns
 
 
+def render_speech_script_html(md_text: str) -> str:
+    """Bespoke large-font, pure P1-P19 print/mobile speech script layout."""
+    lines = md_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    cards: list[tuple[str, list[str]]] = []
+    cur_title = ""
+    cur_lines: list[str] = []
+
+    for raw in lines:
+        s = raw.strip()
+        if s.startswith("### "):
+            if cur_title:
+                cards.append((cur_title, cur_lines))
+            cur_title = s[4:].strip()
+            cur_lines = []
+        elif cur_title and s and s != "---":
+            if s.startswith(">"):
+                s = re.sub(r"^>\s?", "", s)
+            if s:
+                cur_lines.append(s)
+    if cur_title:
+        cards.append((cur_title, cur_lines))
+
+    card_html: list[str] = []
+    for title, body_lines in cards:
+        if "静音放片" in title:
+            role_cls = "role-video"
+        elif "· 洪鈿琰" in title:
+            role_cls = "role-hong"
+        else:
+            role_cls = "role-li"
+        paras_list: list[str] = []
+        for ln in body_lines:
+            rendered = format_inline(ln)
+            rendered = re.sub(
+                r"<strong>(【(?:李丞渊|洪鈿琰|静音放片)】)</strong>",
+                r'<span class="spk-pill">\1</span>',
+                rendered,
+            )
+            paras_list.append(f"<p>{rendered}</p>")
+        paras = "".join(paras_list)
+        card_html.append(
+            f'<section class="speech-card {role_cls}">'
+            f'<div class="card-head">{format_inline(title)}</div>'
+            f'<div class="card-body">{paras}</div>'
+            "</section>"
+        )
+
+    speech_css = """
+@page {
+  size: A4;
+  margin: 10mm 11mm 11mm 11mm;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  color: #161f1a;
+  background: #ffffff;
+  margin: 0;
+}
+.top-head {
+  background: #133124;
+  color: #f8f1dc;
+  border-left: 6px solid #c7a65e;
+  border-radius: 6px;
+  padding: 10px 15px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.top-head h1 {
+  font-family: "STZhongsong", "SimSun", "Microsoft YaHei", serif;
+  font-size: 14.8pt;
+  margin: 0;
+  color: #fff9e8;
+  white-space: nowrap;
+}
+.top-head .sub {
+  font-size: 10pt;
+  color: #e4c986;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.speech-card {
+  border: 1.2px solid #d5ded8;
+  border-left-width: 6px;
+  border-radius: 7px;
+  padding: 9px 13px 10px 13px;
+  margin-bottom: 10px;
+  background: #fbfcfb;
+  page-break-inside: avoid;
+}
+.role-li { border-left-color: #195c41; }
+.role-video { border-left-color: #b88424; background: #fcf9f0; }
+.role-hong { border-left-color: #9e2f26; background: #fdf9f8; }
+.card-head {
+  font-size: 12pt;
+  font-weight: 700;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #d3dcd6;
+}
+.role-li .card-head { color: #134a34; }
+.role-video .card-head { color: #8c5f12; }
+.role-hong .card-head { color: #8b221a; }
+.card-body p {
+  font-size: 14.0pt;
+  line-height: 1.70;
+  margin: 4px 0;
+  color: #151d18;
+}
+.spk-pill {
+  display: inline-block;
+  font-size: 11.2pt;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-right: 5px;
+  vertical-align: 1px;
+}
+.role-li .spk-pill { background: #e3efe9; color: #124a33; border: 1px solid #b5d1c3; }
+.role-video .spk-pill { background: #f5ebd2; color: #82560c; border: 1px solid #dfc58a; }
+.role-hong .spk-pill { background: #f7e4e2; color: #8a2018; border: 1px solid #dfb6b2; }
+.card-body strong {
+  color: #0b261b;
+  background: #fff3c4;
+  padding: 0 3px;
+  border-radius: 2px;
+}
+.card-body em {
+  font-style: normal;
+  font-size: 11.4pt;
+  color: #5b6961;
+}
+"""
+    return (
+        "<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'>"
+        "<title>《澳诡实录》终期答辩双人演讲稿（P1–P19）</title>"
+        f"<style>{speech_css}</style></head><body>"
+        '<div class="top-head">'
+        "<h1>《澳诡实录》终期答辩双人演讲稿（P1–P19）</h1>"
+        '<div class="sub">李丞渊 P1–P15 ｜ 洪鈿琰 P16–P19</div>'
+        "</div>"
+        f"{''.join(card_html)}"
+        "</body></html>"
+    )
+
+
 def md_to_html(md_text: str, filename: str) -> str:
+    if filename.startswith("09_"):
+        return render_speech_script_html(md_text)
     lines = md_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     doc_title = filename
     body_parts: list[str] = []
