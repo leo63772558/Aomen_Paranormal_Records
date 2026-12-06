@@ -460,11 +460,11 @@ body {
 """
     return (
         "<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'>"
-        "<title>《澳诡实录》终期答辩双人演讲稿（P1–P19）</title>"
+        "<title>《澳诡实录》终期答辩双人演讲稿（P1–P18）</title>"
         f"<style>{speech_css}</style></head><body>"
         '<div class="top-head">'
-        "<h1>《澳诡实录》终期答辩双人演讲稿（P1–P19）</h1>"
-        '<div class="sub">李丞渊 P1–P15 ｜ 洪鈿琰 P16–P19</div>'
+        "<h1>《澳诡实录》终期答辩双人演讲稿（P1–P18）</h1>"
+        '<div class="sub">李丞渊 P1–P14 ｜ 洪鈿琰 P15–P18</div>'
         "</div>"
         f"{''.join(card_html)}"
         "</body></html>"

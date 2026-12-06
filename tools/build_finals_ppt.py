@@ -1,4 +1,4 @@
-"""Build the V4 19-slide Finals Presentation PPTX for 《澳诡实录》 — Style C3 Refined Real-Macau-Props Edition (ZERO Animations).
+"""Build the V4 18-slide Finals Presentation PPTX for 《澳诡实录》 — Style C3 Refined Real-Macau-Props Edition (ZERO Animations).
 
 Design System — 暗夜青花残砖廊 × 真实澳门历史实物卡片（彻底去除蓝图底板）:
 - Background  : 100% sharp original Style C (stone arches, cracked Azulejo border, wrought iron, warm top-right streetlamp)
@@ -48,7 +48,7 @@ V3_CACHE = ROOT / "docs" / "build_reports" / "ppt_v3_cache"
 V4_MEDIA = V3_CACHE / "v4_media"
 
 PLAY_URL = "https://aomen-paranormal-records.app.workbuddy.host/?sharecode=FGJNREVVPT"
-TOTAL_SLIDES = 19
+TOTAL_SLIDES = 18
 
 # Authoritative Crisp Typography (NO thin KaiTi!)
 FONT_SERIF = "Noto Serif SC"
@@ -1049,76 +1049,17 @@ def build_p9(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P9｜全七章故事主线 ②（5–7 关 → 终局分三叉）】主讲：李丞渊 ｜ 13 秒（累计 3:09）
+        """【P9｜全七章故事主线 ②（5–7 关 → 终局分三叉）】主讲：李丞渊 ｜ 18 秒（累计 3:14）
 ▶ 顺畅口语稿：
-  紧接着搭 33 路末班车冲到黑沙海滩调压退水，最后钻进百利新邨夹层，双视角破门救人——
-▶ 衔接下页：「而你前面怎么选、证据收没收齐，直接把故事劈成三条结局！」[按翻页 → 进 P10]""",
+  紧接着搭 33 路末班车冲到黑沙海滩调压退水，最后钻进百利新邨夹层，双视角破门救人——而你前面怎么选、证据收没收齐，直接把故事劈成右侧的迷失闭环、残缺生还和破晓真章三条结局！
+▶ 衔接下页：「讲到这，估计有老师会好奇：你们几个学生，怎么做出这么多精细 2D 房间、而且不穿模不卡死的？」[按翻页 → 进 P10]""",
     )
 
 
 def build_p10(prs: Presentation) -> None:
-    """P10 (formerly P8): Three Endings — Character-Inclusive 16:9 Proper-Ratio Screenshots + Colloquial Plain Copy."""
+    """P10 (formerly P11): Tech ① — NO BLUE CARDS! Warm 1985 Dossier + Rigorous 32px Furniture/Walkable Grid + 2 Centered Postcard Steps."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 10, active_stage=1, title="三大结局分支")
-
-    # Official clean UI-free 16:9 Ending CGs: Crimson Loop -> Blue Pre-Dawn -> Golden Sunrise + Sepia Archive Photo
-    endings = [
-        (
-            "終\n章\n·\n壹",
-            "结局一 · 迷失闭环",
-            "轻信假门里的「亲人」\n永远困在无限循环的假象里",
-            ROOT / "assets" / "ui" / "ending_missing_v10.png",
-            None,
-            INK_CRIMSON,
-        ),
-        (
-            "終\n章\n·\n貳",
-            "结局二 · 残缺生还",
-            "成功把嘉敏救了出来\n但所有旧案真相仍下落不明",
-            ROOT / "assets" / "ui" / "ending_escape_v10.png",
-            None,
-            INK_COBALT,
-        ),
-        (
-            "終\n章\n·\n參",
-            "结局三 · 破晓真章",
-            "集齐全部关键证据救出亲人\n让尘封旧案彻底真相大白",
-            ROOT / "assets" / "ui" / "ending_truth_v10.png",
-            None,
-            INK_COBALT,
-        ),
-    ]
-
-    p_tkt = PROP_DIR / "prop_ticket_rgba.png"
-    cw, ch, gap = 3.74, 5.14, 0.22
-    cx, cy = 0.84, 1.34
-
-    for idx, (stub_v, etitle, edesc, img_p, cbox, accent) in enumerate(endings):
-        slide.shapes.add_picture(str(p_tkt), Inches(cx), Inches(cy), Inches(cw), Inches(ch))
-        add_textbox(slide, cx + 0.12, cy + 1.24, 0.44, 2.80, stub_v, size_pt=13.5, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.28)
-        add_textbox(slide, cx + 0.80, cy + 0.54, 2.62, 0.54, etitle, size_pt=17.5, color=accent, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-
-        # Clean 16:9 ratio (2.38" x 1.35") centered safely inside the red ticket inner frame (ZERO overhang!)
-        iw, ih = 2.38, 1.35
-        p_end = make_framed_media(img_p, iw, ih, f"p10_end_{idx}", crop_box=cbox, mode="cover", border_style="archival")
-        slide.shapes.add_picture(str(p_end), Inches(cx + 0.93), Inches(cy + 1.60), Inches(iw), Inches(ih))
-
-        add_textbox(slide, cx + 0.78, cy + 3.42, 2.66, 1.04, edesc, size_pt=13.6, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.42)
-        cx += cw + gap
-
-    set_notes(
-        slide,
-        """【P10｜三大结局分支】主讲：李丞渊 ｜ 18 秒（累计 3:27）
-▶ 顺畅口语稿：
-  看大屏这三张结局图，光看色调一眼就分得清：暗红是轻信假门里的「亲人」，永远困死循环；冷蓝是救出了嘉敏，但旧案真相还是没查明；只有集齐全部证据，才能迎来暖金的破晓真章。
-▶ 衔接下页：「讲到这，估计有老师会好奇：你们几个学生，怎么做出这么多精细 2D 房间、而且不穿模不卡死的？」[按翻页 → 进 P11]""",
-    )
-
-
-def build_p11(prs: Presentation) -> None:
-    """P11 (formerly P9): Tech ① — NO BLUE CARDS! Warm 1985 Dossier + Rigorous 32px Furniture/Walkable Grid + Plain Concrete Examples."""
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 11, active_stage=2, title="AI 地图接口规约与切格管线", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 10, active_stage=2, title="AI 地图接口规约与切格管线", accent_bar=INK_LAMP)
 
     # Left: Warm 1985 Macau Archival Dossier (ZERO blue!) holding the rigorous Room 304 collision/walkable diagram!
     lx, ly, lw, lh = 0.84, 1.26, 6.26, 5.26
@@ -1148,38 +1089,37 @@ def build_p11(prs: Presentation) -> None:
         first=True,
     )
 
-    # Right: 3 Stacked Warm Macau Postcard Slips with Concrete, Plain, Judge-Friendly Examples (ZERO raw Godot jargon!)
+    # Right: 2 Vertically Centered Warm Macau Postcard Slips (01 & 02; item 03 removed per user request)
     stages = [
         ("01", "先画好「规矩」再出图", "每做一个房间都提前定死门开在哪、衣柜和铁床占哪几格，AI 只按坐标画无光底图，不会画歪。"),
         ("02", "自动切格划清哪里能走", "程序把整图切成 20×12 小方格，自动挖掉所有红框家具占的位置，只在黄线范围内让人走动。"),
-        ("03", "画面、撞墙、挡光分开管", "比如游戏里推开铁床露出暗门，只需挪开铁床这一块判定，人立刻能走过去、灯光也照得进。"),
     ]
-    rw, rh, rgap = 5.20, 1.56, 0.28
+    rw, rh, rgap = 5.20, 1.56, 0.56
     pc_step = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", rw, rh, "p11_step_pc", 0.12, 0.20, 0.22, 0.16)
     arr_d = ensure_arrow_graphic("down", (242, 184, 99), "p11_down")
-    ry = 1.26
+    ry = 2.05
     for idx, (num, stitle, sdesc) in enumerate(stages):
         slide.shapes.add_picture(str(pc_step), Inches(7.28), Inches(ry), Inches(rw), Inches(rh))
         add_textbox(slide, 7.56, ry + 0.22, 0.52, 0.42, num, size_pt=21.0, color=INK_CRIMSON, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
         add_textbox(slide, 8.12, ry + 0.22, 4.10, 0.36, stitle, size_pt=17.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF)
         add_textbox(slide, 8.12, ry + 0.62, 4.10, 0.76, sdesc, size_pt=12.4, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, line_spacing=1.30)
-        if idx < 2:
-            slide.shapes.add_picture(str(arr_d), Inches(9.72), Inches(ry + rh + 0.01), Inches(0.26), Inches(0.26))
+        if idx == 0:
+            slide.shapes.add_picture(str(arr_d), Inches(9.75), Inches(ry + rh + (rgap - 0.26) / 2), Inches(0.26), Inches(0.26))
         ry += rh + rgap
 
     set_notes(
         slide,
-        """【P11｜程序技术 ①：AI 地图接口规约与切格管线】主讲：李丞渊 ｜ 22 秒（累计 3:49）
+        """【P10｜程序技术 ①：AI 地图接口规约与切格管线】主讲：李丞渊 ｜ 18 秒（累计 3:32）
 ▶ 顺畅口语稿：
-  秘密就在这：我们用 AI 辅助出图，但绝不让 AI 乱画。看左边 304 房，每做一个房间先按 32 像素定死门洞和家具位置，每件家具套红框、不能走的格子全挖掉，画面、撞墙和挡光彻底分开管——比如推开铁床露暗门，只要挪开铁床那一块判定，人立刻能走、光也照得进，绝不会错位。
-▶ 衔接下页：「而且底图本身完全不带光，还直接解锁了下一页的大招——」[按翻页 → 进 P12]""",
+  秘密就在这：我们用 AI 辅助出图，但绝不让 AI 乱画。看左边 304 房，每做一个房间先按 32 像素定死门洞和家具位置，AI 只按坐标画无光底图；进程序自动切成 20×12 小方格、挖掉红框家具占位，只在黄线范围内让人走动，严禁穿模。
+▶ 衔接下页：「而且底图本身完全不带光，还直接解锁了下一页的大招——」[按翻页 → 进 P11]""",
     )
 
 
-def build_p12(prs: Presentation) -> None:
-    """P12 (formerly P10): Tech ② — NO BLUE CARDS! Warm 1985 Archival Dossiers + Self-Explanatory Visual Flashlight Occlusion Diagram."""
+def build_p11(prs: Presentation) -> None:
+    """P11 (formerly P12): Tech ② — NO BLUE CARDS! Warm 1985 Archival Dossiers + Self-Explanatory Visual Flashlight Occlusion Diagram."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 12, active_stage=2, title="实时灯光滤镜与手电遮挡原理", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 11, active_stage=2, title="实时灯光滤镜与手电遮挡原理", accent_bar=INK_LAMP)
 
     cw, ch, cy = 5.68, 5.26, 1.26
     dos_half = nine_slice_rgba(PROP_DIR / "prop_dossier_rgba.png", cw, ch, "p12_dos_half", 0.18, 0.22, 0.20, 0.14)
@@ -1237,17 +1177,17 @@ def build_p12(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P12｜程序技术 ②：实时灯光滤镜与手电遮挡原理】主讲：李丞渊 ｜ 19 秒（累计 4:08）
+        """【P11｜程序技术 ②：实时灯光滤镜与手电遮挡原理】主讲：李丞渊 ｜ 19 秒（累计 3:51）
 ▶ 顺畅口语稿：
   左边，一张底图叠算法滤镜，实时切出正常、停电、红警三种氛围，直接省下三分之二画图量；右边手电也一样直观——给前方扇形叠亮光，光线一碰到红框家具就自动消掉后面那截，实时阴影一下就有了。
-▶ 衔接下页：「技术架子搭稳了，怎么让玩家一眼觉得『这就是澳门』？先看美术——」[按翻页 → 进 P13]""",
+▶ 衔接下页：「技术架子搭稳了，怎么让玩家一眼觉得『这就是澳门』？先看美术——」[按翻页 → 进 P12]""",
     )
 
 
-def build_p13(prs: Presentation) -> None:
-    """P13 (formerly P11): Art Design — Honest Real-Photo Sources + Clean Graphic Arrows + 3 Realistic Close-Ups."""
+def build_p12(prs: Presentation) -> None:
+    """P12 (formerly P13): Art Design — Honest Real-Photo Sources + Clean Graphic Arrows + 2 Enlarged Realistic Close-Ups."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 13, active_stage=3, title="美术设计 · 实景 1:1 还原与拟真特写", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 12, active_stage=3, title="美术设计 · 实景 1:1 还原与拟真特写", accent_bar=INK_LAMP)
 
     pairs = [
         ("大三巴牌坊", "网络实景参考", ROOT / "docs" / "user_references" / "macau_landmarks" / "stpaul_night_cc.jpg", ROOT / "assets" / "ui" / "menu_macau_026.png", (0.45, 0.0, 1.0, 0.90), "p13_stpaul"),
@@ -1312,17 +1252,17 @@ def build_p13(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P13｜美术设计 · 实景 1:1 还原与拟真特写】主讲：李丞渊 ｜ 18 秒（累计 4:26）
+        """【P12｜美术设计 · 实景 1:1 还原与拟真特写】主讲：李丞渊 ｜ 18 秒（累计 4:09）
 ▶ 顺畅口语稿：
   大三巴和黑沙海滩我们对照实景做了 1:1 像素还原，中间松山防空洞更是我们自己亲身去现场探访还原的；右边大地图保持复古像素，一交互就切高精实物特写——CTM 投币电话盘和拟真手机，老澳门的质感一下就立住了。
 ▶ 衔接下页：「眼睛看到了澳门，耳朵也得跟上——这页我不吹，直接放给老师听！」[按翻页，手放鼠标准备点播]""",
     )
 
 
-def build_p14(prs: Presentation, embed_media: bool, media_jobs: list[dict]) -> None:
-    """P14 (formerly P12): Audio Design — 4 Click-to-Play Embedded MP4 Videos (Bus 4-Lang, Stacked Before/After Cantonese Qwen+Seed-VC, Butcher Opera PiP)!"""
+def build_p13(prs: Presentation, embed_media: bool, media_jobs: list[dict]) -> None:
+    """P13 (formerly P14): Audio Design — 4 Click-to-Play Embedded MP4 Videos (Bus 4-Lang, Stacked Before/After Cantonese Qwen+Seed-VC, Butcher Opera PiP)!"""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 14, active_stage=3, title="声音设计 · 现场视听对比", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 13, active_stage=3, title="声音设计 · 现场视听对比", accent_bar=INK_LAMP)
 
     cw, ch, cy = 3.74, 5.20, 1.30
 
@@ -1330,7 +1270,7 @@ def build_p14(prs: Presentation, embed_media: bool, media_jobs: list[dict]) -> N
         add_rect(slide_obj, x - 0.04, y - 0.04, w + 0.08, h + 0.08, fill=RGBColor(0x12, 0x1E, 0x2A), border=INK_COBALT, border_pt=1.0)
         if embed_media and mp4_p.exists():
             media_jobs.append({
-                "slide_idx": 14,
+                "slide_idx": 13,
                 "kind": "video",
                 "path": str(mp4_p.resolve()),
                 "poster": str(poster_p.resolve()),
@@ -1375,19 +1315,19 @@ def build_p14(prs: Presentation, embed_media: bool, media_jobs: list[dict]) -> N
 
     set_notes(
         slide,
-        """【P14｜声音设计 · 4 段点击试听高潮】主讲：李丞渊 ｜ 30 秒（累计 4:56，每段只播 2–2.5 秒！）
+        """【P13｜声音设计 · 4 段点击试听高潮】主讲：李丞渊 ｜ 30 秒（累计 4:39，每段只播 2–2.5 秒！）
 ▶ 顺畅口语稿 + 鼠标点播节奏：
   • 先听一段刻在澳门人 DNA 里的巴士四语报站——（点左视频播 2.5s）
   • 游戏里全粤语配音我们用的是千问大模型加 Seed-VC。最开始调出来简直没法听，普通话串音、满满 AI 机械味——（点中上视频播 2s，微笑看评委）——后来把我们自己录的粤语干声喂进去反复调，才变成现在这种地道澳门粤语——（点中下视频播 2.5s）
   • 甚至旧肉铺里还飘着经典老粤剧《蝴蝶梦》——（点右视频播 2s）
-▶ 衔接下页：「听完这些，老师可能以为我们做了好几个月——」[按翻页 → 进 P15]""",
+▶ 衔接下页：「听完这些，老师可能以为我们做了好几个月——」[按翻页 → 进 P14]""",
     )
 
 
-def build_p15(prs: Presentation) -> None:
-    """P15 (formerly P13): Project Journey (~20 Days!) — 3D Island Bug GIF -> 2D Game, Folklore Doc Screenshot, Iteration & Cantonese Training."""
+def build_p14(prs: Presentation) -> None:
+    """P14 (formerly P15): Project Journey (~20 Days!) — 3D Island Bug GIF -> 2D Game, Folklore Doc Screenshot, Iteration & Cantonese Training."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 15, active_stage=4, title="项目开发历程 · 约 20 天敏捷落地", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 14, active_stage=4, title="项目开发历程 · 约 20 天敏捷落地", accent_bar=INK_LAMP)
 
     # Top-right compact timeline badge highlighting ~20-day sprint
     add_rect(slide, 9.38, 0.66, 3.12, 0.40, fill=RGBColor(0x28, 0x1A, 0x16), border=INK_LAMP, border_pt=1.0, rounded=True, radius=0.22)
@@ -1442,17 +1382,17 @@ def build_p15(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P15｜开发历程 · 20 天反转交棒（★唯一递麦）】主讲：李丞渊 ｜ 23 秒（累计 5:19）
+        """【P14｜开发历程 · 20 天反转交棒（★唯一递麦）】主讲：李丞渊 ｜ 23 秒（累计 5:02）
 ▶ 顺畅口语稿：
   其实从 11 月 9 号推倒重做到月底完赛，满打满算也就 20 天！最开始我们做了个 3D 海岛原型，像左图动图那样满屏 Bug 改到崩溃，咬牙砍掉转 2D；接着查资料考据澳门怪谈、搭关卡找人反复盲玩揪 Bug，最后把文化和粤语灌进去，才磨出今天这个版本。
 ▶ 交棒递麦：「但这 20 天肯定不是我一个人熬出来的——下面把话筒交给我的搭档洪鈿琰，聊聊我们五个老同学的分工，以及这款游戏对我们的意义！」[按翻页，微笑递麦]""",
     )
 
 
-def build_p16(prs: Presentation) -> None:
-    """P16 (formerly P14): Team Roles — 2 Enlarged Detailed Speaker Cards (李丞渊 & 洪鈿琰) + 1 Combined Clear Card (胡允贤 · 梁怀智 · 黄俊斌)."""
+def build_p15(prs: Presentation) -> None:
+    """P15 (formerly P16): Team Roles — 2 Enlarged Detailed Speaker Cards (李丞渊 & 洪鈿琰) + 1 Combined Clear Card (胡允贤 · 梁怀智 · 黄俊斌)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 16, active_stage=5, title="团队分工 · 菜農子弟", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 15, active_stage=5, title="团队分工 · 菜農子弟", accent_bar=INK_LAMP)
 
     # Top Row: 2 LARGE, Detailed Macau Vintage Postcards with Plain Language + Visual Thumbnails!
     tw, th, ty = 5.66, 3.24, 1.28
@@ -1527,17 +1467,17 @@ def build_p16(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P16｜团队分工 · 快速笼统带过】主讲：洪鈿琰 ｜ 12 秒（累计 5:31）
+        """【P15｜团队分工 · 快速笼统带过】主讲：洪鈿琰 ｜ 12 秒（累计 5:14）
 ▶ 顺畅口语稿（微笑接麦，干脆利落）：
   各位老师好，我是洪鈿琰。我们五个人分工很明确：李丞渊把程序、剧本关卡和音画全部落地；我负责站在澳门本地人视角反复挑刺打磨、录早期粤语干声和后续文化规划；胡允贤、梁怀智、黄俊斌三位老友全程帮我们校对粤语、反复盲玩测 Bug、把关细节。
-▶ [按翻页 → 进 P17]""",
+▶ [按翻页 → 进 P16]""",
     )
 
 
-def build_p17(prs: Presentation) -> None:
-    """P17 (NEW Split Slide 1 of 2): 澳门本土 IP 规划 — Official 何小涌 Photo + 16-Almanac Cloud Travel + Sino-Portuguese Sequel."""
+def build_p16(prs: Presentation) -> None:
+    """P16 (formerly P17): 澳门本土 IP 规划 — Official 何小涌 Photo + 16-Almanac Cloud Travel + Sino-Portuguese Sequel."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 17, active_stage=5, title="澳门本土 IP 规划", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 16, active_stage=5, title="澳门本土 IP 规划", accent_bar=INK_LAMP)
 
     # Left: 1985 Archival Dossier with 3 crisp, natural IP planning points
     lx, ly, lw, lh = 0.84, 1.28, 6.00, 5.24
@@ -1585,19 +1525,19 @@ def build_p17(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P17｜澳门本土 IP 规划（团队展望）】主讲：洪鈿琰 ｜ 27 秒（累计 5:58）
+        """【P16｜澳门本土 IP 规划（团队展望）】主讲：洪鈿琰 ｜ 27 秒（累计 5:41）
 ▶ 顺畅口语稿（洪鈿琰原稿）：
   接下来聊聊团队展望。受母校学长「何小涌」的启发，我们想把身边熟悉的事物与专业结合，变成一个向外展示自己、展示家乡的方式。
   另外，现在的澳门迫切需要转型，需要向外界去打破刻板印象。除了「1+4」政策以外，难道技术人才就不能用自己的方式去打破吗？不是的，我们可以通过游戏走进大家的视野——这也是我们在游戏中加入 16 枚真实图鉴的用意。
   当然，图鉴并不代表全部，后续我们会把澳门最具特色的中葡文化，继续以游戏的方式呈现出来。
-▶ [按翻页 → 进 P18]""",
+▶ [按翻页 → 进 P17]""",
     )
 
 
-def build_p18(prs: Presentation) -> None:
-    """P18 (NEW Split Slide 2 of 2): 这部作品对我们 5 个人的意义 — Heartfelt Emotional Climax!"""
+def build_p17(prs: Presentation) -> None:
+    """P17 (formerly P18): 这部作品对我们 5 个人的意义 — Heartfelt Emotional Climax!"""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
-    apply_content_chrome(slide, 18, active_stage=5, title="这部作品对我们 5 个人的意义", accent_bar=INK_LAMP)
+    apply_content_chrome(slide, 17, active_stage=5, title="这部作品对我们 5 个人的意义", accent_bar=INK_LAMP)
 
     # Left: Warm Macau CTT Postcard framing golden dawn & Macau street memory!
     lx, ly, lw, lh = 0.84, 1.28, 5.26, 5.22
@@ -1648,16 +1588,16 @@ def build_p18(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P18｜这部作品对我们 5 个人的意义（情感高潮）】主讲：洪鈿琰 ｜ 27 秒（累计 6:25）
+        """【P17｜这部作品对我们 5 个人的意义（情感高潮）】主讲：洪鈿琰 ｜ 27 秒（累计 6:08）
 ▶ 顺畅口语稿（放慢语速，真诚走心）：
   最后谈谈这部作品对于我们团队的意义。我们小组都长于澳门，也很喜欢打游戏；到内地升学后，我们想念彼此，也想念着澳门。
   我们意识到时代的飞速发展，许多习以为常的东西将在不久之后消失。所以这不仅仅是我们小组的记忆，也是我们这代澳门人的记忆——借游戏之手，带大家看看我们生活着的澳门。
-▶ [按翻页 → 进 P19]""",
+▶ [按翻页 → 进 P18]""",
     )
 
 
-def build_p19(prs: Presentation, qr_path: Path) -> None:
-    """P19 (formerly P16): Closing — Matching Subtle-3D Wall-Blended Ceramic Street Plaque + Integrated Brass Plate + QR Postcard."""
+def build_p18(prs: Presentation, qr_path: Path) -> None:
+    """P18 (formerly P19): Closing — Matching Subtle-3D Wall-Blended Ceramic Street Plaque + Integrated Brass Plate + QR Postcard."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     slide.shapes.add_picture(str(PROP_DIR / "bg_c3_cover.png"), Inches(0), Inches(0), SLIDE_W, SLIDE_H)
 
@@ -1687,10 +1627,10 @@ def build_p19(prs: Presentation, qr_path: Path) -> None:
 
     set_notes(
         slide,
-        """【P19｜致谢与扫码游玩】主讲：洪鈿琰 ｜ 9 秒（累计 6:34，稳留 26 秒安全缓冲！）
+        """【P18｜致谢与扫码游玩】主讲：洪鈿琰 ｜ 9 秒（累计 6:17，稳留 43 秒安全缓冲！）
 ▶ 结束语（手势引向大屏右侧二维码）：
   「谢谢各位评委老师的聆听！现在掏出手机扫屏幕右侧二维码就能直接试玩，敬请各位老师批评指正！」
-▶ [停留在 P19，两人齐向评委致意鞠躬]""",
+▶ [停留在 P18，两人齐向评委致意鞠躬]""",
     )
 
 
@@ -1844,23 +1784,22 @@ def main() -> None:
     build_p10(prs)
     build_p11(prs)
     build_p12(prs)
-    build_p13(prs)
-    build_p14(prs, embed_media=args.embed_media, media_jobs=media_jobs)
+    build_p13(prs, embed_media=args.embed_media, media_jobs=media_jobs)
+    build_p14(prs)
     build_p15(prs)
     build_p16(prs)
     build_p17(prs)
-    build_p18(prs)
-    build_p19(prs, qr_path)
+    build_p18(prs, qr_path)
 
     assert len(prs.slides) == TOTAL_SLIDES, f"Expected {TOTAL_SLIDES} slides, built {len(prs.slides)}"
 
     if args.embed_media:
-        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物19页终版含视频_菜農子弟.pptx"
-        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物19页静态备份_菜農子弟.pdf"
+        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物18页终版含视频_菜農子弟.pptx"
+        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物18页静态备份_菜農子弟.pdf"
         png_dir = V3_CACHE / "preview_v4_embedded"
     else:
-        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物19页版_菜農子弟.pptx"
-        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物19页版_静态PDF.pdf"
+        out_pptx = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物18页版_菜農子弟.pptx"
+        out_pdf = OUT_DIR / "《澳诡实录》终期答辩PPT_暗夜青花澳门旧物18页版_静态PDF.pdf"
         png_dir = V3_CACHE / "preview_v4_main"
 
     staging_pptx = V3_CACHE / "_staging_raw_v4.pptx"
