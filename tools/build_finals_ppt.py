@@ -47,7 +47,7 @@ PROP_DIR = ROOT / "docs" / "build_reports" / "ppt_style_c3_sample"
 V3_CACHE = ROOT / "docs" / "build_reports" / "ppt_v3_cache"
 V4_MEDIA = V3_CACHE / "v4_media"
 
-PLAY_URL = "https://aomen-paranormal-records.app.workbuddy.host/?sharecode=FGJNREVVPT"
+PLAY_URL = "https://aomen-paranormal-v6.app.workbuddy.host/?sharecode=TEAZYYQRDV"
 TOTAL_SLIDES = 18
 
 # Authoritative Crisp Typography (NO thin KaiTi!)
