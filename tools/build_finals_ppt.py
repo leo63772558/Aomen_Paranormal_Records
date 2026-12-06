@@ -909,7 +909,7 @@ def build_p7(prs: Presentation) -> None:
 
     threads = [
         ("明线 · 寻亲逃生", "三人原本来澳门过周末，入夜老楼骤变——\n黄梓豪挡门遇害、黄嘉敏下落不明，\n陈大文沿着女友沿途留下的记号一路追寻。", INK_COBALT),
-        ("暗线 · 都市传说与旧案", "把大三巴秘道、松山防空洞、旧肉铺、33 路\n末班车、石屎夹层五段澳门怪谈串成同一宗\n尘封旧案，最终交汇于「阿豪呢？」的情感兑现。", INK_CRIMSON),
+        ("暗线 · 都市传说与旧案", "在寻人过程中，将大三巴秘道、松山防空洞、\n旧肉铺、33 路末班车与石屎夹层串成同一宗\n旧案，层层查明背后真正的原因。", INK_CRIMSON),
     ]
     ty = ry + 1.14
     for title_t, body_t, col in threads:
@@ -923,7 +923,7 @@ def build_p7(prs: Presentation) -> None:
         """【P7｜人物关系档案与双线叙事】主讲：李丞渊 ｜ 16 秒（累计 2:42）
 ▶ 大字提词：
   • 故事围绕三个人展开：主角陈大文、女友黄嘉敏，以及嘉敏的亲弟弟黄梓豪
-  • 我们做了明暗双线：明线是大文沿着嘉敏留下的记号找人救人；暗线把五段澳门都市传说和 1985 年旧案串成一体，同时埋下黄梓豪挡门牺牲的情感伏笔
+  • 明线是大文沿着嘉敏留下的记号一路找人；暗线则是在寻人过程中把五段澳门都市传说串成同一宗旧案，去查明背后真正的原因
   [按翻页 → 进 P8 全七章主线 ①（前 4 关）]""",
     )
 
@@ -939,10 +939,10 @@ def build_p8(prs: Presentation) -> None:
     arr_r = ensure_arrow_graphic("right", (242, 184, 99), "p8_cont")
 
     chapters = [
-        ("序章", "福荣旧影", "老唐楼怪谈起端", IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", "晴日周末游入夜骤变，\n黄梓豪挡门遇害，\n大文从 304 暗门脱险。"),
-        ("第一章", "牌坊地宫", "传说 · 大三巴地下秘道", IMG_ROOT / "03_七章核心场景与机关" / "03_第一章_大三巴地宫证物与年代档案.png", "潜入大三巴地下石室，\n避开黑衣传教士搜集\n三份证据查清去向。"),
-        ("第二章", "松山断香", "地标 · 防空洞与99级鬼阶", IMG_ROOT / "03_七章核心场景与机关" / "04_第二章_松山防空洞锁门与油壶机关.png", "深入东望洋防空洞听\n嘉敏录音，夜行九十九\n级石阶倒退破局。"),
-        ("第三章", "骨肉长楼", "传说 · 大关斜巷旧肉铺", IMG_ROOT / "03_七章核心场景与机关" / "06_第三章_大关斜巷旧肉铺椭圆抠图血盆柜台.png", "老粤剧收音机与血盆\n线索，拨动旧杆秤解\n锁智逃持刀屠夫。"),
+        ("序章", "福荣旧影", "老唐楼怪谈起端", IMG_ROOT / "03_七章核心场景与机关" / "01_序章_福荣旧酒店304室与铁床光影.png", "老楼入夜骤变，\n从 304 暗门脱身"),
+        ("第一章", "牌坊地宫", "传说 · 大三巴地下秘道", IMG_ROOT / "03_七章核心场景与机关" / "03_第一章_大三巴地宫证物与年代档案.png", "潜入大三巴地宫，\n搜集证据查去向"),
+        ("第二章", "松山断香", "地标 · 防空洞与99级鬼阶", IMG_ROOT / "03_七章核心场景与机关" / "04_第二章_松山防空洞锁门与油壶机关.png", "夜探松山防空洞，\n破九十九级鬼阶"),
+        ("第三章", "骨肉长楼", "传说 · 大关斜巷旧肉铺", IMG_ROOT / "03_七章核心场景与机关" / "06_第三章_大关斜巷旧肉铺椭圆抠图血盆柜台.png", "闯入大关旧肉铺，\n躲屠夫解杆秤逃生"),
     ]
 
     cw, ch, gap = 2.68, 4.46, 0.30
@@ -969,7 +969,7 @@ def build_p8(prs: Presentation) -> None:
         # Urban legend pill
         add_rect(slide, cx + 0.22, cy + 2.12, cw - 0.44, 0.34, fill=RGBColor(0xE8, 0xDB, 0xC3), border=INK_CRIMSON, border_pt=0.8, rounded=True, radius=0.14)
         add_textbox(slide, cx + 0.22, cy + 2.13, cw - 0.44, 0.32, legend_tag, size_pt=10.6, color=INK_CRIMSON, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, cx + 0.22, cy + 2.60, cw - 0.44, 1.54, desc, size_pt=12.6, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, line_spacing=1.36)
+        add_textbox(slide, cx + 0.22, cy + 2.76, cw - 0.44, 1.20, desc, size_pt=13.6, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.45)
 
         if idx < 3:
             slide.shapes.add_picture(str(arr_r), Inches(cx + cw + 0.02), Inches(cy + 1.98), Inches(0.26), Inches(0.26))
@@ -981,10 +981,10 @@ def build_p8(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P8｜全七章故事主线 ①（1–4 关）】主讲：李丞渊 ｜ 15 秒（累计 2:57）
-▶ 大字提词：
-  • 整部游戏一共有七个连续关卡，把澳门都市传说和真实地标串成一条完整逃生线：
-  • 前四关从老唐楼入夜出事开始，钻进大三巴地下秘道、深入东望洋松山防空洞和九十九级台阶，再一路追到大关斜巷的旧肉铺
+        """【P8｜全七章故事主线 ①（1–4 关）】主讲：李丞渊 ｜ 14 秒（累计 2:56）
+▶ 大字提词（一句话快速带过）：
+  • 整部游戏共七关，把澳门地标和都市传说串成一条逃生线：
+  • 前四关从老唐楼 304 暗门逃出，依次闯过大三巴地宫、松山防空洞和九十九级鬼阶，一路追到旧肉铺
   [按翻页 → 进 P9 后半程 5–7 关并分叉结局]""",
     )
 
@@ -1004,9 +1004,9 @@ def build_p9(prs: Presentation) -> None:
     arr_r = ensure_arrow_graphic("right", (242, 184, 99), "p9_cont")
 
     chapters = [
-        ("第四章", "诡夜末班", "怪谈 · 33 路末班车", IMG_ROOT / "03_七章核心场景与机关" / "09_第四章_33路异象3_报站屏枉死坡.png", "在跨海末班车连续识破\n五轮随机异常，冲破迷\n雾翻车坠入黑沙海滩。"),
-        ("第五章", "黑沙溯潮", "地标 · 黑沙海滩与工事", IMG_ROOT / "03_七章核心场景与机关" / "13_第五章_黑沙海滩潮线三证物与拎刀屠夫追逐.png", "潮线寻证排除假死误\n导，再战屠夫并拧开\n防洪调压台泄压退水。"),
-        ("最终章", "石屎筹局", "旧案 · 百利新邨夹层", IMG_ROOT / "03_七章核心场景与机关" / "14_终章_嘉敏双视角切换敲管求救.png", "切黄嘉敏视角敲管求\n救，大文引电弧破门\n并面对关键终局抉择。"),
+        ("第四章", "诡夜末班", "怪谈 · 33 路末班车", IMG_ROOT / "03_七章核心场景与机关" / "09_第四章_33路异象3_报站屏枉死坡.png", "搭 33 路末班车，\n识破异象冲出迷雾"),
+        ("第五章", "黑沙溯潮", "地标 · 黑沙海滩与工事", IMG_ROOT / "03_七章核心场景与机关" / "13_第五章_黑沙海滩潮线三证物与拎刀屠夫追逐.png", "赴黑沙海滩工事，\n调压退水进暗门"),
+        ("最终章", "石屎筹局", "旧案 · 百利新邨夹层", IMG_ROOT / "03_七章核心场景与机关" / "14_终章_嘉敏双视角切换敲管求救.png", "双视角破门救人，\n直面终局抉择"),
     ]
 
     cw, ch, gap = 2.68, 4.46, 0.28
@@ -1030,7 +1030,7 @@ def build_p9(prs: Presentation) -> None:
         add_textbox(slide, cx + 0.20, cy + 1.66, cw - 0.40, 0.40, ch_name, size_pt=19.5, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
         add_rect(slide, cx + 0.22, cy + 2.12, cw - 0.44, 0.34, fill=RGBColor(0xE8, 0xDB, 0xC3), border=INK_CRIMSON, border_pt=0.8, rounded=True, radius=0.14)
         add_textbox(slide, cx + 0.22, cy + 2.13, cw - 0.44, 0.32, legend_tag, size_pt=10.6, color=INK_CRIMSON, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
-        add_textbox(slide, cx + 0.22, cy + 2.60, cw - 0.44, 1.54, desc, size_pt=12.6, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, line_spacing=1.36)
+        add_textbox(slide, cx + 0.22, cy + 2.76, cw - 0.44, 1.20, desc, size_pt=13.6, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.45)
 
         if idx < 2:
             slide.shapes.add_picture(str(arr_r), Inches(cx + cw + 0.01), Inches(cy + 1.98), Inches(0.26), Inches(0.26))
@@ -1056,10 +1056,9 @@ def build_p9(prs: Presentation) -> None:
 
     set_notes(
         slide,
-        """【P9｜全七章故事主线 ②（5–7 关 → 终局分三叉）】主讲：李丞渊 ｜ 15 秒（累计 3:12）
-▶ 大字提词：
-  • 接着坐上 33 路末班车冲到路环黑沙海滩，在沿海防洪工事调压退水后进入最终章百利新邨夹层
-  • 最后切到嘉敏视角敲管求救、大文破门救人，主线在这里顺着玩家的选择和证据收集自然分出三条结局分支
+        """【P9｜全七章故事主线 ②（5–7 关 → 终局分三叉）】主讲：李丞渊 ｜ 14 秒（累计 3:10）
+▶ 大字提词（一句话快速带过）：
+  • 后三关搭 33 路末班车冲到黑沙海滩调压退水，最后进入石屎夹层双视角破门救人，并按选择与证据直接分出三条结局
   [按翻页 → 进 P10 三大结局分支]""",
     )
 
@@ -1069,30 +1068,30 @@ def build_p10(prs: Presentation) -> None:
     slide = prs.slides.add_slide(prs.slide_layouts[6])
     apply_content_chrome(slide, 10, active_stage=1, title="三大结局分支")
 
-    # High-relevance character-inclusive 16:9 screenshots + warm plain conversational descriptions!
+    # Official clean UI-free 16:9 Ending CGs: Crimson Loop -> Blue Pre-Dawn -> Golden Sunrise + Sepia Archive Photo
     endings = [
         (
             "終\n章\n·\n壹",
             "结局一 · 迷失闭环",
             "轻信假门里的「亲人」\n永远困在无限循环的假象里",
-            IMG_ROOT / "03_七章核心场景与机关" / "15_终章_左侧渗血封墙暗门抉择点.png",
-            (0.0, 0.0, 1.0, 1.0),
+            ROOT / "assets" / "ui" / "ending_missing_v10.png",
+            None,
             INK_CRIMSON,
         ),
         (
             "終\n章\n·\n貳",
             "结局二 · 残缺生还",
             "成功把嘉敏救了出来\n但所有旧案真相仍下落不明",
-            V4_MEDIA / "dawn_walk_2.0.png",
-            (0.0, 0.08, 1.0, 0.96),
+            ROOT / "assets" / "ui" / "ending_escape_v10.png",
+            None,
             INK_COBALT,
         ),
         (
             "終\n章\n·\n參",
             "结局三 · 破晓真章",
             "集齐全部关键证据救出亲人\n让尘封旧案彻底真相大白",
-            IMG_ROOT / "03_七章核心场景与机关" / "18_结局三_破晓真章三人合照.png",
-            (0.16, 0.0, 1.0, 0.65),
+            ROOT / "assets" / "ui" / "ending_truth_v10.png",
+            None,
             INK_COBALT,
         ),
     ]
@@ -1106,11 +1105,10 @@ def build_p10(prs: Presentation) -> None:
         add_textbox(slide, cx + 0.12, cy + 1.24, 0.44, 2.80, stub_v, size_pt=13.5, color=INK_TICKET, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.28)
         add_textbox(slide, cx + 0.80, cy + 0.54, 2.62, 0.54, etitle, size_pt=17.5, color=accent, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-        # Exact 16:9 ratio (2.56" x 1.44") with contain for Ending 3 so Polaroid + rescue truck are 100% uncropped!
-        iw, ih = 2.56, 1.46
-        fit_m = "contain" if idx == 2 else "cover"
-        p_end = make_framed_media(img_p, iw, ih, f"p10_end_{idx}", crop_box=cbox, mode=fit_m, border_style="archival")
-        slide.shapes.add_picture(str(p_end), Inches(cx + 0.84), Inches(cy + 1.54), Inches(iw), Inches(ih))
+        # Clean 16:9 ratio (2.38" x 1.35") centered safely inside the red ticket inner frame (ZERO overhang!)
+        iw, ih = 2.38, 1.35
+        p_end = make_framed_media(img_p, iw, ih, f"p10_end_{idx}", crop_box=cbox, mode="cover", border_style="archival")
+        slide.shapes.add_picture(str(p_end), Inches(cx + 0.93), Inches(cy + 1.60), Inches(iw), Inches(ih))
 
         add_textbox(slide, cx + 0.78, cy + 3.42, 2.66, 1.04, edesc, size_pt=13.6, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.42)
         cx += cw + gap
@@ -1297,25 +1295,39 @@ def build_p13(prs: Presentation) -> None:
     slide.shapes.add_picture(str(dos_cl), Inches(rx), Inches(cy), Inches(rw), Inches(ch))
     add_textbox(slide, rx + 0.18, cy + 0.15, 1.30, 0.32, "拟真特写", size_pt=11.8, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
-    closeups = [
-        ("CTM 投币电话盘", IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png", (0.20, 0.06, 0.80, 0.84), "cover", "p13_cl_ctm"),
-        ("高拟真手机终端", IMG_ROOT / "02_核心UI与系统展示" / "02_高拟真手机终端界面.png", (0.28, 0.0, 0.72, 0.98), "contain", "p13_cl_phone"),
-        ("防洪机械调压台", IMG_ROOT / "02_核心UI与系统展示" / "05_机械调压台实机面板.png", (0.04, 0.12, 0.96, 0.86), "cover", "p13_cl_valve"),
-    ]
-    uy = cy + 0.64
-    for cl_title, cl_path, cl_crop, cl_mode, cl_tag in closeups:
-        cw_i, ch_i = 2.66, 0.96
-        p_cl = make_framed_media(cl_path, cw_i, ch_i, cl_tag, crop_box=cl_crop, mode=cl_mode, border_style="archival")
-        slide.shapes.add_picture(str(p_cl), Inches(rx + (rw - cw_i) / 2), Inches(uy), Inches(cw_i), Inches(ch_i))
-        add_textbox(slide, rx + 0.24, uy + ch_i + 0.03, rw - 0.48, 0.26, cl_title, size_pt=12.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
-        uy += 1.29
+    # Keep outer dossier geometry unchanged; showcase 2 enlarged, 100% uncropped close-ups safely inside y=1.96..5.72 (Valve already has big GIF on P6!)
+    p_ctm = make_framed_media(
+        IMG_ROOT / "02_核心UI与系统展示" / "07_CTM投币公用电话拨号盘.png",
+        1.84,
+        1.55,
+        "p13_cl_ctm_v2",
+        crop_box=(0.24, 0.02, 0.76, 0.80),
+        mode="cover",
+        border_style="archival",
+        dpi=240,
+    )
+    slide.shapes.add_picture(str(p_ctm), Inches(rx + (rw - 1.84) / 2), Inches(cy + 0.66), Inches(1.84), Inches(1.55))
+    add_textbox(slide, rx + 0.24, cy + 2.23, rw - 0.48, 0.24, "CTM 投币电话盘", size_pt=12.4, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
+
+    p_phone = make_framed_media(
+        IMG_ROOT / "02_核心UI与系统展示" / "02_高拟真手机终端界面.png",
+        1.00,
+        1.63,
+        "p13_cl_phone_v2",
+        crop_box=(0.330, 0.0, 0.670, 1.0),
+        mode="cover",
+        border_style="archival",
+        dpi=240,
+    )
+    slide.shapes.add_picture(str(p_phone), Inches(rx + (rw - 1.00) / 2), Inches(cy + 2.53), Inches(1.00), Inches(1.63))
+    add_textbox(slide, rx + 0.24, cy + 4.18, rw - 0.48, 0.24, "高拟真手机终端", size_pt=12.4, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, align=PP_ALIGN.CENTER)
 
     set_notes(
         slide,
-        """【P13｜美术设计】主讲：李丞渊 ｜ 18 秒（累计 4:24）
+        """【P13｜美术设计】主讲：李丞渊 ｜ 18 秒（累计 4:22）
 ▶ 大字提词：
-  • 再看美术：大三巴和黑沙海滩对照真实照片做了 1:1 像素还原，松山防空洞更是我们自己亲赴现场夜探还原的
-  • 右边展示三处交互时的拟真特写：CTM 投币电话盘、高拟真手机终端和防洪机械调压台，大地图复古像素、一互动就切高精实物，把老澳门质感做扎实
+  • 再看美术：大三巴和黑沙海滩对照真实照片做了 1:1 像素还原，松山防空洞更是我们亲赴现场实地探访还原的
+  • 右边放了两处交互时的拟真特写——CTM 投币电话盘和高拟真手机终端，大地图复古像素、一互动就切高精实物，把老澳门质感做扎实
   [按翻页 → 进 P14 声音设计（准备点击试听视频！）]""",
     )
 
@@ -1476,12 +1488,12 @@ def build_p16(prs: Presentation) -> None:
         ty + 1.38,
         3.08,
         1.52,
-        "•  敲定全篇剧本、关卡与机关玩法\n•  把场景、灯光与代码全部写出来\n•  整合画面与粤语配音为完整成品",
-        size_pt=12.4,
+        "•  剧本、关卡与机关设计\n•  程序架构与实时灯光\n•  美术整合与粤语配音",
+        size_pt=13.5,
         color=INK_NAVY_SUB,
         bold=True,
         ea_font=FONT_SERIF,
-        line_spacing=1.52,
+        line_spacing=1.58,
     )
 
     # Card B: 洪鈿琰 (Clean street visual + zero orphan line wraps!)
@@ -1498,15 +1510,15 @@ def build_p16(prs: Presentation) -> None:
         ty + 1.38,
         3.08,
         1.52,
-        "•  用澳门本地人视角反复试玩挑刺\n•  录制真人粤语干声喂给大模型\n•  负责后续商业化与本土文化规划",
-        size_pt=12.4,
+        "•  本地视角试玩打磨\n•  录制粤语干声样本\n•  文化与本土 IP 规划",
+        size_pt=13.5,
         color=INK_NAVY_SUB,
         bold=True,
         ea_font=FONT_SERIF,
-        line_spacing=1.52,
+        line_spacing=1.58,
     )
 
-    # Bottom Row: ONE Generous Wide Macau Postcard Card for the Other 3 Teammates (ZERO stretched eyelet!)
+    # Bottom Row: ONE Generous Wide Macau Postcard Card for the Other 3 Teammates (3 crisp bullets!)
     bx, by, bw, bh = 0.84, 4.74, 11.66, 1.78
     pc_bot = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", bw, bh, "p16_bot_pc", 0.12, 0.16, 0.22, 0.18)
     slide.shapes.add_picture(str(pc_bot), Inches(bx), Inches(by), Inches(bw), Inches(bh))
@@ -1517,23 +1529,23 @@ def build_p16(prs: Presentation) -> None:
     add_textbox(
         slide,
         bx + 4.26,
-        by + 0.36,
+        by + 0.22,
         7.04,
-        1.06,
-        "三位澳门老友深度参与了全程粤语口音审核与台词校对，帮我们揪出串音和违和用词；\n同时也作为首批玩家反复盲玩试玩、排查 Bug、给画面与节奏提建议，一起磨顺体验。",
-        size_pt=13.0,
+        1.30,
+        "•  粤语口音审核与台词校对\n•  多轮盲玩试玩与 Bug 排查\n•  画面细节与游玩节奏把关",
+        size_pt=13.2,
         color=INK_NAVY_SUB,
         bold=True,
         ea_font=FONT_SERIF,
-        line_spacing=1.50,
+        valign=MSO_ANCHOR.MIDDLE,
+        line_spacing=1.36,
     )
 
     set_notes(
         slide,
-        """【P16｜团队分工】主讲：洪鈿琰 ｜ 20 秒（累计 5:34）
+        """【P16｜团队分工】主讲：洪鈿琰 ｜ 12 秒（累计 5:24，精简快讲）
 ▶ 大字提词：
-  • 微笑接麦：这 20 天我们五个人的分工非常务实——李丞渊把整款游戏的想法、关卡机关和程序代码全都落地做出来
-  • 我负责站在澳门本地人的视角反复试玩挑刺、录早期粤语干声喂给大模型学习，并梳理后续文化和商业规划；胡允贤、梁怀智、黄俊斌三位老友全程帮我们审核校对粤语、反复盲玩揪 Bug、把关画面细节
+  • 微笑接麦：大家好，我是洪鈿琰。我们五个人分工很明确：李丞渊主攻程序搭建、剧本关卡和音画整合；我负责本地视角打磨体验、录早期粤语干声和后续文化规划；胡允贤、梁怀智、黄俊斌三位同学全程把关粤语校对、盲玩测 Bug 和节奏细节。
   [按翻页 → 进 P17 澳门本土 IP 规划]""",
     )
 
@@ -1550,20 +1562,20 @@ def build_p17(prs: Presentation) -> None:
     add_textbox(slide, lx + 0.22, ly + 0.15, 2.04, 0.34, "未来延展路线", size_pt=12.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     ip_pts = [
-        ("01", "打造我们的澳门独立 IP", "受校友「何小涌」澳门乌龟 IP 启发，\n我们想打造一款属于自己的独立游戏 IP。"),
-        ("02", "融入澳门「1+4」文旅", "借游戏里的 16 处澳门图鉴，让玩家\n用玩游戏的方式「云上浏览、云上旅行」。"),
-        ("03", "中葡文化续作延展", "未来计划沿着中葡文化脉络继续拓展续作，\n并融入更多中华传统文化元素。"),
+        ("01", "校友启发 · 立足专业展示家乡", "受母校学长「何小涌」启发，将身边事物\n与专业结合，成为向外展示家乡的方式。"),
+        ("02", "打破刻板印象 · 用游戏走近视野", "不止「1+4」政策转型，技术人才也能用游\n戏破圈——这也是加入 16 枚真实图鉴的用意。"),
+        ("03", "图鉴之外 · 中葡文化续作延展", "图鉴并不代表全部，后续将把澳门最具特\n色的中葡交融文化，继续以游戏方式呈现。"),
     ]
     iy = ly + 0.72
     for idx, (num, it, idesc) in enumerate(ip_pts):
         add_textbox(slide, lx + 0.42, iy, 0.56, 0.40, num, size_pt=21.0, color=INK_CRIMSON if idx == 0 else INK_COBALT, bold=True, ea_font=FONT_NUM, latin_font=FONT_NUM)
-        add_textbox(slide, lx + 1.04, iy, lw - 1.46, 0.38, it, size_pt=18.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM)
-        add_textbox(slide, lx + 1.04, iy + 0.42, lw - 1.46, 0.68, idesc, size_pt=13.2, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, line_spacing=1.34)
+        add_textbox(slide, lx + 1.04, iy, lw - 1.46, 0.38, it, size_pt=17.2, color=INK_ESPRESSO, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM)
+        add_textbox(slide, lx + 1.04, iy + 0.42, lw - 1.46, 0.68, idesc, size_pt=13.0, color=INK_SEPIA_SUB, bold=True, ea_font=FONT_SERIF, latin_font=FONT_NUM, line_spacing=1.34)
         if idx < 2:
             add_rect(slide, lx + 0.46, iy + 1.14, lw - 0.92, 0.015, fill=RGBColor(0xA6, 0x90, 0x6E))
         iy += 1.24
 
-    # Right: Visual Showcase Postcard holding 3 matching images (Official 何小涌 + 16-Almanac + Macau Old Street)!
+    # Right: Visual Showcase Postcard holding 3 matching images (Official 何小涌 + 16-Almanac + Real Senado Square Sino-Portuguese Photo)!
     rx, ry, rw, rh = 7.06, 1.28, 5.44, 5.24
     pc_vis = nine_slice_rgba(PROP_DIR / "prop_postcard_rgba.png", rw, rh, "p17_vis_pc", 0.14, 0.22, 0.20, 0.14)
     slide.shapes.add_picture(str(pc_vis), Inches(rx), Inches(ry), Inches(rw), Inches(rh))
@@ -1578,21 +1590,22 @@ def build_p17(prs: Presentation) -> None:
     slide.shapes.add_picture(str(p_alm), Inches(rx + 2.70), Inches(ry + 0.38), Inches(2.42), Inches(1.36))
     add_textbox(slide, rx + 2.70, ry + 1.78, 2.42, 0.28, "16 处图鉴 · 云上逛澳门", size_pt=11.0, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
 
-    # Mid-right: Old Street / Sino-Portuguese visual for sequel!
-    p_seq = make_framed_media(IMG_ROOT / "01_官方宣传图" / "02_大三巴旧街与粤语实景互动.png", 2.42, 1.36, "p17_seq", border_style="archival")
+    # Mid-right: Real Macau Sino-Portuguese architecture photo (Senado Square at night, Public Domain)
+    p_seq = make_framed_media(ROOT / "docs" / "user_references" / "macau_landmarks" / "senado_square_pd.jpg", 2.42, 1.36, "p17_seq_senado", anchor=(0.5, 0.52), border_style="archival")
     slide.shapes.add_picture(str(p_seq), Inches(rx + 2.70), Inches(ry + 2.14), Inches(2.42), Inches(1.36))
-    add_textbox(slide, rx + 2.70, ry + 3.54, 2.42, 0.28, "中葡交融 · 续作拓展方向", size_pt=11.0, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
+    add_textbox(slide, rx + 2.70, ry + 3.54, 2.42, 0.28, "中葡交融 · 议事亭前地实景", size_pt=11.0, color=INK_NAVY_SUB, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER)
 
     # Bottom caption band inside right postcard
     add_rect(slide, rx + 0.36, ry + 3.94, rw - 0.72, 0.02, fill=INK_CRIMSON)
-    add_textbox(slide, rx + 0.36, ry + 4.08, rw - 0.72, 0.80, "从一款比赛作品起步，用年轻一代擅长的方式，\n把真实立体的澳门故事讲给更多人听。", size_pt=13.2, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.38)
+    add_textbox(slide, rx + 0.36, ry + 4.08, rw - 0.72, 0.80, "以技术人才的方式打破刻板印象，\n借游戏把真实立体的澳门带进大家视野。", size_pt=13.2, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER, line_spacing=1.38)
 
     set_notes(
         slide,
-        """【P17｜澳门本土 IP 规划】主讲：洪鈿琰 ｜ 20 秒（累计 5:54）
-▶ 大字提词：
-  • 我们的校友做出了澳门家喻户晓的乌龟 IP「何小涌」，给了我们很大启发——我们也想打造属于自己的独立游戏 IP
-  • 结合澳门「1+4」文旅方向，用这 16 处图鉴带玩家云上旅行、云逛真实澳门；未来还想沿着中葡文化继续拓展续作，融入更多中华元素
+        """【P17｜澳门本土 IP 规划】主讲：洪鈿琰 ｜ 28 秒（累计 5:52）
+▶ 大字提词（洪鈿琰原稿节奏）：
+  • 接下来聊聊团队展望。受母校学长「何小涌」的启发，我们想把身边熟悉的事物与专业结合，变成向外展示自己、展示家乡的方式。
+  • 现在的澳门迫切需要转型、向外界打破刻板印象——除了「1+4」政策以外，难道技术人才就不能用自己的方式去打破吗？不是的，我们可以通过游戏走进大家的视野，这也是我们在游戏里加入 16 枚真实图鉴的用意。
+  • 当然，图鉴并不代表全部，后续我们会把澳门最具特色的中葡交融文化，继续以游戏的方式呈现出来。
   [按翻页 → 进 P18 这部作品对我们 5 个人的意义]""",
     )
 
@@ -1610,7 +1623,7 @@ def build_p18(prs: Presentation) -> None:
     p_mem1 = make_framed_media(IMG_ROOT / "01_官方宣传图" / "01_封面宣传图.png", lw - 0.72, 2.22, "p18_mem_cover_v2", border_style="archival")
     slide.shapes.add_picture(str(p_mem1), Inches(lx + 0.36), Inches(ly + 0.36), Inches(lw - 0.72), Inches(2.22))
 
-    p_mem2 = make_framed_media(IMG_ROOT / "03_七章核心场景与机关" / "18_结局三_破晓真章三人合照.png", lw - 0.72, 1.62, "p18_mem_dawn_v2", crop_box=(0.14, 0.0, 1.0, 0.65), border_style="archival")
+    p_mem2 = make_framed_media(ROOT / "assets" / "ui" / "ending_truth_v10.png", lw - 0.72, 1.62, "p18_mem_dawn_v3", crop_box=(0.0, 0.06, 1.0, 0.94), anchor=(0.5, 0.45), border_style="archival")
     slide.shapes.add_picture(str(p_mem2), Inches(lx + 0.36), Inches(ly + 2.74), Inches(lw - 0.72), Inches(1.62))
     add_textbox(slide, lx + 0.36, ly + 4.46, lw - 0.72, 0.32, "把记忆中的老澳门，永远留存进游戏里", size_pt=12.4, color=INK_COBALT, bold=True, ea_font=FONT_SERIF, align=PP_ALIGN.CENTER)
 
@@ -1621,8 +1634,8 @@ def build_p18(prs: Presentation) -> None:
     add_textbox(slide, rx + 0.22, ry + 0.15, 2.18, 0.34, "写给家乡的青春答卷", size_pt=12.0, color=INK_ESPRESSO, bold=True, ea_font=FONT_SANS, align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE)
 
     story_blocks = [
-        ("五位高中老友的约定", "我们五个人都非常热爱澳门、也喜欢打游戏。来到内地求学后，五个高中老友一起组队报名这场比赛，想做出一份属于大家共有的文化记忆。"),
-        ("不只是一款游戏", "旧楼街牌、街头葡挞、老巴士的四语报站和熟悉的粤语……我们把自己记忆里的澳门，全都一点一滴保存进了这款游戏里。"),
+        ("长于澳门，异地重聚", "我们小组都成长于澳门，也很喜欢打游戏。\n来到内地升学之后，我们想念彼此，也深深想念着澳门。"),
+        ("留住正在消逝的日常", "我们意识到时代在飞速发展，许多习以为常的街景与声音\n或许不久后便会消失——想趁现在把它们留在游戏里。"),
     ]
     sy = ry + 0.72
     for st, sb in story_blocks:
@@ -1635,26 +1648,26 @@ def build_p18(prs: Presentation) -> None:
     add_rect(slide, rx + 0.44, ry + 3.56, rw - 0.88, 0.94, fill=RGBColor(0xE8, 0xDB, 0xC2), border=INK_CRIMSON, border_pt=1.2, rounded=True, radius=0.08)
     add_textbox(
         slide,
-        rx + 0.60,
-        ry + 3.64,
-        rw - 1.20,
-        0.78,
-        "「它不仅是一款游戏，也是我们难忘的青春，\n更是澳门青年打造本土 IP 的第一步。」",
-        size_pt=16.0,
+        rx + 0.50,
+        ry + 3.62,
+        rw - 1.00,
+        0.82,
+        "「这不仅是我们小组的记忆，也是我们这代澳门人的记忆，\n借游戏之手，带大家看看我们生活着的澳门。」",
+        size_pt=13.2,
         color=INK_CRIMSON,
         bold=True,
         ea_font=FONT_SERIF,
         align=PP_ALIGN.CENTER,
         valign=MSO_ANCHOR.MIDDLE,
-        line_spacing=1.32,
+        line_spacing=1.38,
     )
 
     set_notes(
         slide,
-        """【P18｜这部作品对我们 5 个人的意义（情感高潮）】主讲：洪鈿琰 ｜ 28 秒（累计 6:22）
-▶ 大字提词（放慢语速，真诚走心）：
-  • 我们五个都非常热爱澳门、喜欢打游戏。离开家乡来到内地求学后，五个高中老友报了这个比赛，就是想一起做出一份属于大家共有的文化记忆
-  • 我们把记忆里的澳门街巷和粤语全都留存在了这款游戏里——对我们来说，它不仅是一款游戏，也是我们难忘的青春，更是澳门青年打造本土 IP 的第一步
+        """【P18｜这部作品对我们 5 个人的意义（情感高潮）】主讲：洪鈿琰 ｜ 28 秒（累计 6:20）
+▶ 大字提词（洪鈿琰原稿，放慢语速、真诚走心）：
+  • 最后谈谈这部作品对于我们团队的意义。我们小组都长于澳门，也很喜欢打游戏；到内地升学后，我们想念彼此，也想念着澳门。
+  • 我们意识到时代的飞速发展，许多习以为常的东西将在不久之后消失。所以这不仅仅是我们小组的记忆，也是我们这代澳门人的记忆——借游戏之手，带大家看看我们生活着的澳门。
   [按翻页 → 进 P19 致谢与扫码游玩]""",
     )
 
